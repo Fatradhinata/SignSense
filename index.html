@@ -1,515 +1,1191 @@
 <!DOCTYPE html>
-<html lang="id">
+<html class="light" lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SignSense - Penerjemah BISINDO Real-Time</title>
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Font: Plus Jakarta Sans & JetBrains Mono -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SignSense — BISINDO AI Platform</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans, Atkinson Hyperlegible Next & Material Symbols -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+
   <!-- MediaPipe Hands -->
   <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
 
-  <script>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
     tailwind.config = {
+      darkMode: "class",
       theme: {
         extend: {
+          colors: {
+            "on-secondary-fixed-variant": "#524600",
+            "surface-tint": "#2259bf",
+            "success-green": "#16A34A",
+            "secondary-fixed-dim": "#dcc661",
+            "surface-container-low": "#f5f3f4",
+            "tertiary": "#863e00",
+            "on-secondary": "#ffffff",
+            "on-secondary-fixed": "#211b00",
+            "primary-container": "#3366cc",
+            "on-surface-variant": "#434653",
+            "inverse-on-surface": "#f2f0f1",
+            "surface-container-high": "#e9e8e9",
+            "tertiary-container": "#ab5100",
+            "surface-container-lowest": "#ffffff",
+            "on-error": "#ffffff",
+            "background": "#faf9fa",
+            "outline-variant": "#c3c6d5",
+            "on-primary-container": "#e7ebff",
+            "on-primary-fixed-variant": "#00419d",
+            "on-error-container": "#93000a",
+            "secondary-fixed": "#f9e37a",
+            "inverse-surface": "#303031",
+            "outline": "#737784",
+            "on-primary-fixed": "#001946",
+            "on-primary": "#ffffff",
+            "surface-variant": "#e3e2e3",
+            "on-background": "#1b1c1d",
+            "on-tertiary": "#ffffff",
+            "tertiary-fixed": "#ffdbc8",
+            "surface-dim": "#dbdadb",
+            "error-container": "#ffdad6",
+            "error-red": "#DC2626",
+            "surface-container-highest": "#e3e2e3",
+            "secondary-container": "#f9e37a",
+            "tertiary-fixed-dim": "#ffb68a",
+            "surface": "#faf9fa",
+            "on-tertiary-fixed-variant": "#743500",
+            "secondary": "#6d5e00",
+            "error": "#ba1a1a",
+            "on-tertiary-fixed": "#321300",
+            "surface-container": "#efedee",
+            "on-surface": "#1b1c1d",
+            "primary-fixed": "#d9e2ff",
+            "primary-fixed-dim": "#b1c5ff",
+            "on-secondary-container": "#746400",
+            "primary": "#094cb2",
+            "on-tertiary-container": "#ffe8db",
+            "surface-bright": "#faf9fa",
+            "inverse-primary": "#b1c5ff"
+          },
           fontFamily: {
-            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
-            mono: ['"JetBrains Mono"', 'monospace'],
+            "sans": ["Atkinson Hyperlegible Next", "system-ui", "sans-serif"],
+            "display": ["Plus Jakarta Sans", "system-ui", "sans-serif"],
+            "headline-lg": ["Plus Jakarta Sans", "sans-serif"],
+            "headline-md": ["Plus Jakarta Sans", "sans-serif"],
+            "headline-sm": ["Plus Jakarta Sans", "sans-serif"],
+            "title-lg": ["Plus Jakarta Sans", "sans-serif"],
+            "title-md": ["Atkinson Hyperlegible Next", "sans-serif"],
+            "body-lg": ["Atkinson Hyperlegible Next", "sans-serif"],
+            "body-md": ["Atkinson Hyperlegible Next", "sans-serif"],
+            "body-sm": ["Atkinson Hyperlegible Next", "sans-serif"],
+            "label-lg": ["Atkinson Hyperlegible Next", "sans-serif"],
+            "label-sm": ["Atkinson Hyperlegible Next", "sans-serif"]
+          },
+          fontSize: {
+            "display-lg": ["40px", { lineHeight: "48px", letterSpacing: "-0.02em", fontWeight: "700" }],
+            "headline-lg": ["32px", { lineHeight: "40px", letterSpacing: "-0.015em", fontWeight: "700" }],
+            "headline-md": ["24px", { lineHeight: "32px", letterSpacing: "-0.01em", fontWeight: "600" }],
+            "headline-sm": ["20px", { lineHeight: "28px", fontWeight: "600" }],
+            "title-lg": ["18px", { lineHeight: "26px", fontWeight: "600" }],
+            "title-md": ["16px", { lineHeight: "24px", fontWeight: "700" }],
+            "body-lg": ["18px", { lineHeight: "28px", fontWeight: "400" }],
+            "body-md": ["16px", { lineHeight: "24px", fontWeight: "400" }],
+            "body-sm": ["14px", { lineHeight: "20px", fontWeight: "400" }],
+            "label-lg": ["14px", { lineHeight: "20px", letterSpacing: "0.01em", fontWeight: "700" }],
+            "label-sm": ["12px", { lineHeight: "16px", letterSpacing: "0.02em", fontWeight: "700" }]
           }
         }
       }
-    }
+    };
   </script>
   <style>
-    /* Custom minimalist scrollbar matching Konvexi */
-    .scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
-    .scrollbar-thin::-webkit-scrollbar-track { background: transparent; }
-    .scrollbar-thin::-webkit-scrollbar-thumb { background-color: #cbd5e1; border-radius: 20px; }
-    .scrollbar-thin::-webkit-scrollbar-thumb:hover { background-color: #94a3b8; }
-    .scrollbar-thin { scrollbar-width: thin; scrollbar-color: #cbd5e1 transparent; }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      user-select: none;
+    }
+    .ambient-shadow {
+      box-shadow: 0 4px 16px rgba(32, 33, 34, 0.06);
+    }
+    .ambient-shadow-hover:hover {
+      box-shadow: 0 8px 24px rgba(32, 33, 34, 0.10);
+      transform: translateY(-2px);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    body.high-contrast {
+      filter: contrast(1.12);
+    }
+    body.large-text {
+      font-size: 18px;
+    }
   </style>
 </head>
-<body class="relative bg-slate-50 text-slate-900 min-h-screen flex flex-col font-sans selection:bg-orange-500 selection:text-white overflow-x-hidden">
+<body class="bg-background text-on-background font-body-md antialiased selection:bg-primary-fixed selection:text-on-primary-fixed">
 
-  <!-- Background Layer: Warm Konvexi Wash + Lequirem Orange Optical Fiber Canvas -->
-  <div class="fixed inset-0 z-0 pointer-events-none overflow-hidden">
-    <div class="absolute inset-0 bg-gradient-to-b from-orange-50/90 via-slate-50/70 to-white"></div>
-    <canvas id="fiberCanvas" class="block w-full h-full will-change-transform"></canvas>
-  </div>
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebar-backdrop" class="fixed inset-0 bg-on-surface/40 backdrop-blur-xs z-30 hidden lg:hidden" onclick="toggleMobileSidebar(false)"></div>
 
-  <!-- Floating Glass Navbar (Konvexi SaaS Style) -->
-  <header class="fixed inset-x-0 top-0 z-50">
-    <div class="mx-auto max-w-[1400px] px-4 sm:px-6 pt-3.5 lg:px-8">
-      <div class="relative flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/80 bg-white/75 px-4 py-2.5 shadow-sm shadow-slate-200/60 backdrop-blur-xl">
-        <!-- Brand Logo -->
-        <div class="flex items-center">
-          <span class="font-extrabold text-lg text-slate-900 tracking-tight">SignSense</span>
-        </div>
+  <div class="min-h-screen flex">
+    <!-- Persistent Left SideNavBar (240px) -->
+    <aside id="sidebar" class="fixed left-0 top-0 h-screen w-60 bg-surface-container-lowest shadow-sm flex flex-col justify-between px-4 py-6 z-40 transform -translate-x-full lg:translate-x-0 transition-transform duration-200">
+      <div class="flex flex-col gap-6">
+        <!-- Brand Header -->
+        <button onclick="navigateTo('dashboard')" class="flex items-center gap-3 px-2 text-left focus:outline-none focus:ring-2 focus:ring-primary rounded-xl">
+          <div class="w-10 h-10 rounded-xl bg-primary-container text-on-primary-container flex items-center justify-center shrink-0 shadow-xs">
+            <span class="material-symbols-outlined">sign_language</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-title-lg text-title-lg font-bold text-primary tracking-tight leading-tight">SignSense</span>
+            <span class="font-label-sm text-label-sm text-on-surface-variant">BISINDO AI Platform</span>
+          </div>
+        </button>
 
-        <!-- Telemetry Status Pills -->
-        <div class="flex items-center gap-2.5">
-          <div class="flex items-center gap-1.5 rounded-full border border-slate-200/80 bg-white/90 px-3 py-1 font-mono text-xs font-bold text-slate-700 shadow-xs">
-            <span class="text-slate-400 font-normal">FPS</span>
-            <span id="fpsCount" class="text-orange-600">0</span>
+        <!-- Navigation Links -->
+        <nav aria-label="Main Navigation" class="flex flex-col gap-1" id="main-nav">
+          <button data-nav="dashboard" onclick="navigateTo('dashboard')" class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-label-lg font-label-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-primary text-left w-full">
+            <span class="material-symbols-outlined">dashboard</span>
+            <span>Dashboard</span>
+          </button>
+          <button data-nav="translator" onclick="navigateTo('translator')" class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-label-lg font-label-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-primary text-left w-full">
+            <span class="material-symbols-outlined">translate</span>
+            <span>AI Translator</span>
+          </button>
+          <button data-nav="dictionary" onclick="navigateTo('dictionary')" class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-label-lg font-label-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-primary text-left w-full">
+            <span class="material-symbols-outlined">menu_book</span>
+            <span>Sign Dictionary</span>
+          </button>
+          <button data-nav="favorites" onclick="navigateTo('favorites')" class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-label-lg font-label-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-primary text-left w-full">
+            <span class="material-symbols-outlined">bookmark</span>
+            <span>My Vocabulary</span>
+            <span id="fav-count-badge" class="ml-auto px-2 py-0.5 rounded-full bg-surface-container-low text-on-surface-variant text-[11px] font-bold">0</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Bottom Model & Edge-AI Card -->
+      <div class="pt-4">
+        <div class="p-3 rounded-xl bg-surface-container-low flex flex-col gap-2">
+          <div class="flex items-center justify-between">
+            <span class="font-label-sm text-label-sm text-on-surface">Edge-AI Engine</span>
+            <span id="sidebar-model-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+          </div>
+          <p id="sidebar-model-status" class="font-body-sm text-[12px] text-on-surface-variant leading-snug">
+            Memuat model 38 kata...
+          </p>
+          <div class="flex items-center justify-between text-[11px] text-on-surface-variant pt-1 border-t border-outline-variant/40">
+            <span>FPS: <strong id="fpsCount" class="text-primary">0</strong></span>
+            <span>Client-Side</span>
           </div>
         </div>
       </div>
-    </div>
-  </header>
+    </aside>
 
-  <!-- Main Workspace -->
-  <main class="relative z-10 flex-1 w-full max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-10">
+    <!-- Main Layout Wrapper -->
+    <div class="flex-1 lg:pl-60 flex flex-col min-h-screen w-full">
+      <!-- TopNavBar (64px) -->
+      <header class="sticky top-0 z-20 w-full h-16 bg-surface-container-lowest shadow-sm flex justify-between items-center px-4 sm:px-6 gap-3">
+        <!-- Left: Mobile Menu + Quick Search -->
+        <div class="flex items-center gap-3 flex-1 max-w-md">
+          <button onclick="toggleMobileSidebar(true)" aria-label="Open menu" class="lg:hidden p-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface">
+            <span class="material-symbols-outlined">menu</span>
+          </button>
+          <div class="relative w-full">
+            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[20px]">search</span>
+            <input id="global-search" aria-label="Search BISINDO signs" class="w-full pl-10 pr-4 py-2 rounded-lg bg-surface-container-low text-body-sm font-body-sm text-on-surface placeholder:text-on-surface-variant border border-outline-variant/40 focus:outline-none focus:ring-2 focus:ring-primary focus:bg-surface-container-lowest transition-all duration-200" placeholder="Cari kosakata BISINDO (misal: Halo, Makan)..." type="search" />
+          </div>
+        </div>
 
-    <!-- Compact SaaS Hero Header -->
-    <div class="mb-6 flex flex-col md:flex-row md:items-end justify-between gap-4">
-      <div>
-        <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-slate-900 leading-tight">
-          Penerjemah <span class="text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-orange-700 font-black">BISINDO Real-Time</span> di Browser.
-        </h1>
-      </div>
-      <p class="text-xs sm:text-sm text-slate-600 max-w-md font-medium">
-        Deteksi 38 kosakata bahasa isyarat tanpa kirim video ke server. Cepat, gratis, dan aman privasi.
-      </p>
-    </div>
+        <!-- Right: Quick Actions -->
+        <div class="flex items-center gap-2">
+          <button onclick="navigateTo('translator')" aria-label="Live Camera Translator" title="Buka AI Translator" class="flex items-center gap-2 px-3 py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-primary transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-primary">
+            <span class="material-symbols-outlined">videocam</span>
+            <span class="text-label-lg font-label-lg hidden sm:inline">Live Cam</span>
+          </button>
+          <button id="a11y-toggle-btn" onclick="toggleAccessibility()" aria-label="Accessibility Options" title="Mode Kontras Tinggi" class="p-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-primary transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-primary">
+            <span class="material-symbols-outlined">accessibility_new</span>
+          </button>
+        </div>
+      </header>
 
-    <!-- Studio Grid (12 cols) -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- ========================================================= -->
+      <!-- VIEW 1: DASHBOARD                                         -->
+      <!-- ========================================================= -->
+      <main id="view-dashboard" class="view-section flex-1 p-4 sm:p-6 lg:p-8 max-w-[1440px] w-full mx-auto space-y-6">
+        <!-- 1. Welcome Banner -->
+        <section class="relative overflow-hidden rounded-xl bg-surface-container-lowest p-6 md:p-8 ambient-shadow flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div class="space-y-2 max-w-2xl">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-secondary-container text-on-secondary-fixed text-label-sm font-label-sm">
+              <span class="material-symbols-outlined text-base" style="font-variation-settings: 'FILL' 1;">auto_awesome</span>
+              <span>38 Kosakata BISINDO • 100% Client-Side AI</span>
+            </div>
+            <h1 class="text-headline-lg font-headline-lg text-on-surface">Selamat Datang di SignSense</h1>
+            <p class="text-body-md font-body-md text-on-surface-variant">
+              Platform penerjemah Bahasa Isyarat Indonesia (BISINDO) real-time berbasis AI langsung di browser, lengkap dengan kamus visual interaktif.
+            </p>
+          </div>
+          <div class="flex items-center gap-3 shrink-0">
+            <button onclick="navigateTo('translator')" class="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-primary-container text-on-primary text-label-lg font-label-lg hover:bg-primary transition-all duration-200 focus:ring-2 focus:ring-primary focus:ring-offset-2 shadow-sm">
+              <span class="material-symbols-outlined text-xl">videocam</span>
+              <span>Mulai Terjemahkan</span>
+            </button>
+          </div>
+        </section>
 
-      <!-- Left Column: Camera Viewport Card (7 cols) -->
-      <section class="lg:col-span-7 flex flex-col gap-4">
-        <div class="rounded-3xl border border-slate-200/90 bg-white/85 p-3 shadow-[0_24px_60px_-15px_rgba(15,23,42,0.08)] backdrop-blur-xl">
-          <!-- Window Top Bar (Lequirem Card Style) -->
-          <div class="flex items-center justify-between px-2 pb-2.5 pt-0.5">
-            <div class="flex items-center gap-2">
-              <div class="flex gap-1.5">
-                <span class="h-2.5 w-2.5 rounded-full bg-slate-300"></span>
-                <span class="h-2.5 w-2.5 rounded-full bg-slate-300"></span>
-                <span class="h-2.5 w-2.5 rounded-full bg-orange-400"></span>
+        <!-- Main Bento Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Left 8 Columns -->
+          <div class="lg:col-span-8 flex flex-col gap-6">
+            <!-- Quick Access Hero Cards -->
+            <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div onclick="navigateTo('translator')" class="cursor-pointer group rounded-xl bg-surface-container-lowest p-6 ambient-shadow ambient-shadow-hover transition-all duration-200 flex flex-col justify-between gap-5">
+                <div class="space-y-3">
+                  <div class="w-12 h-12 rounded-xl bg-primary-fixed text-primary flex items-center justify-center">
+                    <span class="material-symbols-outlined text-2xl">translate</span>
+                  </div>
+                  <h2 class="text-headline-sm font-headline-sm text-on-surface">AI Translator</h2>
+                  <p class="text-body-sm font-body-sm text-on-surface-variant">Deteksi gestur tangan BISINDO secara real-time menggunakan kamera dengan output kalimat otomatis &amp; suara (TTS).</p>
+                </div>
+                <div class="pt-2">
+                  <span class="inline-flex items-center gap-2 text-label-lg font-label-lg text-primary group-hover:underline">
+                    <span>Buka Kamera AI</span>
+                    <span class="material-symbols-outlined text-lg transition-transform duration-200 group-hover:translate-x-1">arrow_forward</span>
+                  </span>
+                </div>
               </div>
-              <span class="font-mono text-[11px] font-bold uppercase tracking-wider text-slate-400 ml-1">
-                vision-stream.local
+
+              <div onclick="navigateTo('dictionary')" class="cursor-pointer group rounded-xl bg-surface-container-lowest p-6 ambient-shadow ambient-shadow-hover transition-all duration-200 flex flex-col justify-between gap-5">
+                <div class="space-y-3">
+                  <div class="w-12 h-12 rounded-xl bg-secondary-container text-on-secondary-fixed flex items-center justify-center">
+                    <span class="material-symbols-outlined text-2xl">menu_book</span>
+                  </div>
+                  <h2 class="text-headline-sm font-headline-sm text-on-surface">Sign Dictionary</h2>
+                  <p class="text-body-sm font-body-sm text-on-surface-variant">Jelajahi 38 kosakata BISINDO terverifikasi lengkap dengan foto panduan pose tangan dan langkah peragaan.</p>
+                </div>
+                <div class="pt-2">
+                  <span class="inline-flex items-center gap-2 text-label-lg font-label-lg text-primary group-hover:underline">
+                    <span>Jelajahi Kamus</span>
+                    <span class="material-symbols-outlined text-lg transition-transform duration-200 group-hover:translate-x-1">arrow_forward</span>
+                  </span>
+                </div>
+              </div>
+            </section>
+
+            <!-- Popular Vocabulary Grid -->
+            <section class="space-y-4">
+              <div class="flex items-center justify-between">
+                <h2 class="text-headline-sm font-headline-sm text-on-surface">Kosakata Populer</h2>
+                <button onclick="navigateTo('dictionary')" class="text-label-lg font-label-lg text-primary hover:underline">Lihat semua (38)</button>
+              </div>
+              <div id="dashboard-popular-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-4"></div>
+            </section>
+          </div>
+
+          <!-- Right 4 Columns: Daily Sign & Stats -->
+          <div class="lg:col-span-4 flex flex-col gap-6">
+            <!-- Daily Sign Card -->
+            <section class="rounded-xl bg-surface-container-lowest p-6 ambient-shadow flex flex-col gap-4">
+              <div class="flex items-center justify-between">
+                <span class="px-3 py-1 rounded-full bg-secondary-container text-on-secondary-fixed font-label-sm text-label-sm">Daily Sign</span>
+                <span id="daily-sign-cat" class="px-2.5 py-0.5 rounded-full bg-primary-fixed/60 text-primary font-label-sm text-label-sm">Greetings</span>
+              </div>
+              <div onclick="openDetail(dailySignWord)" class="cursor-pointer relative aspect-video rounded-xl overflow-hidden bg-surface-container-low group">
+                <img id="daily-sign-img" src="./guides/Terimakasih.jpg" alt="Daily BISINDO Sign" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                <span class="absolute bottom-2.5 right-2.5 w-9 h-9 rounded-full bg-surface-container-lowest/90 text-primary flex items-center justify-center shadow-sm">
+                  <span class="material-symbols-outlined text-[20px]">visibility</span>
+                </span>
+              </div>
+              <div>
+                <h3 id="daily-sign-title" class="font-title-lg text-title-lg text-on-surface">Terimakasih</h3>
+                <p id="daily-sign-desc" class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+                  Ekspresi sopan untuk mengucapkan terima kasih dalam Bahasa Isyarat Indonesia.
+                </p>
+              </div>
+              <button onclick="practiceWord(dailySignWord)" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface font-label-lg text-label-lg hover:bg-surface-container-low transition-all">
+                <span class="material-symbols-outlined text-[20px] text-primary">videocam</span>
+                <span>Latih dengan Kamera AI</span>
+              </button>
+            </section>
+
+            <!-- Platform Metrics Card -->
+            <section class="rounded-xl bg-surface-container-lowest p-6 ambient-shadow flex flex-col gap-4">
+              <div class="flex items-center justify-between">
+                <h3 class="font-title-lg text-title-lg text-on-surface">Ringkasan Sistem</h3>
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-success-green/10 text-success-green font-label-sm text-label-sm">Aktif</span>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div class="p-3.5 rounded-xl bg-surface-container-low">
+                  <div class="font-body-sm text-body-sm text-on-surface-variant">Kosakata AI</div>
+                  <div class="font-headline-md text-headline-md text-on-surface mt-1">38</div>
+                </div>
+                <div class="p-3.5 rounded-xl bg-surface-container-low">
+                  <div class="font-body-sm text-body-sm text-on-surface-variant">Presisi Model</div>
+                  <div class="font-headline-md text-headline-md text-primary mt-1">85.4%</div>
+                </div>
+              </div>
+              <div class="flex items-center justify-between text-body-sm text-on-surface-variant pt-1">
+                <span>Kata Disimpan (Favorites)</span>
+                <strong id="dash-fav-count" class="text-on-surface">0 kata</strong>
+              </div>
+            </section>
+          </div>
+        </div>
+      </main>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 2: AI TRANSLATOR                                     -->
+      <!-- ========================================================= -->
+      <main id="view-translator" class="view-section hidden flex-1 p-4 sm:p-6 max-w-[1440px] w-full mx-auto">
+        <!-- Page Title & Model Context -->
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+          <div>
+            <h1 class="font-headline-md text-headline-md text-on-surface">AI Translator</h1>
+            <p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Penerjemah Bahasa Isyarat Indonesia (BISINDO) real-time langsung di browser</p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <!-- Practice Target Banner if practicing a word -->
+            <div id="practice-banner" class="hidden items-center gap-2 px-3 py-1.5 rounded-full bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm">
+              <span class="material-symbols-outlined text-[16px]">target</span>
+              <span>Target Latihan: <strong id="practice-target-word">-</strong></span>
+              <button onclick="openDetail(practiceTargetWord)" class="underline ml-1">Lihat Contoh</button>
+              <button onclick="clearPracticeTarget()" class="ml-1 hover:text-error-red" title="Tutup target">✕</button>
+            </div>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary-container text-on-secondary-fixed font-label-sm text-label-sm">
+              <span class="material-symbols-outlined text-[16px]">auto_awesome</span>
+              BISINDO MLP • 38 Kata
+            </span>
+          </div>
+        </div>
+
+        <!-- Two-Column Layout -->
+        <div class="grid grid-cols-12 gap-6 items-start">
+          <!-- Left Column: Camera & Controls (7 cols) -->
+          <section class="col-span-12 lg:col-span-7 bg-surface-container-lowest rounded-xl p-5 sm:p-6 ambient-shadow flex flex-col gap-5">
+            <!-- Camera Status & Selection Bar -->
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div id="camera-status-pill" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm">
+                <span id="camera-status-dot" class="w-2 h-2 rounded-full bg-outline"></span>
+                <span id="camera-status-text">Menunggu Kamera</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <label class="font-label-sm text-label-sm text-on-surface-variant" for="camera-select">Camera:</label>
+                <select id="camera-select" class="rounded-lg bg-surface-container-lowest border border-outline-variant px-3 py-1.5 font-body-sm text-body-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary max-w-[200px] sm:max-w-[240px]">
+                  <option value="">Default Camera</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Live Camera Preview Frame -->
+            <div class="relative rounded-xl overflow-hidden bg-inverse-surface aspect-video w-full flex items-center justify-center">
+              <video id="webcam" class="hidden" autoplay playsinline muted></video>
+              <canvas id="mirrorCanvas" class="hidden"></canvas>
+              <canvas id="outputCanvas" class="w-full h-full object-contain"></canvas>
+
+              <!-- Detecting Status Pill -->
+              <div id="detecting-pill" class="hidden absolute top-4 left-4 inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-container-lowest/95 text-on-surface ambient-shadow font-label-sm text-label-sm z-10">
+                <span id="detecting-dot" class="w-2.5 h-2.5 rounded-full bg-primary-container animate-ping"></span>
+                <span id="detecting-text">Detecting...</span>
+              </div>
+
+              <!-- Live Prediction Pill -->
+              <div id="live-pill" class="hidden absolute top-4 right-4 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-primary-container/95 text-on-primary ambient-shadow font-label-lg text-label-lg z-10">
+                <span id="live-pill-text">-</span>
+              </div>
+
+              <!-- Start Camera Overlay -->
+              <div id="camera-overlay" class="absolute inset-0 bg-inverse-surface/80 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center z-20 transition-all duration-300">
+                <div class="max-w-sm rounded-xl bg-surface-container-lowest p-6 ambient-shadow">
+                  <div class="mx-auto w-12 h-12 rounded-xl bg-primary-fixed text-primary flex items-center justify-center mb-3">
+                    <span class="material-symbols-outlined text-2xl">videocam</span>
+                  </div>
+                  <h2 class="font-title-lg text-title-lg text-on-surface mb-1">Aktifkan Kamera</h2>
+                  <p class="font-body-sm text-body-sm text-on-surface-variant mb-4">
+                    Video diproses 100% di browser Anda. Tidak ada rekaman yang dikirim atau disimpan ke server.
+                  </p>
+                  <button id="btn-start-camera" disabled class="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-primary-container text-on-primary font-label-lg text-label-lg hover:bg-primary transition-all disabled:opacity-50 cursor-pointer">
+                    <span class="material-symbols-outlined text-[20px]">play_circle</span>
+                    <span>Mulai Deteksi AI</span>
+                  </button>
+                  <p id="camera-error" class="hidden mt-3 font-body-sm text-body-sm text-error-red bg-error-container px-3 py-2 rounded-lg"></p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Primary Controls & Privacy Note -->
+            <div class="flex flex-wrap items-center justify-between gap-4 pt-1">
+              <div class="flex items-center gap-3 flex-wrap">
+                <button id="toggle-detection-btn" disabled class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface font-label-lg text-label-lg hover:bg-surface-container-low transition-all duration-200 focus:ring-2 focus:ring-primary disabled:opacity-40" type="button">
+                  <span class="material-symbols-outlined text-[20px]" id="toggle-detection-icon">play_circle</span>
+                  <span id="toggle-detection-label">Start Detection</span>
+                </button>
+                <label class="inline-flex items-center gap-2 cursor-pointer select-none px-3 py-2 rounded-lg bg-surface-container-low">
+                  <input id="chk-auto-sentence" type="checkbox" checked class="w-4 h-4 rounded border-outline text-primary-container focus:ring-primary" />
+                  <span class="font-label-sm text-label-sm text-on-surface">Auto Sentence</span>
+                </label>
+              </div>
+              <div class="flex items-center gap-2 text-on-surface-variant font-body-sm text-body-sm">
+                <span class="material-symbols-outlined text-[18px] text-primary">lock</span>
+                <span>Kamera diproses lokal, tidak disimpan</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Right Column: Translated Output & History (5 cols) -->
+          <section class="col-span-12 lg:col-span-5 flex flex-col gap-6">
+            <!-- Translated Text Output Card -->
+            <div class="bg-surface-container-lowest rounded-xl p-6 ambient-shadow flex flex-col gap-4">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <h2 class="font-title-lg text-title-lg text-on-surface">Translated Output</h2>
+                <span id="confidence-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm">
+                  <span class="material-symbols-outlined text-[16px]">verified</span>
+                  <span id="confidence-badge-text">Menunggu gestur...</span>
+                </span>
+              </div>
+
+              <!-- Recognized BISINDO Text -->
+              <div class="p-5 rounded-xl bg-surface-container-low min-h-[132px] flex flex-col justify-between gap-3">
+                <div>
+                  <p id="translated-text" class="font-headline-lg text-headline-lg text-on-surface-variant leading-snug">
+                    Menunggu input gestur...
+                  </p>
+                  <p id="translated-subtext" class="font-body-sm text-body-sm text-on-surface-variant mt-2">
+                    Peragakan salah satu dari 38 kosakata BISINDO di depan kamera.
+                  </p>
+                </div>
+                <!-- Hold Stability Progress -->
+                <div class="pt-2 border-t border-outline-variant/30 flex items-center gap-3">
+                  <span class="font-label-sm text-label-sm text-on-surface-variant shrink-0">Tahan Gestur:</span>
+                  <div class="flex-1 h-2 rounded-full bg-surface-container-high overflow-hidden">
+                    <div id="lock-bar" class="h-full bg-primary-container transition-all duration-100 rounded-full" style="width: 0%"></div>
+                  </div>
+                  <span id="lock-text" class="font-label-sm text-label-sm text-primary w-10 text-right">0%</span>
+                </div>
+              </div>
+
+              <!-- Action Bar -->
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <div class="flex items-center gap-2">
+                  <button id="copy-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface font-label-lg text-label-lg hover:bg-surface-container-low transition-all duration-200 focus:ring-2 focus:ring-primary" type="button">
+                    <span class="material-symbols-outlined text-[18px]">content_copy</span>
+                    <span id="copy-label">Copy</span>
+                  </button>
+                  <button id="tts-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface font-label-lg text-label-lg hover:bg-surface-container-low transition-all duration-200 focus:ring-2 focus:ring-primary" type="button">
+                    <span class="material-symbols-outlined text-[18px]">volume_up</span>
+                    <span>Speak (TTS)</span>
+                  </button>
+                </div>
+                <div class="flex items-center gap-1">
+                  <button id="backspace-btn" class="inline-flex items-center gap-1 px-3 py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label-lg text-label-lg transition-all" type="button" title="Hapus 1 kata terakhir">
+                    <span class="material-symbols-outlined text-[18px]">backspace</span>
+                  </button>
+                  <button id="clear-btn" class="inline-flex items-center gap-1 px-3 py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-error-red font-label-lg text-label-lg transition-all" type="button">
+                    <span class="material-symbols-outlined text-[18px]">delete_outline</span>
+                    <span>Clear</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Dynamic Low-Confidence Warning -->
+              <div id="low-confidence-alert" class="hidden mt-1 p-3.5 rounded-xl bg-error-container/60 border border-error-red/25 flex items-start gap-3">
+                <span class="material-symbols-outlined text-error-red text-[20px] mt-0.5">warning</span>
+                <div class="flex-1">
+                  <div class="font-label-lg text-label-lg text-on-error-container">Gestur Kurang Jelas / Tidak Dikenali</div>
+                  <p class="font-body-sm text-body-sm text-on-error-container/90 mt-0.5">
+                    Pastikan pencahayaan cukup atau <button onclick="navigateTo('dictionary')" class="underline font-bold">cek contoh di Kamus</button>.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Translation History Card -->
+            <div class="bg-surface-container-lowest rounded-xl p-6 ambient-shadow flex flex-col gap-4">
+              <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2">
+                  <span class="material-symbols-outlined text-on-surface-variant text-[20px]">history</span>
+                  <h2 class="font-title-lg text-title-lg text-on-surface">Translation History</h2>
+                </div>
+                <label class="inline-flex items-center gap-2 cursor-pointer">
+                  <span class="font-label-sm text-label-sm text-on-surface-variant">Save History</span>
+                  <input id="history-toggle" checked class="w-4 h-4 rounded border-outline text-primary-container focus:ring-primary" type="checkbox" />
+                </label>
+              </div>
+              <div id="history-list" class="flex flex-col divide-y divide-outline-variant/40 max-h-60 overflow-y-auto">
+                <p class="py-3 font-body-sm text-body-sm text-on-surface-variant italic">Belum ada riwayat kalimat pada sesi ini.</p>
+              </div>
+            </div>
+          </section>
+        </div>
+      </main>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 3: SIGN DICTIONARY & MY VOCABULARY                   -->
+      <!-- ========================================================= -->
+      <main id="view-dictionary" class="view-section hidden flex-1 p-4 sm:p-6 lg:p-8 max-w-[1440px] w-full mx-auto flex flex-col gap-6">
+        <!-- Page Header & Prominent Search -->
+        <section class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+          <div class="flex flex-col gap-1.5">
+            <h1 id="dict-page-title" class="font-headline-lg text-headline-lg text-on-surface">Sign Dictionary</h1>
+            <p id="dict-page-subtitle" class="font-body-md text-body-md text-on-surface-variant max-w-2xl">
+              Jelajahi 38 kosakata Bahasa Isyarat Indonesia (BISINDO) terverifikasi lengkap dengan foto pose tangan dan panduan gerakan.
+            </p>
+          </div>
+          <div class="w-full lg:w-[420px]">
+            <label class="sr-only" for="vocab-search">Search Vocabulary</label>
+            <div class="relative">
+              <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-primary">search</span>
+              <input id="vocab-search" class="w-full pl-12 pr-4 py-3 rounded-xl bg-surface-container-lowest text-body-md font-body-md text-on-surface placeholder:text-on-surface-variant border border-outline-variant/50 ambient-shadow focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-all duration-200" placeholder="Cari kata (misal: Terimakasih, Maaf, Halo)..." type="search" />
+            </div>
+          </div>
+        </section>
+
+        <!-- Alphabetical Navigation Bar (A - Z) -->
+        <section aria-label="Alphabetical Filter" class="bg-surface-container-lowest rounded-xl p-3 ambient-shadow">
+          <div id="alphabet-bar" class="flex flex-wrap items-center gap-1"></div>
+        </section>
+
+        <!-- Category Filter Chips & Segmented Tabs -->
+        <section class="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+          <div id="category-chips" class="flex flex-wrap items-center gap-2" role="group" aria-label="Category Filters"></div>
+
+          <div class="inline-flex p-1 rounded-xl bg-surface-container-low self-start xl:self-auto" role="tablist">
+            <button id="tab-all" onclick="setDictTab('All')" class="seg-tab px-4 py-2 rounded-lg text-label-lg font-label-lg bg-surface-container-lowest text-primary shadow-sm transition-all" type="button">
+              Semua (38)
+            </button>
+            <button id="tab-popular" onclick="setDictTab('Popular')" class="seg-tab px-4 py-2 rounded-lg text-label-lg font-label-lg text-on-surface-variant hover:text-on-surface transition-all" type="button">
+              Populer
+            </button>
+            <button id="tab-favorites" onclick="setDictTab('Favorites')" class="seg-tab px-4 py-2 rounded-lg text-label-lg font-label-lg text-on-surface-variant hover:text-on-surface transition-all" type="button">
+              Favorites
+            </button>
+          </div>
+        </section>
+
+        <!-- Results Count -->
+        <div class="flex items-center justify-between">
+          <p id="results-count" class="text-body-sm font-body-sm text-on-surface-variant">Menampilkan 38 kosakata BISINDO</p>
+        </div>
+
+        <!-- Vocabulary Grid -->
+        <section id="vocab-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6" aria-label="BISINDO Vocabulary Cards"></section>
+      </main>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 4: VOCABULARY DETAIL                                 -->
+      <!-- ========================================================= -->
+      <main id="view-detail" class="view-section hidden flex-1 px-4 sm:px-6 py-6 max-w-[1440px] w-full mx-auto flex flex-col gap-6">
+        <!-- Breadcrumb -->
+        <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-body-sm font-body-sm text-on-surface-variant flex-wrap">
+          <button onclick="navigateTo('dictionary')" class="hover:text-primary transition-colors">Sign Dictionary</button>
+          <span class="text-outline">/</span>
+          <button id="detail-breadcrumb-cat" onclick="filterByCategoryFromDetail()" class="hover:text-primary transition-colors">Category</button>
+          <span class="text-outline">/</span>
+          <span id="detail-breadcrumb-word" class="text-on-surface font-bold">Word</span>
+        </nav>
+
+        <!-- Top Header Row -->
+        <section class="flex flex-wrap items-center justify-between gap-4">
+          <div class="flex flex-col gap-1.5">
+            <div class="flex items-center gap-3 flex-wrap">
+              <h1 id="detail-word" class="font-headline-lg text-headline-lg text-on-surface">Terimakasih</h1>
+              <span id="detail-en" class="font-headline-sm text-headline-sm text-on-surface-variant font-normal">— Thank You</span>
+              <span id="detail-category-badge" class="inline-flex items-center px-3 py-1 rounded-full bg-secondary-container text-on-secondary-fixed font-label-sm text-label-sm">
+                Greetings
               </span>
             </div>
-            <span id="handDetectedStatus" class="font-mono text-[11px] font-bold text-slate-500">
-              Menunggu kamera
-            </span>
+            <p id="detail-desc" class="font-body-md text-body-md text-on-surface-variant"></p>
           </div>
+          <div class="flex items-center gap-3 flex-wrap">
+            <button id="detail-fav-btn" onclick="toggleFavorite(currentDetailWord)" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface font-label-lg text-label-lg hover:bg-surface-container-low transition-all focus:ring-2 focus:ring-primary" type="button">
+              <span class="material-symbols-outlined text-[20px]" id="detail-fav-icon">bookmark_add</span>
+              <span id="detail-fav-text">Save to Favorites</span>
+            </button>
+            <button onclick="practiceWord(currentDetailWord)" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-primary-container text-on-primary font-label-lg text-label-lg hover:bg-primary transition-all focus:ring-2 focus:ring-primary shadow-sm" type="button">
+              <span class="material-symbols-outlined text-[20px]">videocam</span>
+              <span>Latih dengan Kamera</span>
+            </button>
+          </div>
+        </section>
 
-          <!-- Video Canvas Container -->
-          <div class="relative bg-slate-950 rounded-2xl border border-slate-200/80 overflow-hidden aspect-[4/3] sm:aspect-video flex items-center justify-center">
-            <!-- Hidden video & offscreen mirror canvas -->
-            <video id="webcam" class="hidden" autoplay playsinline muted></video>
-            <canvas id="mirrorCanvas" class="hidden"></canvas>
-
-            <!-- Display Canvas -->
-            <canvas id="outputCanvas" class="w-full h-full object-contain"></canvas>
-
-            <!-- Camera Activation Overlay (Clean Light Glass Card over dark viewport) -->
-            <div id="cameraOverlay" class="absolute inset-0 bg-slate-900/65 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center z-20 transition-all duration-300">
-              <div class="max-w-sm rounded-3xl border border-white/80 bg-white/95 p-6 shadow-2xl">
-                <div class="mx-auto w-14 h-14 rounded-2xl bg-orange-50 border border-orange-200 text-orange-600 flex items-center justify-center mb-4 shadow-sm">
-                  <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
-                  </svg>
+        <!-- Two-Column Layout -->
+        <section class="grid grid-cols-12 gap-6 items-start">
+          <!-- Left Column: Visual Pose Demonstration -->
+          <div class="col-span-12 lg:col-span-7 flex flex-col gap-4">
+            <div class="bg-surface-container-lowest rounded-xl ambient-shadow overflow-hidden border border-outline-variant/30">
+              <div class="relative aspect-video bg-inverse-surface overflow-hidden">
+                <img id="detail-img" src="./guides/Terimakasih.jpg" alt="BISINDO Sign Demonstration" class="w-full h-full object-contain bg-slate-900" />
+                <div class="absolute top-4 left-4 flex items-center gap-2">
+                  <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-inverse-surface/80 backdrop-blur-sm text-inverse-on-surface font-label-sm text-label-sm">
+                    <span class="w-2 h-2 rounded-full bg-success-green"></span>
+                    BISINDO Dataset Pose
+                  </span>
                 </div>
-                <h2 class="text-base sm:text-lg font-extrabold text-slate-900 mb-1.5">Aktifkan Kamera Webcam</h2>
-                <p class="text-xs text-slate-600 mb-5 leading-relaxed">
-                  Komputasi AI berjalan langsung di perangkatmu tanpa mengunggah gambar ke server mana pun.
-                </p>
-                <button id="btnStartCamera" disabled class="w-full px-5 py-3 rounded-xl bg-orange-600 hover:bg-orange-700 disabled:bg-slate-200 disabled:text-slate-400 text-white font-bold text-sm shadow-lg shadow-orange-200 disabled:shadow-none transition-all hover:-translate-y-0.5 active:scale-95 cursor-pointer disabled:cursor-not-allowed">
-                  Izinkan Kamera &amp; Mulai
+                <div id="detail-subtitle-bar" class="absolute bottom-4 left-4 right-4 px-4 py-2.5 rounded-lg bg-surface-container-lowest/95 backdrop-blur-sm text-on-surface flex items-center justify-between gap-3 shadow-sm">
+                  <div class="flex items-center gap-2">
+                    <span class="material-symbols-outlined text-primary text-[18px]">subtitles</span>
+                    <span id="detail-sub-word" class="font-body-sm text-body-sm font-bold text-on-surface">"Terimakasih"</span>
+                    <span id="detail-sub-tip" class="font-body-sm text-body-sm text-on-surface-variant hidden sm:inline"></span>
+                  </div>
+                  <span class="font-label-sm text-label-sm text-primary">Verified</span>
+                </div>
+              </div>
+              <div class="px-5 py-3.5 bg-surface-container-lowest flex flex-wrap items-center justify-between gap-4 border-t border-outline-variant/20">
+                <div class="flex items-center gap-2">
+                  <button onclick="toggleDetailMirror()" id="detail-mirror-btn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface font-label-sm text-label-sm transition-colors" type="button">
+                    <span class="material-symbols-outlined text-[18px]">flip</span>
+                    <span>Mirror Pose</span>
+                  </button>
+                  <button onclick="toggleDetailSubtitle()" id="detail-cc-btn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary-fixed/60 text-primary font-label-sm text-label-sm transition-colors" type="button">
+                    <span class="material-symbols-outlined text-[18px]">closed_caption</span>
+                    <span>Subtitles</span>
+                  </button>
+                </div>
+                <button onclick="navigateTo('dictionary')" class="inline-flex items-center gap-1 text-label-lg font-label-lg text-primary hover:underline" type="button">
+                  <span class="material-symbols-outlined text-[18px]">arrow_back</span>
+                  <span>Kembali ke Kamus</span>
                 </button>
-                <p id="cameraError" class="hidden mt-3 text-xs font-medium text-rose-600"></p>
               </div>
             </div>
-
-            <!-- Live Detected Pill Overlay -->
-            <div id="livePill" class="hidden absolute top-3.5 left-3.5 z-10 px-3.5 py-1.5 rounded-xl bg-white/95 backdrop-blur-md border border-orange-200 shadow-lg flex items-center gap-2">
-              <span class="w-2.5 h-2.5 rounded-full bg-orange-500 animate-pulse"></span>
-              <span class="text-sm font-extrabold text-slate-900 tracking-tight" id="livePillText">-</span>
-            </div>
-
-            <!-- Mini Zoomed ROI Preview -->
-            <div id="roiContainer" class="hidden absolute bottom-3 right-3 z-10 w-28 h-28 sm:w-32 sm:h-32 rounded-xl overflow-hidden border-2 border-orange-500 bg-slate-950 shadow-xl">
-              <canvas id="roiCanvas" class="w-full h-full object-cover"></canvas>
-              <span class="absolute top-1.5 left-1.5 text-[9px] font-mono font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-orange-600 text-white shadow-xs">Hands ROI</span>
-            </div>
           </div>
 
-          <!-- Viewport Footer Bar -->
-          <div class="mt-3 flex flex-wrap items-center justify-between gap-3 px-2 py-1 text-xs text-slate-600">
-            <div class="flex items-center gap-2">
-              <span class="inline-flex h-5 w-5 items-center justify-center rounded-full bg-orange-100 text-orange-600 font-bold text-[11px]">i</span>
-              <span>Tahan gestur <strong>~1 detik</strong> untuk mengunci kata ke perangkai kalimat.</span>
+          <!-- Right Column: Step-by-step Gesture Instructions -->
+          <div class="col-span-12 lg:col-span-5 flex flex-col gap-4">
+            <div class="bg-surface-container-lowest rounded-xl p-6 ambient-shadow flex flex-col gap-5">
+              <div class="flex items-center justify-between">
+                <h2 class="font-title-lg text-title-lg text-on-surface">Panduan Gestur</h2>
+                <span class="font-label-sm text-label-sm text-on-surface-variant">3 Langkah</span>
+              </div>
+              <div id="detail-steps" class="flex flex-col divide-y divide-outline-variant/30"></div>
             </div>
-            <div class="flex items-center gap-3">
-              <label class="flex items-center gap-1.5 cursor-pointer select-none font-semibold text-slate-700">
-                <input type="checkbox" id="chkAutoSentence" checked class="accent-orange-600 w-4 h-4 rounded">
-                <span>Auto-Kalimat</span>
-              </label>
-              <button id="btnToggleCamera" class="hidden px-3 py-1.5 rounded-xl bg-white ring-1 ring-inset ring-slate-200 hover:bg-slate-50 text-slate-700 font-semibold transition cursor-pointer">
-                ⏸ Jeda Kamera
-              </button>
+
+            <div class="bg-surface-container-lowest rounded-xl p-6 ambient-shadow flex flex-col gap-2">
+              <div class="flex items-center gap-2 text-primary font-title-md text-title-md">
+                <span class="material-symbols-outlined text-[20px]">info</span>
+                <span>Catatan Tambahan (Konteks BISINDO)</span>
+              </div>
+              <p id="detail-notes" class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed"></p>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <!-- Right Column: Telemetry & Sentence Studio (5 cols) -->
-      <section class="lg:col-span-5 flex flex-col gap-5">
-
-        <!-- Card 1: Real-Time Word Card -->
-        <div class="rounded-3xl border border-slate-200/90 bg-white/85 p-5 shadow-[0_20px_50px_-15px_rgba(15,23,42,0.06)] backdrop-blur-xl flex flex-col gap-4">
+        <!-- Related Vocabulary -->
+        <section class="pt-2 flex flex-col gap-4">
           <div class="flex items-center justify-between">
-            <span class="font-mono text-xs font-bold uppercase tracking-wider text-slate-500">Kata Terdeteksi</span>
-            <span class="rounded-full border border-orange-200/80 bg-orange-50 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-orange-700">
-              Live Inference
-            </span>
-          </div>
-
-          <!-- Word Display Well -->
-          <div class="min-h-[82px] flex items-center justify-center rounded-2xl border border-slate-200/80 bg-slate-50/90 p-3">
-            <div id="detectedWord" class="text-3xl sm:text-4xl font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-orange-500 via-orange-600 to-amber-600 text-center">
-              -
-            </div>
-          </div>
-
-          <!-- Dual Progress Bars -->
-          <div class="grid grid-cols-2 gap-4">
-            <div>
-              <div class="flex justify-between font-mono text-[11px] font-bold mb-1.5">
-                <span class="text-slate-500">Confidence</span>
-                <span id="confidenceText" class="text-orange-600">0%</span>
-              </div>
-              <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden border border-slate-200/60">
-                <div id="confidenceBar" class="h-full bg-gradient-to-r from-orange-400 to-orange-600 transition-all duration-150" style="width: 0%"></div>
-              </div>
-            </div>
-            <div>
-              <div class="flex justify-between font-mono text-[11px] font-bold mb-1.5">
-                <span class="text-slate-500">Kunci Kata</span>
-                <span id="lockText" class="text-emerald-600">0%</span>
-              </div>
-              <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden border border-slate-200/60">
-                <div id="lockBar" class="h-full bg-gradient-to-r from-emerald-400 to-emerald-600 transition-all duration-100" style="width: 0%"></div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Card 2: Sentence Builder Card -->
-        <div class="rounded-3xl border border-slate-200/90 bg-white/85 p-5 shadow-[0_20px_50px_-15px_rgba(15,23,42,0.06)] backdrop-blur-xl flex flex-col gap-3.5">
-          <div class="flex items-center justify-between">
-            <h3 class="font-mono text-xs font-bold uppercase tracking-wider text-slate-500">Perangkai Kalimat</h3>
-            <span class="font-mono text-[11px] font-bold text-slate-400" id="wordCount">0 kata</span>
-          </div>
-
-          <!-- Sentence Box -->
-          <div id="sentenceBox" class="min-h-[88px] p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 text-slate-800 text-base leading-relaxed break-words font-semibold">
-            <span class="text-slate-400 italic font-normal text-sm">Peragakan gestur untuk mulai merangkai kalimat...</span>
-          </div>
-
-          <!-- Toolbar -->
-          <div class="grid grid-cols-2 gap-2.5">
-            <button id="btnBackspace" class="py-2.5 px-3 rounded-xl bg-white ring-1 ring-inset ring-slate-200 hover:bg-slate-50 text-slate-700 font-bold text-xs transition cursor-pointer">
-              Hapus Kata Terakhir
-            </button>
-            <button id="btnClear" class="py-2.5 px-3 rounded-xl bg-white ring-1 ring-inset ring-rose-200 hover:bg-rose-50 text-rose-600 font-bold text-xs transition cursor-pointer">
-              Reset Kalimat
+            <h2 class="font-headline-sm text-headline-sm text-on-surface">Kosakata Terkait</h2>
+            <button id="detail-view-all-cat" onclick="filterByCategoryFromDetail()" class="inline-flex items-center gap-1 text-label-lg font-label-lg text-primary hover:underline">
+              <span>Lihat semua</span>
+              <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
             </button>
           </div>
-        </div>
-
-        <!-- Card 3: 38 Vocabulary Tags -->
-        <details open class="group rounded-3xl border border-slate-200/90 bg-white/85 p-5 shadow-[0_20px_50px_-15px_rgba(15,23,42,0.05)] backdrop-blur-xl text-xs">
-          <summary class="font-mono font-bold uppercase tracking-wider text-slate-500 cursor-pointer flex items-center justify-between select-none">
-            <span>38 Kosakata BISINDO <span class="text-[11px] font-normal text-slate-400 capitalize font-sans">(Klik kata untuk lihat foto pose)</span></span>
-            <span class="text-slate-400 group-open:rotate-180 transition-transform">▼</span>
-          </summary>
-          <div class="mt-3">
-            <input type="text" id="vocabSearch" placeholder="Cari kata (contoh: Halo, Makan, Saya)..." class="w-full px-3.5 py-2 mb-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:border-orange-500 focus:bg-white text-xs transition">
-            <div id="vocabList" class="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto scrollbar-thin pr-1">
-              <!-- Populated by JS -->
-            </div>
-          </div>
-        </details>
-
-      </section>
-    </div>
-  </main>
-
-  <!-- Minimalist Footer -->
-  <footer class="relative z-10 border-t border-slate-200/70 bg-white/60 backdrop-blur-md text-center py-4 text-xs font-semibold text-slate-400">
-    SignSense
-  </footer>
-
-  <!-- Modal Panduan Gestur BISINDO -->
-  <div id="guideModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm transition-all duration-200">
-    <div class="relative w-full max-w-sm rounded-3xl border border-slate-200/90 bg-white/95 p-5 shadow-2xl backdrop-blur-xl">
-      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-        <div>
-          <span class="font-mono text-[10px] font-bold uppercase tracking-wider text-orange-600">Panduan Gestur</span>
-          <h3 id="modalWordTitle" class="text-xl font-black text-slate-900 capitalize">-</h3>
-        </div>
-        <button onclick="closeGuideModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 font-bold flex items-center justify-center transition cursor-pointer">&times;</button>
-      </div>
-      <div class="my-4 rounded-2xl overflow-hidden border border-slate-200/80 bg-slate-900 shadow-inner aspect-[4/3] flex items-center justify-center">
-        <img id="modalWordImage" src="" alt="Pose Gestur" class="w-full h-full object-cover">
-      </div>
-      <p class="text-xs text-slate-500 text-center font-medium">
-        Bentuk tangan saat memperagakan kata <strong id="modalWordSubtitle" class="text-slate-800">-</strong> sesuai dataset BISINDO.
-      </p>
-      <button onclick="closeGuideModal()" class="w-full mt-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition cursor-pointer">
-        Tutup Panduan (Esc)
-      </button>
+          <div id="detail-related-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+        </section>
+      </main>
     </div>
   </div>
 
-  <!-- Script 1: Lequirem Optical Fiber Canvas Adapted to Vibrant Orange -->
   <script>
-    (function initFiberCanvas() {
-      const canvas = document.getElementById("fiberCanvas");
-      if (!canvas) return;
-      const ctx = canvas.getContext("2d", { alpha: true });
-      if (!ctx) return;
+    // =========================================================
+    // 1. 38-WORD BISINDO VOCABULARY METADATA
+    // =========================================================
+    const VOCAB_DATA = [
+      { word: "Halo", en: "Hello", cat: "Greetings", popular: true, desc: "Sapaan ramah pembuka percakapan dalam Bahasa Isyarat Indonesia.", steps: ["Buka kelima jari tangan dominan dengan santai.", "Angkat tangan sejajar pelipis atau samping kepala.", "Lambaikan tangan perlahan ke arah lawan bicara disertai senyuman."], notes: "Dalam BISINDO, ekspresi wajah yang ramah memperkuat makna sapaan." },
+      { word: "Terimakasih", en: "Thank You", cat: "Greetings", popular: true, desc: "Ungkapan rasa syukur dan terima kasih yang sopan dalam BISINDO.", steps: ["Rapatkan jari-jari tangan dominan dengan telapak menghadap wajah.", "Sentuhkan ujung jari perlahan ke dagu atau bawah bibir.", "Gerakkan tangan ke depan menjauhi dagu mengarah ke lawan bicara."], notes: "Tambahkan anggukan kepala ringan untuk menunjukkan ketulusan." },
+      { word: "Maaf", en: "Sorry / Excuse me", cat: "Greetings", popular: true, desc: "Gestur permintaan maaf atau permisi secara sopan.", steps: ["Kepalkan atau rapatkan jari tangan dominan.", "Letakkan tangan di tengah dada.", "Usapkan atau gerakkan melingkar perlahan di area dada."], notes: "Ekspresi wajah menyesal atau tulus sangat penting saat memperagakan kata ini." },
+      { word: "Baik", en: "Good / Fine", cat: "Greetings", popular: true, desc: "Menyatakan kondisi baik, sehat, atau persetujuan.", steps: ["Acungkan ibu jari tangan dominan ke atas.", "Posisikan tangan di depan dada dengan jelas.", "Pertahankan pose stabil atau dorong sedikit ke depan."], notes: "Sering digunakan untuk menjawab pertanyaan kabar." },
+      { word: "Sabar", en: "Patient", cat: "Emotions", popular: true, desc: "Menggambarkan sikap tenang dan penuh kesabaran.", steps: ["Buka telapak tangan dominan menghadap dada.", "Letakkan di bagian dada atas.", "Usapkan perlahan ke bawah mengarah ke perut dengan tenang."], notes: "Gerakan yang lambat dan tenang menandakan makna sabar yang kuat." },
+      { word: "Masalah", en: "Problem / Issue", cat: "Daily Conversation", popular: true, desc: "Menunjukkan adanya kendala, persoalan, atau masalah.", steps: ["Bentuk kedua tangan dengan jari ditekuk atau huruf tertentu sesuai pose standar.", "Posisikan kedua tangan berhadapan di depan dada.", "Pertemukan atau gerakkan kedua tangan secara sinkron."], notes: "Salah satu kosakata dengan akurasi deteksi AI tertinggi (93%+)." },
+      { word: "Saya", en: "I / Me", cat: "Pronouns", popular: true, desc: "Kata ganti orang pertama tunggal (diri sendiri).", steps: ["Julurkan jari telunjuk tangan dominan.", "Arahkan ujung telunjuk tepat ke tengah dada Anda.", "Sentuh ringan area dada dengan stabil."], notes: "Sangat mudah dikenali oleh model AI jika telunjuk menghadap jelas ke dada." },
+      { word: "Kamu", en: "You", cat: "Pronouns", popular: true, desc: "Kata ganti orang kedua tunggal (lawan bicara).", steps: ["Julurkan jari telunjuk tangan dominan.", "Arahkan telunjuk lurus ke depan menuju lawan bicara.", "Tahan posisi sejenak dengan jelas."], notes: "Arahkan ke kamera agar AI membaca vektor telunjuk dengan presisi." },
+      { word: "Kita", en: "We / Us", cat: "Pronouns", popular: false, desc: "Kata ganti orang pertama jamak inklusif.", steps: ["Bentuk jari telunjuk atau tangan terbuka.", "Arahkan dari bahu/dada Anda melingkar menuju lawan bicara.", "Kembali ke arah diri sendiri untuk mencakup semua pihak."], notes: "Menunjukkan kebersamaan antara pembicara dan pendengar." },
+      { word: "Teman", en: "Friend", cat: "Pronouns", popular: false, desc: "Merujuk pada sahabat, rekan, atau teman.", steps: ["Kaitkan jari telunjuk tangan kanan dan kiri.", "Posisikan kedua tangan di depan dada.", "Tahan kaitan atau balikkan posisi kaitan sekali."], notes: "Kaitan kedua jari melambangkan hubungan persahabatan." },
+      { word: "Nama", en: "Name", cat: "Daily Conversation", popular: false, desc: "Digunakan saat memperkenalkan diri atau menanyakan nama.", steps: ["Rapatkan jari telunjuk dan jari tengah pada kedua tangan.", "Silangkan atau ketukkan jari tangan dominan di atas jari tangan lainnya.", "Lakukan di depan dada dengan jelas."], notes: "Biasanya diikuti dengan ejaan jari abjad BISINDO." },
+      { word: "Apa", en: "What", cat: "Questions", popular: false, desc: "Kata tanya untuk menanyakan benda, hal, atau kejadian.", steps: ["Buka kedua telapak tangan menghadap ke atas.", "Posisikan di depan dada secara sejajar.", "Goyangkan ringan ke samping sambil menunjukkan ekspresi bertanya."], notes: "Alis sedikit terangkat membantu memperjelas kalimat tanya." },
+      { word: "Siapa", en: "Who", cat: "Questions", popular: false, desc: "Kata tanya untuk menanyakan orang atau pelaku.", steps: ["Bentuk jari telunjuk atau tangan di dekat dagu/mulut.", "Gerakkan perlahan sesuai pose standar BISINDO.", "Tunjukkan ekspresi wajah bertanya ke lawan bicara."], notes: "Perhatikan posisi tangan agar tidak menutupi seluruh wajah." },
+      { word: "Dimana", en: "Where", cat: "Questions", popular: false, desc: "Kata tanya untuk menanyakan lokasi atau tempat.", steps: ["Angkat jari telunjuk tangan dominan.", "Posisikan di depan dada.", "Gerakkan telunjuk ke kiri dan kanan seperti mencari arah."], notes: "Sering dipadukan dengan kata 'Kantor' atau 'Rumah'." },
+      { word: "Kapan", en: "When", cat: "Questions", popular: false, desc: "Kata tanya untuk menanyakan waktu kejadian.", steps: ["Gunakan kedua tangan di depan dada sesuai pose standar.", "Gerakkan jari secara melingkar atau menyentuh titik waktu.", "Pertahankan pose akhir dengan stabil."], notes: "Akurasi pengenalan AI sangat tinggi pada pose ini." },
+      { word: "Kenapa", en: "Why", cat: "Questions", popular: false, desc: "Kata tanya untuk menanyakan alasan atau sebab.", steps: ["Sentuh area dahi atau pelipis dengan jari tangan dominan.", "Tarik tangan ke depan sambil membentuk pose huruf/jari.", "Sertai dengan ekspresi wajah ingin tahu."], notes: "Pastikan jarak tangan dari dahi cukup terlihat oleh kamera." },
+      { word: "Berapa", en: "How many / How much", cat: "Questions", popular: false, desc: "Kata tanya untuk menanyakan jumlah, harga, atau angka.", steps: ["Buka jari-jari tangan secara bertahap dari genggaman.", "Posisikan telapak tangan menghadap ke atas/depan.", "Lakukan gerakan membuka jari di depan dada."], notes: "Digunakan untuk menanyakan kuantitas maupun nominal." },
+      { word: "Kalau", en: "If / When", cat: "Daily Conversation", popular: false, desc: "Kata hubung pengandaian atau syarat dalam kalimat.", steps: ["Bentuk kedua tangan di depan tubuh.", "Posisikan jari secara jelas sesuai referensi foto.", "Tahan gerakan pengandaian dengan stabil."], notes: "Membantu menyusun kalimat majemuk dalam BISINDO." },
+      { word: "Belajar", en: "Study / Learn", cat: "Daily Conversation", popular: true, desc: "Menunjukkan aktivitas menuntut ilmu atau belajar.", steps: ["Buka satu telapak tangan datar sebagai alas (seperti buku).", "Gerakkan tangan lainnya dari alas mengarah ke dahi/kepala.", "Tunjukkan gerakan menyerap informasi."], notes: "Sangat cocok didemonstrasikan dalam konteks edukasi kampus." },
+      { word: "Menulis", en: "Write", cat: "Daily Conversation", popular: false, desc: "Aktivitas menulis di atas kertas atau catatan.", steps: ["Buka telapak tangan non-dominan datar ke atas.", "Bentuk tangan dominan seolah memegang pena.", "Gerakkan di atas telapak tangan seperti sedang menulis."], notes: "Gerakan ikonik yang mudah dipahami oleh siapa saja." },
+      { word: "Melihat", en: "See / Look", cat: "Daily Conversation", popular: false, desc: "Aktivitas melihat atau memperhatikan sesuatu.", steps: ["Bentuk huruf V menggunakan jari telunjuk dan jari tengah.", "Arahkan ujung jari dari dekat mata mengarah ke depan.", "Dorong lurus ke arah objek yang dilihat."], notes: "Jari membentuk arah pandang dari mata." },
+      { word: "Makan", en: "Eat", cat: "Daily Conversation", popular: false, desc: "Aktivitas mengonsumsi makanan.", steps: ["Rapatkan ujung-ujung jari tangan dominan.", "Arahkan tangan ke depan mulut.", "Lakukan gerakan menyuap ke arah mulut."], notes: "Gestur universal yang sangat intuitif." },
+      { word: "Minum", en: "Drink", cat: "Daily Conversation", popular: false, desc: "Aktivitas meminum air atau minuman.", steps: ["Bentuk tangan seolah sedang menggenggam gelas.", "Angkat tangan ke arah mulut.", "Miringkan tangan seperti gerakan menuang minuman."], notes: "Pastikan genggaman gelas tidak menutupi jari sepenuhnya." },
+      { word: "Mandi", en: "Take a bath", cat: "Daily Conversation", popular: false, desc: "Aktivitas membersihkan diri atau mandi.", steps: ["Kepalkan ringan kedua tangan di depan dada/bahu.", "Gerakkan naik-turun atau mengusap area tubuh atas.", "Pertahankan jarak yang jelas dari kamera."], notes: "Variasi jarak dan sudut membantu deteksi lebih stabil." },
+      { word: "Berangkat", en: "Depart / Leave", cat: "Places & Time", popular: false, desc: "Menunjukkan aktivitas pergi atau memulai perjalanan.", steps: ["Posisikan kedua tangan di depan dada.", "Gerakkan satu tangan atau kedua tangan maju menjauh dari tubuh.", "Tunjukkan arah pergerakan ke depan."], notes: "Sering digunakan bersama kata 'Kantor' atau 'Rumah'." },
+      { word: "Sampai", en: "Arrive / Until", cat: "Places & Time", popular: false, desc: "Menunjukkan telah tiba di tujuan atau batas waktu.", steps: ["Siapkan satu tangan sebagai titik patokan.", "Gerakkan tangan dominan hingga bertemu atau menyentuh titik tersebut.", "Tahan posisi saat kedua tangan bertemu."], notes: "Melambangkan titik kedatangan." },
+      { word: "Dari", en: "From", cat: "Places & Time", popular: false, desc: "Kata depan yang menyatakan asal tempat atau waktu.", steps: ["Tunjuk titik awal menggunakan jari telunjuk.", "Tarik tangan dari titik asal ke arah diri sendiri atau tujuan.", "Jaga agar jari tetap terlihat jelas."], notes: "Sering dipakai dalam kalimat 'Saya dari rumah'." },
+      { word: "Kantor", en: "Office", cat: "Places & Time", popular: false, desc: "Merujuk pada tempat bekerja atau gedung perkantoran.", steps: ["Posisikan kedua tangan di depan dada.", "Bentuk jari sesuai pose referensi pada gambar panduan.", "Tahan pose statis selama 1 detik agar terbaca AI."], notes: "Pose statis yang sangat konsisten terbaca oleh model." },
+      { word: "Rumah", en: "Home / House", cat: "Places & Time", popular: false, desc: "Merujuk pada tempat tinggal atau rumah.", steps: ["Pertemukan ujung-ujung jari kedua tangan membentuk atap segitiga.", "Posisikan di depan dada atas atau setinggi bahu.", "Tahan bentuk atap dengan simetris."], notes: "Bentuk atap rumah menjadi ciri khas gestur ini." },
+      { word: "Waktu", en: "Time", cat: "Places & Time", popular: false, desc: "Merujuk pada jam, durasi, atau waktu.", steps: ["Tekuk lengan non-dominan seperti melihat jam tangan.", "Ketuk pergelangan tangan menggunakan jari telunjuk tangan dominan.", "Tahan sejenak agar terdeteksi stabil."], notes: "Menunjuk bagian pergelangan tempat jam tangan berada." },
+      { word: "Senang", en: "Happy", cat: "Emotions", popular: false, desc: "Mengekspresikan perasaan gembira atau bahagia.", steps: ["Buka kedua atau satu telapak tangan di depan dada.", "Gerakkan ke atas dengan ringan dan penuh semangat.", "Tunjukkan ekspresi wajah tersenyum cerah."], notes: "Ekspresi wajah bahagia melengkapi makna isyarat." },
+      { word: "Sedih", en: "Sad", cat: "Emotions", popular: false, desc: "Mengekspresikan perasaan kecewa atau sedih.", steps: ["Buka jari-jari tangan di depan wajah atau dada.", "Tarik tangan perlahan ke bawah mengikuti ekspresi murung.", "Pertahankan gerakan lambat dan halus."], notes: "Akurasi pengenalan model pada kata ini mencapai ~90%." },
+      { word: "Marah", en: "Angry", cat: "Emotions", popular: false, desc: "Mengekspresikan rasa kesal atau emosi marah.", steps: ["Tekuk jari-jari tangan menyerupai cakaran di depan dada/wajah.", "Gerakkan sedikit ke depan dengan tegas.", "Tunjukkan ekspresi wajah tegas."], notes: "Tahan posisi jari menekuk agar terdeteksi optimal." },
+      { word: "Ramah", en: "Friendly", cat: "Emotions", popular: false, desc: "Menggambarkan sifat baik hati, hangat, dan bersahabat.", steps: ["Buka telapak tangan dengan santai di depan dada.", "Lakukan gerakan terbuka yang menyambut.", "Padukan dengan senyuman ramah."], notes: "Pastikan pencahayaan terang agar jari terbedakan jelas." },
+      { word: "Boleh", en: "Allowed / May", cat: "Daily Conversation", popular: false, desc: "Menyatakan izin, kebolehan, atau persetujuan.", steps: ["Bentuk tangan dominan sesuai pose standar.", "Anggukkan atau gerakkan tangan sekali ke bawah/depan.", "Pertahankan pose akhir dengan jelas."], notes: "Berguna untuk menjawab permintaan izin." },
+      { word: "Bersama", en: "Together", cat: "Daily Conversation", popular: false, desc: "Menunjukkan kegiatan yang dilakukan beramai-ramai atau berdua.", steps: ["Rapatkan kedua tangan secara berdampingan.", "Gerakkan keduanya maju atau melingkar secara bersamaan.", "Jaga kedua tangan tetap dalam bingkai kamera."], notes: "Kedua tangan harus terlihat jelas di kamera." },
+      { word: "Bertemu", en: "Meet", cat: "Daily Conversation", popular: false, desc: "Menunjukkan pertemuan antara dua orang atau lebih.", steps: ["Acungkan jari telunjuk pada masing-masing tangan kiri dan kanan.", "Posisikan terpisah di kiri dan kanan.", "Pertemukan kedua jari telunjuk di tengah."], notes: "Dua telunjuk melambangkan dua orang yang saling bertemu." },
+      { word: "Lagi", en: "Again / More", cat: "Daily Conversation", popular: false, desc: "Menyatakan pengulangan atau tambahan.", steps: ["Buka satu telapak tangan datar.", "Lengkungkan tangan dominan dan ketukkan ujung jarinya ke telapak tangan satunya.", "Tahan sejenak di posisi ketukan."], notes: "Sering digunakan dalam frasa seperti 'Belajar lagi'." }
+    ];
 
-      const TOTAL_STRANDS = 54;
-      const PULSE_COUNT = 8;
+    const CATEGORY_STYLES = {
+      "Greetings": "bg-secondary-container text-on-secondary-fixed",
+      "Daily Conversation": "bg-primary-fixed text-on-primary-fixed",
+      "Pronouns": "bg-emerald-100 text-emerald-900",
+      "Questions": "bg-purple-100 text-purple-900",
+      "Emotions": "bg-rose-100 text-rose-900",
+      "Places & Time": "bg-amber-100 text-amber-900"
+    };
 
-      const ROOT_LEFT_CLUSTERS = [
-        { startXRatio: -0.05, startYRatio: 0.65 },
-        { startXRatio: -0.08, startYRatio: 0.78 },
-        { startXRatio: -0.06, startYRatio: 0.90 },
-        { startXRatio: -0.02, startYRatio: 0.98 },
-      ];
+    const CATEGORIES = ["All", "Greetings", "Daily Conversation", "Pronouns", "Questions", "Emotions", "Places & Time"];
 
-      const CANOPY_RIGHT_CLUSTERS = [
-        { endYOffsetRatio: -0.36, exitAngle: -0.42 },
-        { endYOffsetRatio: -0.18, exitAngle: -0.24 },
-        { endYOffsetRatio: 0.02, exitAngle: -0.05 },
-        { endYOffsetRatio: 0.22, exitAngle: 0.16 },
-        { endYOffsetRatio: 0.42, exitAngle: 0.34 },
-      ];
+    // =========================================================
+    // 2. APP STATE & NAVIGATION
+    // =========================================================
+    let currentView = "dashboard";
+    let currentDetailWord = "Terimakasih";
+    let practiceTargetWord = null;
+    let favorites = JSON.parse(localStorage.getItem("signsense_favorites") || '["Halo","Terimakasih","Saya"]');
 
-      const rand = (seed) => {
-        const x = Math.sin(seed * 127.1 + 311.7) * 43758.5453;
-        return x - Math.floor(x);
-      };
+    let dictSearch = "";
+    let dictLetter = "ALL";
+    let dictCategory = "All";
+    let dictTab = "All";
 
-      const evalBezier = (p0, cp1, cp2, p1, t) => {
-        const u = 1 - t;
-        const tt = t * t;
-        const uu = u * u;
-        return {
-          x: uu * u * p0.x + 3 * uu * t * cp1.x + 3 * u * tt * cp2.x + tt * t * p1.x,
-          y: uu * u * p0.y + 3 * uu * t * cp1.y + 3 * u * tt * cp2.y + tt * t * p1.y,
-        };
-      };
+    // Daily Sign selection (deterministic by day or default Terimakasih)
+    const dailySignWord = VOCAB_DATA[new Date().getDate() % VOCAB_DATA.length].word;
 
-      let width = 0, height = 0;
-      const resize = () => {
-        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-        width = window.innerWidth;
-        height = window.innerHeight;
-        canvas.width = Math.floor(width * dpr);
-        canvas.height = Math.floor(height * dpr);
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      };
-      resize();
-      window.addEventListener("resize", resize);
+    function saveFavorites() {
+      localStorage.setItem("signsense_favorites", JSON.stringify(favorites));
+      document.getElementById("fav-count-badge").innerText = favorites.length;
+      document.getElementById("dash-fav-count").innerText = `${favorites.length} kata`;
+    }
 
-      const fibers = Array.from({ length: TOTAL_STRANDS }, (_, i) => {
-        const tier = i % 9 === 0 ? "pillar" : i % 3 === 0 ? "wisp" : "strand";
-        return {
-          tier,
-          rootClusterIdx: Math.floor(rand(i + 7) * ROOT_LEFT_CLUSTERS.length),
-          canopyClusterIdx: Math.floor(rand(i * 19 + 23) * CANOPY_RIGHT_CLUSTERS.length),
-          rootJitterX: -20 - rand(i + 13) * 70,
-          rootJitterY: (rand(i + 31) - 0.5) * 90,
-          canopyJitterY: (rand(i + 47) - 0.5) * 95,
-          midOffsetX: (rand(i + 61) - 0.5) * 6,
-          midOffsetY: (rand(i + 73) - 0.5) * 4,
-          freqX1: 0.32 + rand(i + 81) * 0.4,
-          freqX2: 0.16 + rand(i + 83) * 0.22,
-          freqY1: 0.25 + rand(i + 89) * 0.35,
-          freqY2: 0.12 + rand(i + 97) * 0.18,
-          phase1: rand(i + 101) * Math.PI * 2,
-          phase2: rand(i + 107) * Math.PI * 2,
-          floatAmp: tier === "wisp" ? 1.4 : tier === "pillar" ? 0.7 : 1.0,
-          lineWidth: tier === "pillar" ? 2.1 : tier === "wisp" ? 0.75 : 1.2,
-          alpha: tier === "pillar" ? 0.42 : tier === "wisp" ? 0.16 : 0.26,
-        };
-      });
+    function isFavorited(word) {
+      return favorites.includes(word);
+    }
 
-      const pulses = Array.from({ length: PULSE_COUNT }, (_, i) => ({
-        fiberIndex: Math.floor((i / PULSE_COUNT) * TOTAL_STRANDS),
-        progress: (i * 0.17) % 1,
-        speed: 0.0022 + (i % 3) * 0.0007,
-        size: 2.2 + (i % 2) * 1.1,
-      }));
+    function toggleFavorite(word, e) {
+      if (e) e.stopPropagation();
+      if (favorites.includes(word)) {
+        favorites = favorites.filter(w => w !== word);
+      } else {
+        favorites.push(word);
+      }
+      saveFavorites();
+      if (currentView === "dashboard") renderDashboard();
+      if (currentView === "dictionary" || currentView === "favorites") renderDictionary();
+      if (currentView === "detail" && currentDetailWord === word) updateDetailFavBtn();
+    }
 
-      function render(ms) {
-        const time = ms * 0.001;
-        ctx.clearRect(0, 0, width, height);
+    function toggleMobileSidebar(open) {
+      const sb = document.getElementById("sidebar");
+      const bd = document.getElementById("sidebar-backdrop");
+      if (open) {
+        sb.classList.remove("-translate-x-full");
+        bd.classList.remove("hidden");
+      } else {
+        sb.classList.add("-translate-x-full");
+        bd.classList.add("hidden");
+      }
+    }
 
-        const isMobile = width < 768;
-        const nexusX = isMobile ? width * 0.5 : width * 0.46;
-        const nexusY = height * 0.45;
-        const primaryKnotAngle = -0.24;
-        const knotDirX = Math.cos(primaryKnotAngle);
-        const knotDirY = Math.sin(primaryKnotAngle);
+    function toggleAccessibility() {
+      document.body.classList.toggle("high-contrast");
+      const btn = document.getElementById("a11y-toggle-btn");
+      btn.classList.toggle("bg-primary-fixed");
+      btn.classList.toggle("text-primary");
+    }
 
-        const cachedCurves = [];
+    function navigateTo(view, param = null) {
+      toggleMobileSidebar(false);
 
-        for (let i = 0; i < TOTAL_STRANDS; i++) {
-          const f = fibers[i];
-          const root = ROOT_LEFT_CLUSTERS[f.rootClusterIdx];
-          const canopy = CANOPY_RIGHT_CLUSTERS[f.canopyClusterIdx];
-
-          const rootFloatX = Math.sin(time * f.freqX1 + f.phase1) * Math.cos(time * f.freqX2) * (24 * f.floatAmp);
-          const rootFloatY = Math.sin(time * f.freqY1 + f.phase2) * (28 * f.floatAmp);
-          const canopyFloatX = Math.cos(time * f.freqX2 + f.phase2) * (18 * f.floatAmp);
-          const canopyFloatY = (Math.sin(time * f.freqY1 + f.phase1) + Math.sin(time * f.freqY2 * 1.5)) * (22 * f.floatAmp);
-
-          const startX = f.rootJitterX + rootFloatX;
-          const startY = height * root.startYRatio + f.rootJitterY + rootFloatY;
-          const midX = nexusX + f.midOffsetX;
-          const midY = nexusY + f.midOffsetY;
-          const endX = width + 85 + canopyFloatX;
-          const endY = nexusY + height * canopy.endYOffsetRatio + f.canopyJitterY + canopyFloatY;
-
-          const inDist = Math.hypot(midX - startX, midY - startY);
-          const cp1Sway = Math.sin(time * 0.4 + f.phase1) * 20;
-          const cp1x = startX + inDist * 0.35 + cp1Sway;
-          const cp1y = startY - inDist * 0.25 + rootFloatY * 0.3;
-          const cp2x = midX - knotDirX * (inDist * 0.28);
-          const cp2y = midY - knotDirY * (inDist * 0.28);
-
-          const outDist = Math.hypot(endX - midX, endY - midY);
-          const branchAngle = primaryKnotAngle + canopy.exitAngle * 0.38;
-          const cp3x = midX + Math.cos(branchAngle) * (outDist * 0.24);
-          const cp3y = midY + Math.sin(branchAngle) * (outDist * 0.24);
-          const cp4Sway = Math.sin(time * 0.35 + f.phase2) * 24;
-          const cp4x = midX + (endX - midX) * 0.62 + cp4Sway;
-          const cp4y = endY - (endY - midY) * 0.18 + canopyFloatY * 0.4;
-
-          ctx.beginPath();
-          ctx.moveTo(startX, startY);
-          ctx.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, midX, midY);
-          ctx.bezierCurveTo(cp3x, cp3y, cp4x, cp4y, endX, endY);
-
-          if (f.tier === "pillar") {
-            // Soft outer orange halo
-            ctx.strokeStyle = "rgba(249, 115, 22, 0.14)";
-            ctx.lineWidth = f.lineWidth * 2.8;
-            ctx.stroke();
-
-            // Rich vibrant orange core
-            ctx.strokeStyle = `rgba(234, 88, 12, ${f.alpha})`;
-            ctx.lineWidth = f.lineWidth;
-            ctx.stroke();
-          } else if (f.tier === "wisp") {
-            ctx.strokeStyle = `rgba(253, 186, 116, ${f.alpha * 1.1})`;
-            ctx.lineWidth = f.lineWidth;
-            ctx.stroke();
-          } else {
-            ctx.strokeStyle = `rgba(249, 115, 22, ${f.alpha})`;
-            ctx.lineWidth = f.lineWidth;
-            ctx.stroke();
-          }
-
-          cachedCurves.push({
-            inSeg: [{ x: startX, y: startY }, { x: cp1x, y: cp1y }, { x: cp2x, y: cp2y }, { x: midX, y: midY }],
-            outSeg: [{ x: midX, y: midY }, { x: cp3x, y: cp3y }, { x: cp4x, y: cp4y }, { x: endX, y: endY }]
-          });
+      if (view === "favorites") {
+        currentView = "dictionary";
+        dictTab = "Favorites";
+        dictCategory = "All";
+        dictLetter = "ALL";
+      } else {
+        currentView = view;
+        if (view === "dictionary" && dictTab === "Favorites" && param !== "keep") {
+          dictTab = "All";
         }
-
-        // Photonic orange light packets traveling along fibers
-        for (const p of pulses) {
-          p.progress += p.speed;
-          if (p.progress > 1) p.progress = 0;
-
-          const curve = cachedCurves[p.fiberIndex];
-          if (!curve) continue;
-          const pt = p.progress < 0.5
-            ? evalBezier(curve.inSeg[0], curve.inSeg[1], curve.inSeg[2], curve.inSeg[3], p.progress * 2)
-            : evalBezier(curve.outSeg[0], curve.outSeg[1], curve.outSeg[2], curve.outSeg[3], (p.progress - 0.5) * 2);
-
-          // Glow halo
-          ctx.beginPath();
-          ctx.arc(pt.x, pt.y, p.size * 2.8, 0, Math.PI * 2);
-          ctx.fillStyle = "rgba(249, 115, 22, 0.22)";
-          ctx.fill();
-
-          // Bright orange core pulse
-          ctx.beginPath();
-          ctx.arc(pt.x, pt.y, p.size, 0, Math.PI * 2);
-          ctx.fillStyle = "rgba(234, 88, 12, 0.92)";
-          ctx.fill();
-        }
-
-        requestAnimationFrame(render);
       }
 
-      requestAnimationFrame(render);
-    })();
-  </script>
+      document.querySelectorAll(".view-section").forEach(el => el.classList.add("hidden"));
 
-  <!-- Script 2: SignSense Edge-AI App Logic -->
-  <script>
+      if (view === "dashboard") {
+        document.getElementById("view-dashboard").classList.remove("hidden");
+        renderDashboard();
+      } else if (view === "translator") {
+        document.getElementById("view-translator").classList.remove("hidden");
+        enumerateCameras();
+      } else if (view === "dictionary" || view === "favorites") {
+        document.getElementById("view-dictionary").classList.remove("hidden");
+        const titleEl = document.getElementById("dict-page-title");
+        const subEl = document.getElementById("dict-page-subtitle");
+        if (view === "favorites") {
+          titleEl.innerText = "My Vocabulary";
+          subEl.innerText = "Daftar kosakata BISINDO favorit yang Anda simpan untuk latihan cepat.";
+        } else {
+          titleEl.innerText = "Sign Dictionary";
+          subEl.innerText = "Jelajahi 38 kosakata Bahasa Isyarat Indonesia (BISINDO) terverifikasi lengkap dengan foto pose tangan dan panduan gerakan.";
+        }
+        renderDictionary();
+      } else if (view === "detail") {
+        document.getElementById("view-detail").classList.remove("hidden");
+      }
+
+      // Update active nav styling
+      const activeNavKey = view === "detail" ? "dictionary" : view;
+      document.querySelectorAll(".nav-item").forEach(item => {
+        const key = item.getAttribute("data-nav");
+        const icon = item.querySelector(".material-symbols-outlined");
+        if (key === activeNavKey) {
+          item.classList.add("bg-primary-fixed/50", "text-primary", "font-bold");
+          item.classList.remove("text-on-surface-variant");
+          if (icon) icon.style.fontVariationSettings = "'FILL' 1";
+        } else {
+          item.classList.remove("bg-primary-fixed/50", "text-primary", "font-bold");
+          item.classList.add("text-on-surface-variant");
+          if (icon) icon.style.fontVariationSettings = "'FILL' 0";
+        }
+      });
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // =========================================================
+    // 3. DASHBOARD RENDERING
+    // =========================================================
+    function renderDashboard() {
+      const dailyItem = VOCAB_DATA.find(v => v.word === dailySignWord) || VOCAB_DATA[1];
+      document.getElementById("daily-sign-img").src = `./guides/${dailyItem.word}.jpg`;
+      document.getElementById("daily-sign-title").innerText = dailyItem.word;
+      document.getElementById("daily-sign-desc").innerText = dailyItem.desc;
+      document.getElementById("daily-sign-cat").innerText = dailyItem.cat;
+
+      const popularItems = VOCAB_DATA.filter(v => v.popular).slice(0, 6);
+      document.getElementById("dashboard-popular-grid").innerHTML = popularItems.map(item => {
+        const fav = isFavorited(item.word);
+        return `
+          <div onclick="openDetail('${item.word}')" class="cursor-pointer rounded-xl bg-surface-container-lowest p-4 ambient-shadow ambient-shadow-hover transition-all duration-200 flex flex-col justify-between gap-3">
+            <div class="flex items-start justify-between">
+              <span class="px-2.5 py-0.5 rounded-full bg-surface-container-low text-on-surface-variant text-label-sm font-label-sm">${item.cat}</span>
+              <button onclick="toggleFavorite('${item.word}', event)" aria-label="Bookmark ${item.word}" class="${fav ? 'text-primary' : 'text-on-surface-variant hover:text-primary'} transition-colors" type="button">
+                <span class="material-symbols-outlined text-xl" style="font-variation-settings: 'FILL' ${fav ? 1 : 0};">bookmark</span>
+              </button>
+            </div>
+            <div>
+              <h3 class="text-title-md font-title-md text-on-surface">${item.word}</h3>
+              <p class="text-body-sm font-body-sm text-on-surface-variant">${item.en}</p>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // =========================================================
+    // 4. DICTIONARY RENDERING
+    // =========================================================
+    function initDictionaryControls() {
+      const alphaBar = document.getElementById("alphabet-bar");
+      const letters = ["ALL", ..."ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("")];
+      const availableFirstLetters = new Set(VOCAB_DATA.map(v => v.word[0].toUpperCase()));
+
+      alphaBar.innerHTML = letters.map(l => {
+        const hasItems = l === "ALL" || availableFirstLetters.has(l);
+        return `
+          <button onclick="setDictLetter('${l}')" data-letter="${l}" ${!hasItems ? 'disabled' : ''} class="alpha-pill px-3 py-1.5 rounded-full text-label-lg font-label-lg shrink-0 transition-all ${!hasItems ? 'opacity-30 cursor-not-allowed text-on-surface-variant' : 'hover:bg-surface-container-low text-on-surface-variant cursor-pointer'}" type="button">
+            ${l === 'ALL' ? 'All' : l}
+          </button>
+        `;
+      }).join("");
+
+      const catChips = document.getElementById("category-chips");
+      catChips.innerHTML = CATEGORIES.map(cat => `
+        <button onclick="setDictCategory('${cat}')" data-cat="${cat}" class="cat-chip px-4 py-2 rounded-full text-label-lg font-label-lg transition-all cursor-pointer" type="button">
+          ${cat}
+        </button>
+      `).join("");
+    }
+
+    function setDictLetter(letter) {
+      dictLetter = letter;
+      renderDictionary();
+    }
+
+    function setDictCategory(cat) {
+      dictCategory = cat;
+      renderDictionary();
+    }
+
+    function setDictTab(tab) {
+      dictTab = tab;
+      renderDictionary();
+    }
+
+    function renderDictionary() {
+      // Sync Alphabet Pills
+      document.querySelectorAll(".alpha-pill").forEach(btn => {
+        const active = btn.getAttribute("data-letter") === dictLetter;
+        if (active) {
+          btn.classList.add("bg-primary-container", "text-on-primary");
+          btn.classList.remove("text-on-surface-variant", "hover:bg-surface-container-low");
+        } else {
+          btn.classList.remove("bg-primary-container", "text-on-primary");
+          btn.classList.add("text-on-surface-variant");
+        }
+      });
+
+      // Sync Category Chips
+      document.querySelectorAll(".cat-chip").forEach(btn => {
+        const active = btn.getAttribute("data-cat") === dictCategory;
+        if (active) {
+          btn.className = "cat-chip px-4 py-2 rounded-full text-label-lg font-label-lg bg-primary-container text-on-primary transition-all cursor-pointer";
+        } else {
+          btn.className = "cat-chip px-4 py-2 rounded-full text-label-lg font-label-lg bg-surface-container-lowest text-on-surface-variant border border-outline-variant/40 hover:bg-surface-container-low transition-all cursor-pointer";
+        }
+      });
+
+      // Sync Segmented Tabs
+      const tabs = { "All": "tab-all", "Popular": "tab-popular", "Favorites": "tab-favorites" };
+      Object.entries(tabs).forEach(([name, id]) => {
+        const el = document.getElementById(id);
+        if (name === dictTab) {
+          el.className = "seg-tab px-4 py-2 rounded-lg text-label-lg font-label-lg bg-surface-container-lowest text-primary shadow-sm transition-all";
+        } else {
+          el.className = "seg-tab px-4 py-2 rounded-lg text-label-lg font-label-lg text-on-surface-variant hover:text-on-surface transition-all";
+        }
+      });
+
+      // Filter Data
+      const q = dictSearch.trim().toLowerCase();
+      const filtered = VOCAB_DATA.filter(item => {
+        if (dictTab === "Popular" && !item.popular) return false;
+        if (dictTab === "Favorites" && !isFavorited(item.word)) return false;
+        if (dictCategory !== "All" && item.cat !== dictCategory) return false;
+        if (dictLetter !== "ALL" && item.word[0].toUpperCase() !== dictLetter) return false;
+        if (q && !item.word.toLowerCase().includes(q) && !item.en.toLowerCase().includes(q) && !item.cat.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      document.getElementById("results-count").innerText = `Menampilkan ${filtered.length} kosakata BISINDO`;
+      const grid = document.getElementById("vocab-grid");
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full rounded-xl bg-surface-container-lowest p-10 text-center ambient-shadow">
+            <span class="material-symbols-outlined text-4xl text-outline mb-2">search_off</span>
+            <h3 class="font-title-lg text-title-lg text-on-surface">Tidak ada kosakata ditemukan</h3>
+            <p class="font-body-sm text-body-sm text-on-surface-variant mt-1 mb-4">Coba ubah filter huruf, kategori, atau kata kunci pencarian Anda.</p>
+            <button onclick="resetDictFilters()" class="px-4 py-2 rounded-lg bg-primary-container text-on-primary font-label-lg text-label-lg">Reset Filter</button>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(item => {
+        const fav = isFavorited(item.word);
+        const catClass = CATEGORY_STYLES[item.cat] || "bg-surface-container-low text-on-surface-variant";
+        return `
+          <article onclick="openDetail('${item.word}')" class="cursor-pointer group bg-surface-container-lowest rounded-xl overflow-hidden ambient-shadow ambient-shadow-hover transition-all duration-200 flex flex-col">
+            <div class="relative aspect-video bg-surface-container-low overflow-hidden">
+              <img src="./guides/${item.word}.jpg" alt="Gestur BISINDO ${item.word}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+              <span class="absolute bottom-2.5 right-2.5 w-8 h-8 rounded-full bg-on-surface/75 text-on-primary flex items-center justify-center backdrop-blur-sm">
+                <span class="material-symbols-outlined text-[18px]">visibility</span>
+              </span>
+            </div>
+            <div class="p-4 flex flex-col gap-3 flex-1 justify-between">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <h2 class="font-title-lg text-title-lg text-on-surface group-hover:text-primary transition-colors">${item.word}</h2>
+                  <p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">${item.en}</p>
+                </div>
+                <button onclick="toggleFavorite('${item.word}', event)" aria-label="Bookmark ${item.word}" class="p-1.5 rounded-lg ${fav ? 'text-primary' : 'text-on-surface-variant'} hover:bg-surface-container-low transition-colors" type="button">
+                  <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' ${fav ? 1 : 0};">bookmark</span>
+                </button>
+              </div>
+              <div class="flex items-center justify-between pt-1">
+                <span class="px-3 py-1 rounded-full text-label-sm font-label-sm ${catClass}">${item.cat}</span>
+                <span class="text-label-sm font-label-sm text-on-surface-variant">BISINDO</span>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function resetDictFilters() {
+      dictSearch = "";
+      dictLetter = "ALL";
+      dictCategory = "All";
+      dictTab = "All";
+      document.getElementById("vocab-search").value = "";
+      renderDictionary();
+    }
+
+    // =========================================================
+    // 5. VOCABULARY DETAIL VIEW
+    // =========================================================
+    let detailMirrored = false;
+    let detailSubtitlesOn = true;
+
+    function openDetail(word) {
+      const item = VOCAB_DATA.find(v => v.word.toLowerCase() === word.toLowerCase()) || VOCAB_DATA[0];
+      currentDetailWord = item.word;
+      detailMirrored = false;
+
+      document.getElementById("detail-breadcrumb-cat").innerText = item.cat;
+      document.getElementById("detail-breadcrumb-word").innerText = item.word;
+      document.getElementById("detail-word").innerText = item.word;
+      document.getElementById("detail-en").innerText = `— ${item.en}`;
+      const catBadge = document.getElementById("detail-category-badge");
+      catBadge.innerText = item.cat;
+      catBadge.className = `inline-flex items-center px-3 py-1 rounded-full font-label-sm text-label-sm ${CATEGORY_STYLES[item.cat] || 'bg-secondary-container text-on-secondary-fixed'}`;
+
+      document.getElementById("detail-desc").innerText = item.desc;
+      const imgEl = document.getElementById("detail-img");
+      imgEl.src = `./guides/${item.word}.jpg`;
+      imgEl.style.transform = "scaleX(1)";
+
+      document.getElementById("detail-sub-word").innerText = `"${item.word}"`;
+      document.getElementById("detail-sub-tip").innerText = `— ${item.steps[0]}`;
+      document.getElementById("detail-notes").innerText = item.notes;
+
+      const stepTitles = ["Bentuk Tangan (Handshape)", "Posisi (Position)", "Gerakan (Movement)"];
+      document.getElementById("detail-steps").innerHTML = item.steps.map((txt, idx) => `
+        <div class="py-3.5 first:pt-0 last:pb-0 flex items-start gap-3.5">
+          <div class="w-7 h-7 rounded-full bg-primary-fixed text-primary font-label-lg text-label-lg flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</div>
+          <div>
+            <h3 class="font-title-md text-title-md text-on-surface">${stepTitles[idx]}</h3>
+            <p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">${txt}</p>
+          </div>
+        </div>
+      `).join("");
+
+      updateDetailFavBtn();
+
+      // Related words in same category
+      const related = VOCAB_DATA.filter(v => v.word !== item.word && v.cat === item.cat).slice(0, 3);
+      document.getElementById("detail-related-grid").innerHTML = related.map(r => `
+        <div onclick="openDetail('${r.word}')" class="cursor-pointer group p-4 rounded-xl bg-surface-container-lowest ambient-shadow ambient-shadow-hover transition-all flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <img src="./guides/${r.word}.jpg" alt="${r.word}" class="w-14 h-10 rounded-lg object-cover shrink-0 bg-surface-container-low" />
+            <div class="min-w-0">
+              <div class="font-title-md text-title-md text-on-surface group-hover:text-primary truncate">${r.word}</div>
+              <div class="font-body-sm text-body-sm text-on-surface-variant truncate">${r.en} • ${r.cat}</div>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-outline group-hover:text-primary transition-colors">chevron_right</span>
+        </div>
+      `).join("");
+
+      navigateTo("detail");
+    }
+
+    function updateDetailFavBtn() {
+      const fav = isFavorited(currentDetailWord);
+      const icon = document.getElementById("detail-fav-icon");
+      const text = document.getElementById("detail-fav-text");
+      icon.innerText = fav ? "bookmark_added" : "bookmark_add";
+      icon.style.fontVariationSettings = `'FILL' ${fav ? 1 : 0}`;
+      text.innerText = fav ? "Saved in Favorites" : "Save to Favorites";
+    }
+
+    function filterByCategoryFromDetail() {
+      const item = VOCAB_DATA.find(v => v.word === currentDetailWord);
+      dictCategory = item ? item.cat : "All";
+      dictLetter = "ALL";
+      dictTab = "All";
+      navigateTo("dictionary");
+    }
+
+    function toggleDetailMirror() {
+      detailMirrored = !detailMirrored;
+      document.getElementById("detail-img").style.transform = detailMirrored ? "scaleX(-1)" : "scaleX(1)";
+    }
+
+    function toggleDetailSubtitle() {
+      detailSubtitlesOn = !detailSubtitlesOn;
+      document.getElementById("detail-subtitle-bar").classList.toggle("hidden", !detailSubtitlesOn);
+    }
+
+    function practiceWord(word) {
+      practiceTargetWord = word;
+      document.getElementById("practice-target-word").innerText = word;
+      const banner = document.getElementById("practice-banner");
+      banner.classList.remove("hidden");
+      banner.classList.add("inline-flex");
+      navigateTo("translator");
+    }
+
+    function clearPracticeTarget() {
+      practiceTargetWord = null;
+      const banner = document.getElementById("practice-banner");
+      banner.classList.add("hidden");
+      banner.classList.remove("inline-flex");
+    }
+
+    // =========================================================
+    // 6. REAL-TIME AI TRANSLATOR ENGINE (MediaPipe + Pure-JS MLP)
+    // =========================================================
+    const CONF_THRESHOLD = 0.50;
+    const HOLD_DURATION_MS = 1000;
+
     let modelData = null;
-    let camera = null;
-    let isCameraPaused = false;
     let isModelLoaded = false;
-    let accumulatedWords = [];
-    let lastConfirmedWord = null;
+    let camera = null;
+    let isCameraRunning = false;
+    let isDetectionPaused = false;
+    let selectedDeviceId = "";
+
     let wordBuffer = [];
     let bufferStart = Date.now();
+    let lastConfirmedWord = null;
+    let accumulatedWords = [];
+    let translationHistory = [];
+
     let frameCount = 0;
     let lastFpsTime = Date.now();
-    const HOLD_DURATION_MS = 1100;
-    const CONF_THRESHOLD = 0.45;
 
-    // DOM
-    const statusBadge = document.getElementById("statusBadge");
-    const statusText = document.getElementById("statusText");
-    const btnStartCamera = document.getElementById("btnStartCamera");
-    const btnToggleCamera = document.getElementById("btnToggleCamera");
-    const cameraOverlay = document.getElementById("cameraOverlay");
-    const cameraError = document.getElementById("cameraError");
     const webcamElement = document.getElementById("webcam");
     const mirrorCanvas = document.getElementById("mirrorCanvas");
     const mirrorCtx = mirrorCanvas.getContext("2d");
     const canvasElement = document.getElementById("outputCanvas");
     const canvasCtx = canvasElement.getContext("2d");
-    const roiContainer = document.getElementById("roiContainer");
-    const roiCanvas = document.getElementById("roiCanvas");
-    const roiCtx = roiCanvas.getContext("2d");
 
-    const detectedWord = document.getElementById("detectedWord");
-    const confidenceText = document.getElementById("confidenceText");
-    const confidenceBar = document.getElementById("confidenceBar");
-    const lockText = document.getElementById("lockText");
-    const lockBar = document.getElementById("lockBar");
-    const handDetectedStatus = document.getElementById("handDetectedStatus");
-    const sentenceBox = document.getElementById("sentenceBox");
-    const wordCount = document.getElementById("wordCount");
-    const fpsCount = document.getElementById("fpsCount");
-    const livePill = document.getElementById("livePill");
-    const livePillText = document.getElementById("livePillText");
-    const vocabList = document.getElementById("vocabList");
-    const vocabSearch = document.getElementById("vocabSearch");
-    const chkAutoSentence = document.getElementById("chkAutoSentence");
+    const btnStartCamera = document.getElementById("btn-start-camera");
+    const toggleDetectionBtn = document.getElementById("toggle-detection-btn");
+    const toggleDetectionIcon = document.getElementById("toggle-detection-icon");
+    const toggleDetectionLabel = document.getElementById("toggle-detection-label");
+    const cameraOverlay = document.getElementById("camera-overlay");
+    const cameraError = document.getElementById("camera-error");
+    const cameraSelect = document.getElementById("camera-select");
 
-    const btnBackspace = document.getElementById("btnBackspace");
-    const btnClear = document.getElementById("btnClear");
+    const cameraStatusPill = document.getElementById("camera-status-pill");
+    const cameraStatusDot = document.getElementById("camera-status-dot");
+    const cameraStatusText = document.getElementById("camera-status-text");
+    const detectingPill = document.getElementById("detecting-pill");
+    const detectingText = document.getElementById("detecting-text");
+    const livePill = document.getElementById("live-pill");
+    const livePillText = document.getElementById("live-pill-text");
+
+    const translatedText = document.getElementById("translated-text");
+    const translatedSubtext = document.getElementById("translated-subtext");
+    const confidenceBadge = document.getElementById("confidence-badge");
+    const confidenceBadgeText = document.getElementById("confidence-badge-text");
+    const lockBar = document.getElementById("lock-bar");
+    const lockText = document.getElementById("lock-text");
+    const lowConfidenceAlert = document.getElementById("low-confidence-alert");
+    const chkAutoSentence = document.getElementById("chk-auto-sentence");
+    const historyToggle = document.getElementById("history-toggle");
+    const historyList = document.getElementById("history-list");
 
     function playChime() {
       try {
@@ -589,63 +1265,31 @@
         const res = await fetch("./model/model_weights.json");
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         modelData = await res.json();
-
         isModelLoaded = true;
-        renderVocabBadges(modelData.classes);
 
-        if (statusBadge) {
-          statusBadge.className = "flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50/90 px-3 py-1 text-xs font-semibold text-emerald-700 shadow-xs";
-          statusBadge.innerHTML = `<span class="h-2 w-2 rounded-full bg-emerald-500"></span><span>AI Siap (${modelData.classes.length} Kata)</span>`;
-        }
-
+        document.getElementById("sidebar-model-dot").className = "w-2.5 h-2.5 rounded-full bg-success-green";
+        document.getElementById("sidebar-model-status").innerText = `AI Siap (${modelData.classes.length} Kata BISINDO)`;
         btnStartCamera.disabled = false;
       } catch (err) {
         console.error("Failed loading model:", err);
-        if (statusBadge) {
-          statusBadge.className = "flex items-center gap-1.5 rounded-full border border-rose-200 bg-rose-50/90 px-3 py-1 text-xs font-semibold text-rose-700";
-          if (statusText) statusText.innerText = "Gagal Memuat Model AI";
+        document.getElementById("sidebar-model-dot").className = "w-2.5 h-2.5 rounded-full bg-error-red";
+        document.getElementById("sidebar-model-status").innerText = "Gagal memuat model AI";
+      }
+    }
+
+    async function enumerateCameras() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+      try {
+        const devices = await navigator.mediaDevices.enumerateDevices();
+        const videoDevices = devices.filter(d => d.kind === "videoinput");
+        if (videoDevices.length > 0) {
+          cameraSelect.innerHTML = videoDevices.map((d, idx) =>
+            `<option value="${d.deviceId}">${d.label || `Camera ${idx + 1}`}</option>`
+          ).join("");
+          if (selectedDeviceId) cameraSelect.value = selectedDeviceId;
         }
-      }
+      } catch (e) {}
     }
-
-    function renderVocabBadges(classes, filter = "") {
-      const q = filter.trim().toLowerCase();
-      const filtered = q ? classes.filter(c => c.toLowerCase().includes(q)) : classes;
-      vocabList.innerHTML = filtered.map(c =>
-        `<button onclick="openGuideModal('${c}')" title="Klik untuk melihat contoh foto gestur ${c}" class="px-2.5 py-1.5 rounded-xl bg-slate-50 hover:bg-orange-50 text-slate-700 hover:text-orange-700 border border-slate-200/80 hover:border-orange-300 font-semibold transition cursor-pointer flex items-center gap-1.5 select-none active:scale-95">${c} <span class="text-[10px] text-slate-400">📷</span></button>`
-      ).join("");
-    }
-
-    const guideModal = document.getElementById("guideModal");
-    const modalWordTitle = document.getElementById("modalWordTitle");
-    const modalWordSubtitle = document.getElementById("modalWordSubtitle");
-    const modalWordImage = document.getElementById("modalWordImage");
-
-    function openGuideModal(word) {
-      if (!word) return;
-      modalWordTitle.innerText = word;
-      modalWordSubtitle.innerText = word;
-      modalWordImage.src = `./guides/${word}.jpg`;
-      guideModal.classList.remove("hidden");
-    }
-
-    function closeGuideModal() {
-      guideModal.classList.add("hidden");
-    }
-
-    window.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && !guideModal.classList.contains("hidden")) {
-        closeGuideModal();
-      }
-    });
-
-    guideModal.addEventListener("click", (e) => {
-      if (e.target === guideModal) closeGuideModal();
-    });
-
-    vocabSearch.addEventListener("input", (e) => {
-      if (modelData) renderVocabBadges(modelData.classes, e.target.value);
-    });
 
     const hands = new Hands({
       locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`
@@ -664,7 +1308,7 @@
       frameCount++;
       const now = Date.now();
       if (now - lastFpsTime >= 1000) {
-        fpsCount.innerText = frameCount;
+        document.getElementById("fpsCount").innerText = frameCount;
         frameCount = 0;
         lastFpsTime = now;
       }
@@ -698,21 +1342,16 @@
         const roiW = Math.max(1e-5, x2 - x1);
         const roiH = Math.max(1e-5, y2 - y1);
 
-        // Draw vibrant orange ROI Bounding Box
-        canvasCtx.strokeStyle = "#F97316";
-        canvasCtx.lineWidth = 3;
+        // Draw Primary Blue ROI Bounding Box matching Stitch UI
+        canvasCtx.strokeStyle = "#b1c5ff";
+        canvasCtx.lineWidth = 2.5;
         canvasCtx.strokeRect(x1 * W, y1 * H, roiW * W, roiH * H);
 
-        // Draw crisp orange & white hand skeletons
+        // Draw crisp Blue & White Hand Skeletons
         for (const landmarks of results.multiHandLandmarks) {
-          drawConnectors(canvasCtx, landmarks, HAND_CONNECTIONS, { color: '#FB923C', lineWidth: 2.5 });
-          drawLandmarks(canvasCtx, landmarks, { color: '#FFFFFF', fillColor: '#EA580C', lineWidth: 1.5, radius: 3 });
+          drawConnectors(canvasCtx, landmarks, HAND_CONNECTIONS, { color: "#3366CC", lineWidth: 2.5 });
+          drawLandmarks(canvasCtx, landmarks, { color: "#FFFFFF", fillColor: "#094cb2", lineWidth: 1.5, radius: 3 });
         }
-
-        roiContainer.classList.remove("hidden");
-        roiCanvas.width = 256;
-        roiCanvas.height = 256;
-        roiCtx.drawImage(results.image, x1 * W, y1 * H, roiW * W, roiH * H, 0, 0, 256, 256);
 
         let lh = new Array(21).fill(null).map(() => [0.0, 0.0, 0.0]);
         let rh = new Array(21).fill(null).map(() => [0.0, 0.0, 0.0]);
@@ -740,9 +1379,6 @@
           if (list.length >= 2) rh = list[1].coords;
         }
 
-        handDetectedStatus.innerText = results.multiHandLandmarks.length === 2 ? "2 Tangan Terdeteksi" : "1 Tangan Terdeteksi";
-        handDetectedStatus.className = "font-mono text-[11px] font-bold text-orange-600";
-
         const feats = new Float32Array(126);
         let idx = 0;
         for (let i = 0; i < 21; i++) {
@@ -760,12 +1396,17 @@
         const pct = Math.round(pred.confidence * 100);
 
         if (pred.confidence >= CONF_THRESHOLD) {
-          detectedWord.innerText = pred.label;
-          confidenceText.innerText = `${pct}%`;
-          confidenceBar.style.width = `${pct}%`;
-
+          lowConfidenceAlert.classList.add("hidden");
           livePill.classList.remove("hidden");
-          livePillText.innerText = `${pred.label} (${pct}%)`;
+          livePillText.innerText = `${pred.label} • ${pct}%`;
+
+          confidenceBadge.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-success-green/10 text-success-green font-label-sm text-label-sm";
+          confidenceBadgeText.innerText = `${pct}% Confidence — AI prediction`;
+
+          // Practice target feedback
+          if (practiceTargetWord && pred.label.toLowerCase() === practiceTargetWord.toLowerCase()) {
+            livePillText.innerText = `✓ ${pred.label} (${pct}%)`;
+          }
 
           if (chkAutoSentence.checked) {
             wordBuffer.push(pred.label);
@@ -780,7 +1421,7 @@
                 wordBuffer.forEach(w => counts[w] = (counts[w] || 0) + 1);
                 const winner = Object.keys(counts).reduce((a, b) => counts[a] > counts[b] ? a : b);
                 if (winner !== lastConfirmedWord) {
-                  addWordToSentence(winner);
+                  addWordToSentence(winner, pct);
                   lastConfirmedWord = winner;
                   playChime();
                 }
@@ -793,23 +1434,20 @@
             lockBar.style.width = "0%";
           }
         } else {
-          detectedWord.innerText = "-";
-          confidenceText.innerText = `${pct}%`;
-          confidenceBar.style.width = `${pct}%`;
           livePill.classList.add("hidden");
+          confidenceBadge.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary-container text-on-secondary-fixed font-label-sm text-label-sm";
+          confidenceBadgeText.innerText = `${pct}% Confidence — Kurang stabil`;
+          lowConfidenceAlert.classList.remove("hidden");
           lockText.innerText = "0%";
           lockBar.style.width = "0%";
           wordBuffer = [];
           bufferStart = now;
         }
       } else {
-        roiContainer.classList.add("hidden");
         livePill.classList.add("hidden");
-        handDetectedStatus.innerText = "Tangan belum terdeteksi";
-        handDetectedStatus.className = "font-mono text-[11px] font-bold text-slate-400";
-        detectedWord.innerText = "-";
-        confidenceText.innerText = "0%";
-        confidenceBar.style.width = "0%";
+        lowConfidenceAlert.classList.add("hidden");
+        confidenceBadge.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm";
+        confidenceBadgeText.innerText = "Menunggu tangan...";
         lockText.innerText = "0%";
         lockBar.style.width = "0%";
         wordBuffer = [];
@@ -820,42 +1458,62 @@
       canvasCtx.restore();
     }
 
-    function addWordToSentence(word) {
+    function addWordToSentence(word, pct) {
       if (!word || word === "-") return;
       accumulatedWords.push(word);
       renderSentence();
+
+      if (historyToggle.checked) {
+        const sentenceNow = accumulatedWords.join(" ");
+        translationHistory.unshift({
+          text: sentenceNow,
+          conf: pct,
+          time: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })
+        });
+        if (translationHistory.length > 8) translationHistory.pop();
+        renderHistory();
+      }
     }
 
     function renderSentence() {
       if (accumulatedWords.length === 0) {
-        sentenceBox.innerHTML = '<span class="text-slate-400 italic font-normal text-sm">Peragakan gestur untuk mulai merangkai kalimat...</span>';
-        wordCount.innerText = "0 kata";
+        translatedText.innerText = "Menunggu input gestur...";
+        translatedText.classList.remove("text-on-surface");
+        translatedText.classList.add("text-on-surface-variant");
+        translatedSubtext.innerText = "Peragakan salah satu dari 38 kosakata BISINDO di depan kamera.";
       } else {
-        sentenceBox.innerText = accumulatedWords.join(" ");
-        wordCount.innerText = `${accumulatedWords.length} kata`;
+        translatedText.innerText = accumulatedWords.join(" ");
+        translatedText.classList.remove("text-on-surface-variant");
+        translatedText.classList.add("text-on-surface");
+        translatedSubtext.innerText = "Detected sequence: " + accumulatedWords.map(w => `[${w.toUpperCase()}]`).join(" + ");
       }
     }
 
-    btnBackspace.addEventListener("click", () => {
-      if (accumulatedWords.length > 0) {
-        accumulatedWords.pop();
-        lastConfirmedWord = null;
-        renderSentence();
+    function renderHistory() {
+      if (translationHistory.length === 0) {
+        historyList.innerHTML = `<p class="py-3 font-body-sm text-body-sm text-on-surface-variant italic">Belum ada riwayat kalimat pada sesi ini.</p>`;
+        return;
       }
-    });
+      historyList.innerHTML = translationHistory.map(h => `
+        <div class="py-3 flex items-start justify-between gap-3">
+          <div>
+            <p class="font-body-md text-body-md text-on-surface">${h.text}</p>
+            <span class="font-label-sm text-label-sm text-success-green">${h.conf}% Confidence</span>
+          </div>
+          <span class="font-body-sm text-body-sm text-on-surface-variant whitespace-nowrap">${h.time}</span>
+        </div>
+      `).join("");
+    }
 
-    btnClear.addEventListener("click", () => {
-      accumulatedWords = [];
-      lastConfirmedWord = null;
-      renderSentence();
-    });
-
-    btnStartCamera.addEventListener("click", async () => {
+    async function startCameraFeed(deviceId = "") {
       cameraError.classList.add("hidden");
       try {
-        camera = new Camera(webcamElement, {
+        if (camera && typeof camera.stop === "function") {
+          await camera.stop();
+        }
+        const constraints = {
           onFrame: async () => {
-            if (isCameraPaused) return;
+            if (isDetectionPaused) return;
             const w = webcamElement.videoWidth || 640;
             const h = webcamElement.videoHeight || 480;
             mirrorCanvas.width = w;
@@ -869,23 +1527,120 @@
           },
           width: 640,
           height: 480
-        });
+        };
+        if (deviceId) constraints.deviceId = { exact: deviceId };
+
+        camera = new Camera(webcamElement, constraints);
         await camera.start();
+        isCameraRunning = true;
+        isDetectionPaused = false;
+
         cameraOverlay.classList.add("opacity-0", "pointer-events-none");
-        btnToggleCamera.classList.remove("hidden");
+        detectingPill.classList.remove("hidden");
+        detectingText.innerText = "Detecting...";
+
+        cameraStatusPill.className = "inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-success-green/10 text-success-green font-label-sm text-label-sm";
+        cameraStatusDot.className = "w-2 h-2 rounded-full bg-success-green animate-pulse";
+        cameraStatusText.innerText = "Camera Authorized";
+
+        toggleDetectionBtn.disabled = false;
+        toggleDetectionBtn.className = "inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-primary-container text-on-primary font-label-lg text-label-lg hover:bg-primary transition-all duration-200 focus:ring-2 focus:ring-primary";
+        toggleDetectionIcon.innerText = "stop_circle";
+        toggleDetectionLabel.innerText = "Stop Detection";
+
+        await enumerateCameras();
       } catch (err) {
         console.error("Camera error:", err);
         cameraError.innerText = "Tidak dapat mengakses kamera. Pastikan izin kamera diberikan di browser.";
         cameraError.classList.remove("hidden");
       }
+    }
+
+    btnStartCamera.addEventListener("click", () => startCameraFeed(cameraSelect.value));
+
+    cameraSelect.addEventListener("change", () => {
+      selectedDeviceId = cameraSelect.value;
+      if (isCameraRunning) startCameraFeed(selectedDeviceId);
     });
 
-    btnToggleCamera.addEventListener("click", () => {
-      isCameraPaused = !isCameraPaused;
-      btnToggleCamera.innerText = isCameraPaused ? "▶ Lanjutkan" : "⏸ Jeda Kamera";
+    toggleDetectionBtn.addEventListener("click", () => {
+      if (!isCameraRunning) {
+        startCameraFeed(cameraSelect.value);
+        return;
+      }
+      isDetectionPaused = !isDetectionPaused;
+      if (!isDetectionPaused) {
+        toggleDetectionIcon.innerText = "stop_circle";
+        toggleDetectionLabel.innerText = "Stop Detection";
+        toggleDetectionBtn.className = "inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-primary-container text-on-primary font-label-lg text-label-lg hover:bg-primary transition-all duration-200 focus:ring-2 focus:ring-primary";
+        detectingText.innerText = "Detecting...";
+      } else {
+        toggleDetectionIcon.innerText = "play_circle";
+        toggleDetectionLabel.innerText = "Resume Detection";
+        toggleDetectionBtn.className = "inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface font-label-lg text-label-lg hover:bg-surface-container-low transition-all duration-200 focus:ring-2 focus:ring-primary";
+        detectingText.innerText = "Detection Paused";
+      }
     });
 
-    window.addEventListener("DOMContentLoaded", initModel);
+    document.getElementById("copy-btn").addEventListener("click", () => {
+      const txt = accumulatedWords.length ? accumulatedWords.join(" ") : "";
+      if (!txt) return;
+      navigator.clipboard?.writeText(txt);
+      const lbl = document.getElementById("copy-label");
+      lbl.innerText = "Copied!";
+      setTimeout(() => lbl.innerText = "Copy", 1500);
+    });
+
+    document.getElementById("tts-btn").addEventListener("click", () => {
+      const txt = accumulatedWords.length ? accumulatedWords.join(" ") : "";
+      if (!txt || !("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(txt);
+      utterance.lang = "id-ID";
+      window.speechSynthesis.speak(utterance);
+    });
+
+    document.getElementById("backspace-btn").addEventListener("click", () => {
+      if (accumulatedWords.length > 0) {
+        accumulatedWords.pop();
+        lastConfirmedWord = null;
+        renderSentence();
+      }
+    });
+
+    document.getElementById("clear-btn").addEventListener("click", () => {
+      accumulatedWords = [];
+      lastConfirmedWord = null;
+      renderSentence();
+    });
+
+    historyToggle.addEventListener("change", () => {
+      historyList.classList.toggle("opacity-40", !historyToggle.checked);
+    });
+
+    // Global & Dictionary Search listeners
+    document.getElementById("vocab-search").addEventListener("input", (e) => {
+      dictSearch = e.target.value;
+      renderDictionary();
+    });
+
+    document.getElementById("global-search").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        dictSearch = e.target.value;
+        document.getElementById("vocab-search").value = dictSearch;
+        navigateTo("dictionary");
+      }
+    });
+
+    // =========================================================
+    // 7. BOOTSTRAP
+    // =========================================================
+    window.addEventListener("DOMContentLoaded", () => {
+      saveFavorites();
+      initDictionaryControls();
+      renderDashboard();
+      initModel();
+    });
   </script>
 </body>
 </html>
