@@ -371,7 +371,7 @@
             </div>
 
             <!-- Live Camera Preview Frame -->
-            <div class="relative rounded-xl overflow-hidden bg-inverse-surface min-h-[300px] sm:min-h-0 aspect-video w-full flex items-center justify-center">
+            <div class="relative rounded-xl overflow-hidden bg-inverse-surface min-h-[320px] sm:min-h-0 aspect-[4/3] sm:aspect-video w-full flex items-center justify-center">
               <video id="webcam" class="hidden" autoplay playsinline muted></video>
               <canvas id="mirrorCanvas" class="hidden"></canvas>
               <canvas id="outputCanvas" class="w-full h-full object-contain"></canvas>
@@ -1617,33 +1617,69 @@
       `).join("");
     }
 
-    async function startCameraFeed(deviceId = "") {
-      cameraError.classList.add("hidden");
-      try {
-        if (camera && typeof camera.stop === "function") {
-          await camera.stop();
-        }
-        const constraints = {
-          onFrame: async () => {
-            if (isDetectionPaused) return;
-            const w = webcamElement.videoWidth || 640;
-            const h = webcamElement.videoHeight || 480;
-            mirrorCanvas.width = w;
-            mirrorCanvas.height = h;
-            mirrorCtx.save();
+    let mediaStream = null;
+    let rafId = null;
+    let isProcessingFrame = false;
+    let shouldMirrorCamera = true;
+
+    async function processVideoFrame() {
+      if (!isCameraRunning) return;
+      if (!isDetectionPaused && !isProcessingFrame && webcamElement.readyState >= 2 && webcamElement.videoWidth > 0) {
+        isProcessingFrame = true;
+        try {
+          const w = webcamElement.videoWidth;
+          const h = webcamElement.videoHeight;
+          mirrorCanvas.width = w;
+          mirrorCanvas.height = h;
+          mirrorCtx.save();
+          if (shouldMirrorCamera) {
             mirrorCtx.translate(w, 0);
             mirrorCtx.scale(-1, 1);
-            mirrorCtx.drawImage(webcamElement, 0, 0, w, h);
-            mirrorCtx.restore();
-            await hands.send({ image: mirrorCanvas });
-          },
-          width: 640,
-          height: 480
-        };
-        if (deviceId) constraints.deviceId = { exact: deviceId };
+          }
+          mirrorCtx.drawImage(webcamElement, 0, 0, w, h);
+          mirrorCtx.restore();
+          await hands.send({ image: mirrorCanvas });
+        } catch (err) {
+          console.error("Frame processing error:", err);
+        } finally {
+          isProcessingFrame = false;
+        }
+      }
+      rafId = requestAnimationFrame(processVideoFrame);
+    }
 
-        camera = new Camera(webcamElement, constraints);
-        await camera.start();
+    async function startCameraFeed(deviceId = "") {
+      cameraError.classList.add("hidden");
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        cameraError.innerText = "Browser Anda tidak mendukung akses kamera. Gunakan Chrome/Safari/Edge via HTTPS.";
+        cameraError.classList.remove("hidden");
+        return;
+      }
+
+      try {
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+        if (mediaStream) {
+          mediaStream.getTracks().forEach(t => t.stop());
+          mediaStream = null;
+        }
+
+        const videoConstraints = deviceId
+          ? { deviceId: { exact: deviceId }, width: { ideal: 640 }, height: { ideal: 480 } }
+          : { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } };
+
+        mediaStream = await navigator.mediaDevices.getUserMedia({ video: videoConstraints, audio: false });
+        webcamElement.srcObject = mediaStream;
+        webcamElement.setAttribute("playsinline", "true");
+        webcamElement.setAttribute("webkit-playsinline", "true");
+        await webcamElement.play();
+
+        const selectedOpt = cameraSelect.options[cameraSelect.selectedIndex];
+        const camLabel = (selectedOpt ? selectedOpt.text : "").toLowerCase();
+        shouldMirrorCamera = !(camLabel.includes("back") || camLabel.includes("rear") || camLabel.includes("environment"));
+
         isCameraRunning = true;
         isDetectionPaused = false;
 
@@ -1661,9 +1697,10 @@
         toggleDetectionLabel.innerText = "Stop Detection";
 
         await enumerateCameras();
+        rafId = requestAnimationFrame(processVideoFrame);
       } catch (err) {
         console.error("Camera error:", err);
-        cameraError.innerText = "Tidak dapat mengakses kamera. Pastikan izin kamera diberikan di browser.";
+        cameraError.innerText = "Tidak dapat mengakses kamera. Pastikan izin kamera diberikan dan web dibuka via HTTPS.";
         cameraError.classList.remove("hidden");
       }
     }
