@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SignSense — Penerjemah BISINDO</title>
+  <title>SignSense - Penerjemah BISINDO</title>
 
   <!-- Google Fonts: Bricolage Grotesque (Brand), Plus Jakarta Sans, Atkinson Hyperlegible Next & Material Symbols -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -582,7 +582,7 @@
           <div class="flex flex-col gap-1.5">
             <div class="flex items-center gap-3 flex-wrap">
               <h1 id="detail-word" class="font-headline-lg text-headline-lg text-on-surface">Terimakasih</h1>
-              <span id="detail-en" class="font-headline-sm text-headline-sm text-on-surface-variant font-normal">— Thank You</span>
+              <span id="detail-en" class="font-headline-sm text-headline-sm text-on-surface-variant font-normal">• Thank You</span>
               <span id="detail-category-badge" class="inline-flex items-center px-3 py-1 rounded-full bg-secondary-container text-on-secondary-fixed font-label-sm text-label-sm">
                 Greetings
               </span>
@@ -1161,7 +1161,7 @@
       document.getElementById("detail-breadcrumb-cat").innerText = item.cat;
       document.getElementById("detail-breadcrumb-word").innerText = item.word;
       document.getElementById("detail-word").innerText = item.word;
-      document.getElementById("detail-en").innerText = `— ${item.en}`;
+      document.getElementById("detail-en").innerText = `• ${item.en}`;
       const catBadge = document.getElementById("detail-category-badge");
       catBadge.innerText = item.cat;
       catBadge.className = `inline-flex items-center px-3 py-1 rounded-full font-label-sm text-label-sm ${CATEGORY_STYLES[item.cat] || 'bg-secondary-container text-on-secondary-fixed'}`;
@@ -1172,7 +1172,7 @@
       imgEl.style.transform = "scaleX(1)";
 
       document.getElementById("detail-sub-word").innerText = `"${item.word}"`;
-      document.getElementById("detail-sub-tip").innerText = `— ${item.steps[0]}`;
+      document.getElementById("detail-sub-tip").innerText = `: ${item.steps[0]}`;
       document.getElementById("detail-notes").innerText = item.notes;
 
       const stepTitles = ["Bentuk Tangan (Handshape)", "Posisi (Position)", "Gerakan (Movement)"];
@@ -1513,7 +1513,7 @@
           livePillText.innerText = `${pred.label} • ${pct}%`;
 
           confidenceBadge.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-success-green/10 text-success-green font-label-sm text-label-sm";
-          confidenceBadgeText.innerText = `${pct}% Confidence — AI prediction`;
+          confidenceBadgeText.innerText = `${pct}% Confidence (AI prediction)`;
 
           // Practice target feedback
           if (practiceTargetWord && pred.label.toLowerCase() === practiceTargetWord.toLowerCase()) {
@@ -1548,7 +1548,7 @@
         } else {
           livePill.classList.add("hidden");
           confidenceBadge.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary-container text-on-secondary-fixed font-label-sm text-label-sm";
-          confidenceBadgeText.innerText = `${pct}% Confidence — Kurang stabil`;
+          confidenceBadgeText.innerText = `${pct}% Confidence (Kurang stabil)`;
           lowConfidenceAlert.classList.remove("hidden");
           lockText.innerText = "0%";
           lockBar.style.width = "0%";
