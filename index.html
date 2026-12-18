@@ -119,12 +119,6 @@
     }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    body.high-contrast {
-      filter: contrast(1.12);
-    }
-    body.large-text {
-      font-size: 18px;
-    }
   </style>
 </head>
 <body class="bg-background text-on-background font-body-md antialiased selection:bg-primary-fixed selection:text-on-primary-fixed">
@@ -193,9 +187,6 @@
           <button onclick="navigateTo('translator')" aria-label="Penerjemah Isyarat" title="Buka Penerjemah Isyarat" class="flex items-center gap-2 px-3 py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-primary transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-primary">
             <span class="material-symbols-outlined">videocam</span>
             <span class="text-label-lg font-label-lg hidden sm:inline">Live Cam</span>
-          </button>
-          <button id="a11y-toggle-btn" onclick="toggleAccessibility()" aria-label="Accessibility Options" title="Mode Kontras Tinggi" class="p-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-primary transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-primary">
-            <span class="material-symbols-outlined">accessibility_new</span>
           </button>
         </div>
       </header>
@@ -786,13 +777,6 @@
         sb.classList.add("-translate-x-full");
         bd.classList.add("hidden");
       }
-    }
-
-    function toggleAccessibility() {
-      document.body.classList.toggle("high-contrast");
-      const btn = document.getElementById("a11y-toggle-btn");
-      btn.classList.toggle("bg-primary-fixed");
-      btn.classList.toggle("text-primary");
     }
 
     function navigateTo(view, param = null) {
