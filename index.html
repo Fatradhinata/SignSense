@@ -371,7 +371,7 @@
             </div>
 
             <!-- Live Camera Preview Frame -->
-            <div class="relative rounded-xl overflow-hidden bg-inverse-surface aspect-video w-full flex items-center justify-center">
+            <div class="relative rounded-xl overflow-hidden bg-inverse-surface min-h-[300px] sm:min-h-0 aspect-video w-full flex items-center justify-center">
               <video id="webcam" class="hidden" autoplay playsinline muted></video>
               <canvas id="mirrorCanvas" class="hidden"></canvas>
               <canvas id="outputCanvas" class="w-full h-full object-contain"></canvas>
@@ -388,8 +388,8 @@
               </div>
 
               <!-- Start Camera Overlay -->
-              <div id="camera-overlay" class="absolute inset-0 bg-inverse-surface/80 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center z-20 transition-all duration-300">
-                <div class="max-w-sm rounded-xl bg-surface-container-lowest p-6 ambient-shadow">
+              <div id="camera-overlay" class="absolute inset-0 bg-inverse-surface/80 backdrop-blur-sm flex flex-col items-center justify-center p-4 sm:p-6 text-center z-20 transition-all duration-300">
+                <div class="max-w-sm rounded-xl bg-surface-container-lowest p-4 sm:p-6 ambient-shadow">
                   <div class="mx-auto w-12 h-12 rounded-xl bg-primary-fixed text-primary flex items-center justify-center mb-3">
                     <span class="material-symbols-outlined text-2xl">videocam</span>
                   </div>
