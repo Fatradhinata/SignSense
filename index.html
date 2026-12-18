@@ -161,11 +161,6 @@
             <span class="material-symbols-outlined">menu_book</span>
             <span>Sign Dictionary</span>
           </button>
-          <button data-nav="favorites" onclick="navigateTo('favorites')" class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-label-lg font-label-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-primary text-left w-full">
-            <span class="material-symbols-outlined">bookmark</span>
-            <span>My Vocabulary</span>
-            <span id="fav-count-badge" class="ml-auto px-2 py-0.5 rounded-full bg-surface-container-low text-on-surface-variant text-[11px] font-bold">0</span>
-          </button>
         </nav>
       </div>
 
@@ -762,8 +757,8 @@
 
     function saveFavorites() {
       localStorage.setItem("signsense_favorites", JSON.stringify(favorites));
-      document.getElementById("fav-count-badge").innerText = favorites.length;
-      document.getElementById("dash-fav-count").innerText = `${favorites.length} kata`;
+      const dashFav = document.getElementById("dash-fav-count");
+      if (dashFav) dashFav.innerText = `${favorites.length} kata`;
     }
 
     function isFavorited(word) {
@@ -804,17 +799,9 @@
 
     function navigateTo(view, param = null) {
       toggleMobileSidebar(false);
-
-      if (view === "favorites") {
-        currentView = "dictionary";
-        dictTab = "Favorites";
-        dictCategory = "All";
-        dictLetter = "ALL";
-      } else {
-        currentView = view;
-        if (view === "dictionary" && dictTab === "Favorites" && param !== "keep") {
-          dictTab = "All";
-        }
+      currentView = view;
+      if (view === "dictionary" && dictTab === "Favorites" && param !== "keep") {
+        dictTab = "All";
       }
 
       document.querySelectorAll(".view-section").forEach(el => el.classList.add("hidden"));
@@ -825,17 +812,8 @@
       } else if (view === "translator") {
         document.getElementById("view-translator").classList.remove("hidden");
         enumerateCameras();
-      } else if (view === "dictionary" || view === "favorites") {
+      } else if (view === "dictionary") {
         document.getElementById("view-dictionary").classList.remove("hidden");
-        const titleEl = document.getElementById("dict-page-title");
-        const subEl = document.getElementById("dict-page-subtitle");
-        if (view === "favorites") {
-          titleEl.innerText = "My Vocabulary";
-          subEl.innerText = "Daftar kosakata BISINDO favorit yang Anda simpan untuk latihan cepat.";
-        } else {
-          titleEl.innerText = "Sign Dictionary";
-          subEl.innerText = "Jelajahi 38 kosakata Bahasa Isyarat Indonesia (BISINDO) terverifikasi lengkap dengan foto pose tangan dan panduan gerakan.";
-        }
         renderDictionary();
       } else if (view === "detail") {
         document.getElementById("view-detail").classList.remove("hidden");
