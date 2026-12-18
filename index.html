@@ -352,10 +352,9 @@
           </div>
         </div>
 
-        <!-- Two-Column Layout -->
-        <div class="grid grid-cols-12 gap-6 items-start">
-          <!-- Left Column: Camera & Controls (7 cols) -->
-          <section class="col-span-12 lg:col-span-7 bg-surface-container-lowest rounded-xl p-5 sm:p-6 ambient-shadow flex flex-col gap-5">
+        <!-- Single-Column Camera & Live Output -->
+        <div class="max-w-4xl mx-auto">
+          <section class="bg-surface-container-lowest rounded-xl p-4 sm:p-6 ambient-shadow flex flex-col gap-4">
             <!-- Camera Status & Selection Bar -->
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div id="camera-status-pill" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm">
@@ -406,6 +405,33 @@
               </div>
             </div>
 
+            <!-- Live Output Bar Directly Below Camera -->
+            <div class="rounded-xl bg-surface-container-low p-4 flex flex-col gap-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span id="confidence-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-lowest text-on-surface-variant font-label-sm text-label-sm">
+                  <span class="material-symbols-outlined text-[16px]">verified</span>
+                  <span id="confidence-badge-text">Menunggu gestur...</span>
+                </span>
+                <button id="clear-btn" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-on-surface-variant hover:bg-surface-container-lowest hover:text-error-red font-label-sm text-label-sm transition-all" type="button">
+                  <span class="material-symbols-outlined text-[16px]">delete_outline</span>
+                  <span>Hapus</span>
+                </button>
+              </div>
+
+              <p id="translated-text" class="font-headline-md text-headline-md text-on-surface-variant leading-snug">
+                Menunggu input gestur...
+              </p>
+
+              <!-- Hold Stability Progress -->
+              <div class="pt-2 border-t border-outline-variant/30 flex items-center gap-3">
+                <span class="font-label-sm text-label-sm text-on-surface-variant shrink-0">Tahan Gestur:</span>
+                <div class="flex-1 h-2 rounded-full bg-surface-container-high overflow-hidden">
+                  <div id="lock-bar" class="h-full bg-primary-container transition-all duration-100 rounded-full" style="width: 0%"></div>
+                </div>
+                <span id="lock-text" class="font-label-sm text-label-sm text-primary w-10 text-right">0%</span>
+              </div>
+            </div>
+
             <!-- Primary Controls & Privacy Note -->
             <div class="flex flex-wrap items-center justify-between gap-4 pt-1">
               <div class="flex items-center gap-3 flex-wrap">
@@ -421,91 +447,6 @@
               <div class="flex items-center gap-2 text-on-surface-variant font-body-sm text-body-sm">
                 <span class="material-symbols-outlined text-[18px] text-primary">lock</span>
                 <span>Kamera diproses lokal, tidak disimpan</span>
-              </div>
-            </div>
-          </section>
-
-          <!-- Right Column: Translated Output & History (5 cols) -->
-          <section class="col-span-12 lg:col-span-5 flex flex-col gap-6">
-            <!-- Translated Text Output Card -->
-            <div class="bg-surface-container-lowest rounded-xl p-6 ambient-shadow flex flex-col gap-4">
-              <div class="flex items-center justify-between gap-2 flex-wrap">
-                <h2 class="font-title-lg text-title-lg text-on-surface">Translated Output</h2>
-                <span id="confidence-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm">
-                  <span class="material-symbols-outlined text-[16px]">verified</span>
-                  <span id="confidence-badge-text">Menunggu gestur...</span>
-                </span>
-              </div>
-
-              <!-- Recognized BISINDO Text -->
-              <div class="p-5 rounded-xl bg-surface-container-low min-h-[132px] flex flex-col justify-between gap-3">
-                <div>
-                  <p id="translated-text" class="font-headline-lg text-headline-lg text-on-surface-variant leading-snug">
-                    Menunggu input gestur...
-                  </p>
-                  <p id="translated-subtext" class="font-body-sm text-body-sm text-on-surface-variant mt-2">
-                    Peragakan salah satu dari 38 kosakata BISINDO di depan kamera.
-                  </p>
-                </div>
-                <!-- Hold Stability Progress -->
-                <div class="pt-2 border-t border-outline-variant/30 flex items-center gap-3">
-                  <span class="font-label-sm text-label-sm text-on-surface-variant shrink-0">Tahan Gestur:</span>
-                  <div class="flex-1 h-2 rounded-full bg-surface-container-high overflow-hidden">
-                    <div id="lock-bar" class="h-full bg-primary-container transition-all duration-100 rounded-full" style="width: 0%"></div>
-                  </div>
-                  <span id="lock-text" class="font-label-sm text-label-sm text-primary w-10 text-right">0%</span>
-                </div>
-              </div>
-
-              <!-- Action Bar -->
-              <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-                <div class="flex items-center gap-2">
-                  <button id="copy-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface font-label-lg text-label-lg hover:bg-surface-container-low transition-all duration-200 focus:ring-2 focus:ring-primary" type="button">
-                    <span class="material-symbols-outlined text-[18px]">content_copy</span>
-                    <span id="copy-label">Copy</span>
-                  </button>
-                  <button id="tts-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface font-label-lg text-label-lg hover:bg-surface-container-low transition-all duration-200 focus:ring-2 focus:ring-primary" type="button">
-                    <span class="material-symbols-outlined text-[18px]">volume_up</span>
-                    <span>Speak (TTS)</span>
-                  </button>
-                </div>
-                <div class="flex items-center gap-1">
-                  <button id="backspace-btn" class="inline-flex items-center gap-1 px-3 py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label-lg text-label-lg transition-all" type="button" title="Hapus 1 kata terakhir">
-                    <span class="material-symbols-outlined text-[18px]">backspace</span>
-                  </button>
-                  <button id="clear-btn" class="inline-flex items-center gap-1 px-3 py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-error-red font-label-lg text-label-lg transition-all" type="button">
-                    <span class="material-symbols-outlined text-[18px]">delete_outline</span>
-                    <span>Clear</span>
-                  </button>
-                </div>
-              </div>
-
-              <!-- Dynamic Low-Confidence Warning -->
-              <div id="low-confidence-alert" class="hidden mt-1 p-3.5 rounded-xl bg-error-container/60 border border-error-red/25 flex items-start gap-3">
-                <span class="material-symbols-outlined text-error-red text-[20px] mt-0.5">warning</span>
-                <div class="flex-1">
-                  <div class="font-label-lg text-label-lg text-on-error-container">Gestur Kurang Jelas / Tidak Dikenali</div>
-                  <p class="font-body-sm text-body-sm text-on-error-container/90 mt-0.5">
-                    Pastikan pencahayaan cukup atau <button onclick="navigateTo('dictionary')" class="underline font-bold">cek contoh di Kamus</button>.
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <!-- Translation History Card -->
-            <div class="bg-surface-container-lowest rounded-xl p-6 ambient-shadow flex flex-col gap-4">
-              <div class="flex items-center justify-between gap-3">
-                <div class="flex items-center gap-2">
-                  <span class="material-symbols-outlined text-on-surface-variant text-[20px]">history</span>
-                  <h2 class="font-title-lg text-title-lg text-on-surface">Translation History</h2>
-                </div>
-                <label class="inline-flex items-center gap-2 cursor-pointer">
-                  <span class="font-label-sm text-label-sm text-on-surface-variant">Save History</span>
-                  <input id="history-toggle" checked class="w-4 h-4 rounded border-outline text-primary-container focus:ring-primary" type="checkbox" />
-                </label>
-              </div>
-              <div id="history-list" class="flex flex-col divide-y divide-outline-variant/40 max-h-60 overflow-y-auto">
-                <p class="py-3 font-body-sm text-body-sm text-on-surface-variant italic">Belum ada riwayat kalimat pada sesi ini.</p>
               </div>
             </div>
           </section>
@@ -1294,15 +1235,11 @@
     const livePillText = document.getElementById("live-pill-text");
 
     const translatedText = document.getElementById("translated-text");
-    const translatedSubtext = document.getElementById("translated-subtext");
     const confidenceBadge = document.getElementById("confidence-badge");
     const confidenceBadgeText = document.getElementById("confidence-badge-text");
     const lockBar = document.getElementById("lock-bar");
     const lockText = document.getElementById("lock-text");
-    const lowConfidenceAlert = document.getElementById("low-confidence-alert");
     const chkAutoSentence = document.getElementById("chk-auto-sentence");
-    const historyToggle = document.getElementById("history-toggle");
-    const historyList = document.getElementById("history-list");
 
     function playChime() {
       try {
@@ -1508,7 +1445,6 @@
         const pct = Math.round(pred.confidence * 100);
 
         if (pred.confidence >= CONF_THRESHOLD) {
-          lowConfidenceAlert.classList.add("hidden");
           livePill.classList.remove("hidden");
           livePillText.innerText = `${pred.label} • ${pct}%`;
 
@@ -1533,7 +1469,7 @@
                 wordBuffer.forEach(w => counts[w] = (counts[w] || 0) + 1);
                 const winner = Object.keys(counts).reduce((a, b) => counts[a] > counts[b] ? a : b);
                 if (winner !== lastConfirmedWord) {
-                  addWordToSentence(winner, pct);
+                  addWordToSentence(winner);
                   lastConfirmedWord = winner;
                   playChime();
                 }
@@ -1549,7 +1485,6 @@
           livePill.classList.add("hidden");
           confidenceBadge.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary-container text-on-secondary-fixed font-label-sm text-label-sm";
           confidenceBadgeText.innerText = `${pct}% Confidence (Kurang stabil)`;
-          lowConfidenceAlert.classList.remove("hidden");
           lockText.innerText = "0%";
           lockBar.style.width = "0%";
           wordBuffer = [];
@@ -1557,8 +1492,7 @@
         }
       } else {
         livePill.classList.add("hidden");
-        lowConfidenceAlert.classList.add("hidden");
-        confidenceBadge.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm";
+        confidenceBadge.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-lowest text-on-surface-variant font-label-sm text-label-sm";
         confidenceBadgeText.innerText = "Menunggu tangan...";
         lockText.innerText = "0%";
         lockBar.style.width = "0%";
@@ -1570,21 +1504,10 @@
       canvasCtx.restore();
     }
 
-    function addWordToSentence(word, pct) {
+    function addWordToSentence(word) {
       if (!word || word === "-") return;
       accumulatedWords.push(word);
       renderSentence();
-
-      if (historyToggle.checked) {
-        const sentenceNow = accumulatedWords.join(" ");
-        translationHistory.unshift({
-          text: sentenceNow,
-          conf: pct,
-          time: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })
-        });
-        if (translationHistory.length > 8) translationHistory.pop();
-        renderHistory();
-      }
     }
 
     function renderSentence() {
@@ -1592,29 +1515,11 @@
         translatedText.innerText = "Menunggu input gestur...";
         translatedText.classList.remove("text-on-surface");
         translatedText.classList.add("text-on-surface-variant");
-        translatedSubtext.innerText = "Peragakan salah satu dari 38 kosakata BISINDO di depan kamera.";
       } else {
         translatedText.innerText = accumulatedWords.join(" ");
         translatedText.classList.remove("text-on-surface-variant");
         translatedText.classList.add("text-on-surface");
-        translatedSubtext.innerText = "Detected sequence: " + accumulatedWords.map(w => `[${w.toUpperCase()}]`).join(" + ");
       }
-    }
-
-    function renderHistory() {
-      if (translationHistory.length === 0) {
-        historyList.innerHTML = `<p class="py-3 font-body-sm text-body-sm text-on-surface-variant italic">Belum ada riwayat kalimat pada sesi ini.</p>`;
-        return;
-      }
-      historyList.innerHTML = translationHistory.map(h => `
-        <div class="py-3 flex items-start justify-between gap-3">
-          <div>
-            <p class="font-body-md text-body-md text-on-surface">${h.text}</p>
-            <span class="font-label-sm text-label-sm text-success-green">${h.conf}% Confidence</span>
-          </div>
-          <span class="font-body-sm text-body-sm text-on-surface-variant whitespace-nowrap">${h.time}</span>
-        </div>
-      `).join("");
     }
 
     let mediaStream = null;
@@ -1731,40 +1636,10 @@
       }
     });
 
-    document.getElementById("copy-btn").addEventListener("click", () => {
-      const txt = accumulatedWords.length ? accumulatedWords.join(" ") : "";
-      if (!txt) return;
-      navigator.clipboard?.writeText(txt);
-      const lbl = document.getElementById("copy-label");
-      lbl.innerText = "Copied!";
-      setTimeout(() => lbl.innerText = "Copy", 1500);
-    });
-
-    document.getElementById("tts-btn").addEventListener("click", () => {
-      const txt = accumulatedWords.length ? accumulatedWords.join(" ") : "";
-      if (!txt || !("speechSynthesis" in window)) return;
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(txt);
-      utterance.lang = "id-ID";
-      window.speechSynthesis.speak(utterance);
-    });
-
-    document.getElementById("backspace-btn").addEventListener("click", () => {
-      if (accumulatedWords.length > 0) {
-        accumulatedWords.pop();
-        lastConfirmedWord = null;
-        renderSentence();
-      }
-    });
-
     document.getElementById("clear-btn").addEventListener("click", () => {
       accumulatedWords = [];
       lastConfirmedWord = null;
       renderSentence();
-    });
-
-    historyToggle.addEventListener("change", () => {
-      historyList.classList.toggle("opacity-40", !historyToggle.checked);
     });
 
     // Global & Dictionary Search listeners
