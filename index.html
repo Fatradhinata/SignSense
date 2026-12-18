@@ -679,27 +679,27 @@
       <!-- VIEW 5: CARA KERJA & TECH STACK                           -->
       <!-- ========================================================= -->
       <main id="view-architecture" class="view-section hidden flex-1 p-4 sm:p-6 lg:p-8 max-w-[1440px] w-full mx-auto space-y-6">
-        <!-- Header + Segmented Tabs -->
-        <section class="rounded-xl bg-surface-container-lowest p-6 md:p-8 ambient-shadow flex flex-col lg:flex-row lg:items-end justify-between gap-5">
+        <!-- Header + Link to Standalone Full Docs -->
+        <section class="rounded-xl bg-surface-container-lowest p-6 md:p-8 ambient-shadow flex flex-col lg:flex-row lg:items-center justify-between gap-5">
           <div class="space-y-2 max-w-2xl">
-            <div class="text-[11px] font-bold tracking-[0.08em] text-primary uppercase">Dokumentasi Sistem</div>
+            <div class="text-[11px] font-bold tracking-[0.08em] text-primary uppercase">Ringkasan Sistem</div>
             <h1 class="text-headline-lg font-headline-lg text-on-surface">Cara Kerja &amp; Tech Stack</h1>
             <p class="text-body-md font-body-md text-on-surface-variant">
-              Pilih tampilan <strong>Ringkasan</strong> untuk poin cepat saat presentasi, atau <strong>Dokumentasi Detail</strong> untuk penjelasan mendalam.
+              Ringkasan poin-poin inti mengenai letak AI, alur kerja di browser, teknologi yang dipakai, serta akurasi model.
             </p>
           </div>
-          <!-- Mode Switcher -->
-          <div class="inline-flex p-1 rounded-xl bg-surface-container-low self-start lg:self-auto shrink-0" role="tablist">
-            <button id="arch-tab-summary" onclick="setArchTab('summary')" class="px-4 py-2 rounded-lg text-label-lg font-label-lg bg-surface-container-lowest text-primary shadow-sm transition-all" type="button">
-              Ringkasan
-            </button>
-            <button id="arch-tab-detail" onclick="setArchTab('detail')" class="px-4 py-2 rounded-lg text-label-lg font-label-lg text-on-surface-variant hover:text-on-surface transition-all" type="button">
-              Dokumentasi Detail
-            </button>
+          <div class="flex flex-wrap items-center gap-3 shrink-0">
+            <a href="./dokumentasi.html" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-primary-container text-on-primary text-label-lg font-label-lg hover:bg-primary transition-all shadow-sm">
+              <span>Baca Dokumentasi Lengkap</span>
+              <span aria-hidden="true">→</span>
+            </a>
+            <a href="https://github.com/Fatradhinata/SignSense" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-surface-container-lowest border border-outline-variant text-on-surface text-label-lg font-label-lg hover:bg-surface-container-low transition-all">
+              <span>GitHub</span>
+              <span class="material-symbols-outlined text-[16px]">open_in_new</span>
+            </a>
           </div>
         </section>
 
-        <!-- TAB 1: RINGKASAN (POIN-POIN SIMPEL) -->
         <div id="arch-panel-summary" class="space-y-6">
           <!-- Letak AI -->
           <section class="rounded-xl bg-surface-container-lowest p-6 ambient-shadow space-y-4">
@@ -829,143 +829,6 @@
           </div>
         </div>
 
-        <!-- TAB 2: DOKUMENTASI DETAIL -->
-        <div id="arch-panel-detail" class="hidden space-y-6">
-          <!-- 1. Dua Lapis AI -->
-          <section class="rounded-xl bg-surface-container-lowest p-6 ambient-shadow space-y-5">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h2 class="text-headline-sm font-headline-sm text-on-surface">1. Di Mana Letak AI-nya? (Dua Lapis Kecerdasan)</h2>
-            <span class="px-3 py-1 rounded-full bg-surface-container-low text-label-sm font-label-sm text-on-surface-variant">Inferensi Lokal &lt; 1 ms</span>
-          </div>
-          <p class="text-body-sm font-body-sm text-on-surface-variant leading-relaxed">
-            Banyak orang mengira AI langsung menebak dari foto kamera mentah. Padahal, jika AI disuruh melihat foto penuh berisi warna baju, warna kulit, dan tembok kamar, AI akan sangat mudah bingung. Karena itu, SignSense membagi tugasnya menjadi dua lapis:
-          </p>
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div class="rounded-xl bg-surface-container-low p-5 border border-outline-variant/40 space-y-2">
-              <div class="text-label-sm font-label-sm text-primary uppercase tracking-wider">Lapis 1 • Computer Vision</div>
-              <h3 class="font-title-lg text-title-lg text-on-surface">MediaPipe Hands</h3>
-              <p class="text-body-sm font-body-sm text-on-surface-variant leading-relaxed">
-                Membuang semua gangguan latar belakang dan hanya mencari tangan. Setiap tangan dipetakan menjadi <strong>21 titik sendi</strong> (kiri + kanan = 42 titik). Tiap titik punya koordinat <strong>x, y, z</strong>, menghasilkan <strong>126 angka</strong> yang dinormalisasi ke kotak tangan (<em>Union ROI +25%</em>) agar jarak dekat maupun jauh tetap terbaca sama.
-              </p>
-            </div>
-            <div class="rounded-xl bg-surface-container-low p-5 border border-outline-variant/40 space-y-2">
-              <div class="text-label-sm font-label-sm text-primary uppercase tracking-wider">Lapis 2 • Otak Klasifikasi</div>
-              <h3 class="font-title-lg text-title-lg text-on-surface">Neural Network (MLP)</h3>
-              <p class="text-body-sm font-body-sm text-on-surface-variant leading-relaxed">
-                126 angka koordinat tadi dimasukkan ke jaringan saraf <strong>Multi-Layer Perceptron</strong> dengan 2 lapisan tersembunyi (<strong>256 → 128 neuron</strong>, aktivasi ReLU) dan Softmax. Model ini menghitung skor kemiripan terhadap <strong>38 kata BISINDO</strong> dari file bobot ringan <code>model_weights.json</code> (578 KB) dalam waktu kurang dari 1 milidetik.
-              </p>
-            </div>
-            <div class="rounded-xl bg-surface-container-low p-5 border border-outline-variant/40 space-y-2">
-              <div class="text-label-sm font-label-sm text-success-green uppercase tracking-wider">Lapis 3 • Penstabil</div>
-              <h3 class="font-title-lg text-title-lg text-on-surface">Temporal Stability Buffer</h3>
-              <p class="text-body-sm font-body-sm text-on-surface-variant leading-relaxed">
-                Saat tangan baru diangkat, prediksi AI bisa berkedip. Sistem hanya mengunci kata ke kalimat jika tingkat keyakinan minimal <strong>50%</strong> dan pose ditahan stabil selama <strong>1,0 detik</strong> penuh—mencegah salah catat akibat gerakan transisi.
-              </p>
-            </div>
-          </div>
-        </section>
-
-        <!-- 2. Tech Stack & Library -->
-        <section class="rounded-xl bg-surface-container-lowest p-6 ambient-shadow space-y-4">
-          <h2 class="text-headline-sm font-headline-sm text-on-surface">2. Tech Stack &amp; Fungsi Setiap Library</h2>
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse text-body-sm font-body-sm">
-              <thead>
-                <tr class="border-b border-outline-variant/60 text-on-surface-variant">
-                  <th class="py-3 pr-4 font-bold">Teknologi / Library</th>
-                  <th class="py-3 pr-4 font-bold">Peran di Sistem</th>
-                  <th class="py-3 font-bold">Penjelasan Sederhana</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-outline-variant/40">
-                <tr>
-                  <td class="py-3.5 pr-4 font-semibold text-on-surface whitespace-nowrap">@mediapipe/hands<br/><span class="text-[12px] font-normal text-on-surface-variant">camera_utils &amp; drawing_utils</span></td>
-                  <td class="py-3.5 pr-4 text-primary font-semibold">Pelacak Tangan (WebAssembly)</td>
-                  <td class="py-3.5 text-on-surface-variant">Membaca feed kamera, mendeteksi 21 titik sendi per tangan secara real-time di GPU/CPU browser, dan menggambar kerangka garis biru di layar.</td>
-                </tr>
-                <tr>
-                  <td class="py-3.5 pr-4 font-semibold text-on-surface whitespace-nowrap">Pure-JS MLP Engine<br/><span class="text-[12px] font-normal text-on-surface-variant">model_weights.json (578 KB)</span></td>
-                  <td class="py-3.5 pr-4 text-primary font-semibold">Otak Penerjemah Gestur</td>
-                  <td class="py-3.5 text-on-surface-variant">Menghitung perkalian matriks neural network langsung pakai JavaScript (<code>Float32Array</code>) tanpa perlu library AI eksternal yang berat, sehingga instan dimuat di HP maupun laptop.</td>
-                </tr>
-                <tr>
-                  <td class="py-3.5 pr-4 font-semibold text-on-surface whitespace-nowrap">Python Training Pipeline<br/><span class="text-[12px] font-normal text-on-surface-variant">OpenCV, Pandas, Scikit-Learn</span></td>
-                  <td class="py-3.5 pr-4 text-primary font-semibold">Pelatihan Model (Offline)</td>
-                  <td class="py-3.5 text-on-surface-variant">Dipakai sebelum web dirilis: membaca ratusan video dataset BISINDO, mengekstrak koordinat ke CSV, melatih MLP dengan <code>StandardScaler</code>, lalu mengekspor bobotnya ke JSON.</td>
-                </tr>
-                <tr>
-                  <td class="py-3.5 pr-4 font-semibold text-on-surface whitespace-nowrap">HTML5, Tailwind CSS, Vanilla JS</td>
-                  <td class="py-3.5 pr-4 text-primary font-semibold">Antarmuka Web Statis</td>
-                  <td class="py-3.5 text-on-surface-variant">Membangun antarmuka ringan tanpa server backend—cukup di-host gratis di Vercel/GitHub Pages dan langsung berjalan di perangkat pengguna.</td>
-                </tr>
-                <tr>
-                  <td class="py-3.5 pr-4 font-semibold text-on-surface whitespace-nowrap">Web Speech &amp; Audio API</td>
-                  <td class="py-3.5 pr-4 text-primary font-semibold">Output Suara (TTS Indonesia)</td>
-                  <td class="py-3.5 text-on-surface-variant">Membacakan kalimat hasil terjemahan dengan suara bahasa Indonesia (<code>id-ID</code>) serta memutar bunyi konfirmasi tiap kata terkunci.</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
-
-        <!-- 3. Evaluasi Akurasi & Penyebab Keterbatasan -->
-        <section class="rounded-xl bg-surface-container-lowest p-6 ambient-shadow space-y-5">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h2 class="text-headline-sm font-headline-sm text-on-surface">3. Evaluasi Akurasi &amp; Mengapa Beberapa Gestur Kurang Akurat</h2>
-            <span class="px-3 py-1 rounded-full bg-surface-container-low text-label-sm font-label-sm text-on-surface-variant">38 Kelas • 6.279 Sampel Uji</span>
-          </div>
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <div class="lg:col-span-5 space-y-4">
-              <div class="grid grid-cols-2 gap-3">
-                <div class="p-3.5 rounded-xl bg-surface-container-low">
-                  <div class="text-body-sm text-on-surface-variant">Presisi Rata-rata</div>
-                  <div class="text-headline-md font-headline-md text-primary mt-0.5">85.4%</div>
-                </div>
-                <div class="p-3.5 rounded-xl bg-surface-container-low">
-                  <div class="text-body-sm text-on-surface-variant">Akurasi Uji Mentah</div>
-                  <div class="text-headline-md font-headline-md text-on-surface mt-0.5">71.6% – 72.4%</div>
-                </div>
-              </div>
-              <p class="text-body-sm font-body-sm text-on-surface-variant leading-relaxed">
-                <strong class="text-on-surface">Kata Paling Akurat:</strong> Gestur dengan bentuk jari khas seperti <em>Masalah</em> (93,3%), <em>Sabar</em> (92,4%), <em>Saya</em> (90,7%), <em>Sedih</em> (90,2%), dan <em>Kapan</em> (89,1%) terdeteksi sangat stabil di depan kamera.
-              </p>
-            </div>
-            <div class="lg:col-span-7 space-y-3 text-body-sm font-body-sm text-on-surface-variant leading-relaxed">
-              <div class="rounded-xl bg-surface-container-low p-4 border border-outline-variant/40">
-                <h3 class="font-title-md text-title-md text-on-surface">1. Pembacaan Per Frame (Statis vs Gerakan)</h3>
-                <p class="mt-1">Model MLP membaca posisi jari pada satu momen gambar (<em>frame-by-frame</em>), bukan urutan gerakan video dari awal hingga akhir. Akibatnya, kata yang membutuhkan ayunan tangan (seperti <em>Rumah</em> atau <em>Mandi</em>) kadang tertukar di tengah gerakan.</p>
-              </div>
-              <div class="rounded-xl bg-surface-container-low p-4 border border-outline-variant/40">
-                <h3 class="font-title-md text-title-md text-on-surface">2. Kemiripan Bentuk Jari &amp; Jari Saling Menutupi</h3>
-                <p class="mt-1">Beberapa kata memiliki bentuk telapak tangan awal yang hampir mirip. Selain itu, jika satu jari menutupi jari lain dari sudut kamera (<em>occlusion</em>) atau cahaya kurang terang, koordinat sendi dari MediaPipe bisa bergeser.</p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- 4. Panduan Penggunaan Optimal -->
-        <section class="rounded-xl bg-surface-container-lowest p-6 ambient-shadow space-y-4">
-          <h2 class="text-headline-sm font-headline-sm text-on-surface">4. Cara Optimal Membuka &amp; Menggunakan Web Ini</h2>
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div class="rounded-xl bg-surface-container-low p-4 border border-outline-variant/40 space-y-1.5">
-              <h3 class="font-title-md text-title-md text-on-surface">Pencahayaan dari Depan</h3>
-              <p class="text-[13px] text-on-surface-variant leading-relaxed">Pastikan wajah dan telapak tangan terang. Hindari duduk membelakangi jendela atau lampu silau (<em>backlight</em>) agar MediaPipe akurat melacak jari.</p>
-            </div>
-            <div class="rounded-xl bg-surface-container-low p-4 border border-outline-variant/40 space-y-1.5">
-              <h3 class="font-title-md text-title-md text-on-surface">Jarak 50 cm – 1 Meter</h3>
-              <p class="text-[13px] text-on-surface-variant leading-relaxed">Posisikan tubuh di tengah kamera sehingga seluruh jari dan kedua tangan masuk ke dalam bingkai video tanpa terpotong tepi layar.</p>
-            </div>
-            <div class="rounded-xl bg-surface-container-low p-4 border border-outline-variant/40 space-y-1.5">
-              <h3 class="font-title-md text-title-md text-on-surface">Tahan Pose 1 Detik</h3>
-              <p class="text-[13px] text-on-surface-variant leading-relaxed">Pertahankan bentuk tangan tetap stabil sekitar 1 detik hingga bar biru penuh dan terdengar bunyi konfirmasi sebelum berpindah ke kata berikutnya.</p>
-            </div>
-            <div class="rounded-xl bg-surface-container-low p-4 border border-outline-variant/40 space-y-1.5">
-              <h3 class="font-title-md text-title-md text-on-surface">Browser &amp; Performa</h3>
-              <p class="text-[13px] text-on-surface-variant leading-relaxed">Gunakan Google Chrome, Microsoft Edge, atau Safari versi terbaru dengan izin kamera aktif. Tutup tab berat lain jika FPS turun di bawah 20.</p>
-            </div>
-          </div>
-        </section>
-        </div>
       </main>
     </div>
   </div>
@@ -1074,24 +937,6 @@
       } else {
         sb.classList.add("-translate-x-full");
         bd.classList.add("hidden");
-      }
-    }
-
-    function setArchTab(tab) {
-      const sumPanel = document.getElementById("arch-panel-summary");
-      const detPanel = document.getElementById("arch-panel-detail");
-      const sumBtn = document.getElementById("arch-tab-summary");
-      const detBtn = document.getElementById("arch-tab-detail");
-      if (tab === "summary") {
-        sumPanel.classList.remove("hidden");
-        detPanel.classList.add("hidden");
-        sumBtn.className = "px-4 py-2 rounded-lg text-label-lg font-label-lg bg-surface-container-lowest text-primary shadow-sm transition-all";
-        detBtn.className = "px-4 py-2 rounded-lg text-label-lg font-label-lg text-on-surface-variant hover:text-on-surface transition-all";
-      } else {
-        sumPanel.classList.add("hidden");
-        detPanel.classList.remove("hidden");
-        detBtn.className = "px-4 py-2 rounded-lg text-label-lg font-label-lg bg-surface-container-lowest text-primary shadow-sm transition-all";
-        sumBtn.className = "px-4 py-2 rounded-lg text-label-lg font-label-lg text-on-surface-variant hover:text-on-surface transition-all";
       }
     }
 

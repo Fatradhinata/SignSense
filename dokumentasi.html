@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html class="light" lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dokumentasi Teknis — SignSense BISINDO</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            "surface-container-low": "#f5f3f4",
+            "surface-container-lowest": "#ffffff",
+            "surface-container": "#efedee",
+            "surface-container-high": "#e9e8e9",
+            "background": "#faf9fa",
+            "on-surface": "#1b1c1d",
+            "on-surface-variant": "#434653",
+            "outline": "#737784",
+            "outline-variant": "#c3c6d5",
+            "primary": "#094cb2",
+            "primary-container": "#3366cc",
+            "on-primary": "#ffffff",
+            "primary-fixed": "#d9e2ff",
+            "on-primary-fixed": "#001946",
+            "secondary-container": "#f9e37a",
+            "on-secondary-fixed": "#211b00",
+            "success-green": "#16A34A",
+            "error-red": "#DC2626"
+          },
+          fontFamily: {
+            "sans": ["Atkinson Hyperlegible Next", "system-ui", "sans-serif"],
+            "headline-lg": ["Plus Jakarta Sans", "sans-serif"],
+            "headline-sm": ["Plus Jakarta Sans", "sans-serif"],
+            "title-lg": ["Plus Jakarta Sans", "sans-serif"],
+            "title-md": ["Atkinson Hyperlegible Next", "sans-serif"],
+            "body-md": ["Atkinson Hyperlegible Next", "sans-serif"],
+            "body-sm": ["Atkinson Hyperlegible Next", "sans-serif"],
+            "label-lg": ["Atkinson Hyperlegible Next", "sans-serif"],
+            "label-sm": ["Atkinson Hyperlegible Next", "sans-serif"]
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    .ambient-shadow { box-shadow: 0 4px 16px rgba(32, 33, 34, 0.06); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.875em; background: #efedee; padding: 0.125rem 0.375rem; border-radius: 0.25rem; color: #1b1c1d; }
+  </style>
+</head>
+<body class="bg-background text-on-surface font-sans antialiased selection:bg-primary-fixed selection:text-on-primary-fixed">
+
+  <!-- Clean Single-Page Top Bar (No Sidebar) -->
+  <header class="sticky top-0 z-20 bg-surface-container-lowest/95 backdrop-blur-md border-b border-outline-variant/40">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-4">
+        <a href="./index.html" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-surface-container-low hover:bg-primary-fixed/60 text-on-surface hover:text-primary font-bold text-sm transition-colors">
+          <span class="material-symbols-outlined text-[18px]">arrow_back</span>
+          <span>Kembali ke Aplikasi</span>
+        </a>
+        <span style="font-family: 'Bricolage Grotesque', sans-serif;" class="hidden sm:inline text-lg font-extrabold tracking-[-0.03em] text-on-surface">SignSense</span>
+      </div>
+
+      <a href="https://github.com/Fatradhinata/SignSense" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low text-on-surface font-bold text-sm transition-colors">
+        <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" clip-rule="evenodd" />
+        </svg>
+        <span>GitHub Repo</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- Main Single-Column Documentation -->
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-8">
+
+    <!-- Hero Title -->
+    <section class="rounded-xl bg-surface-container-lowest p-6 sm:p-8 ambient-shadow space-y-3">
+      <div class="text-[11px] font-bold tracking-[0.08em] text-primary uppercase">Dokumentasi Teknis Lengkap</div>
+      <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-on-surface" style="font-family: 'Plus Jakarta Sans', sans-serif;">
+        Arsitektur, Dataset, &amp; Cara Kerja SignSense
+      </h1>
+      <p class="text-base text-on-surface-variant leading-relaxed">
+        Dokumen ini menjelaskan secara lengkap bagaimana sistem penerjemah Bahasa Isyarat Indonesia (BISINDO) SignSense dibangun—mulai dari proses pengumpulan dataset video, pelatihan model Neural Network, konversi bobot ke web statis, hingga cara kerjanya berjalan 100% di dalam browser tanpa server inferensi.
+      </p>
+      <div class="pt-2 flex flex-wrap gap-3 text-sm">
+        <a href="https://github.com/Fatradhinata/SignSense" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-primary font-bold hover:underline">
+          <span>Repositori Web: github.com/Fatradhinata/SignSense</span>
+          <span class="material-symbols-outlined text-[16px]">open_in_new</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- 1. Arsitektur 2 Lapis AI -->
+    <section class="rounded-xl bg-surface-container-lowest p-6 sm:p-8 ambient-shadow space-y-5">
+      <h2 class="text-xl sm:text-2xl font-bold text-on-surface" style="font-family: 'Plus Jakarta Sans', sans-serif;">1. Arsitektur Sistem: Dua Lapis Kecerdasan Buatan</h2>
+      <p class="text-sm sm:text-base text-on-surface-variant leading-relaxed">
+        Mengapa SignSense tidak langsung menebak dari foto mentah kamera? Karena gambar kamera penuh dengan gangguan visual seperti perbedaan warna kulit, pakaian, pencahayaan ruangan, dan latar belakang. Untuk mengatasi hal tersebut, sistem membagi proses pengenalan menjadi tiga tahap berurutan:
+      </p>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="rounded-xl bg-surface-container-low p-5 border border-outline-variant/40 space-y-2">
+          <div class="text-xs font-bold text-primary uppercase tracking-wider">Tahap 1 • Computer Vision</div>
+          <h3 class="text-lg font-bold text-on-surface">Google MediaPipe Hands</h3>
+          <p class="text-sm text-on-surface-variant leading-relaxed">
+            Mendeteksi keberadaan tangan di frame kamera dan memetakan <strong>21 titik sendi (landmark)</strong> pada masing-masing tangan. Karena mendukung hingga 2 tangan sekaligus, total ada <strong>42 titik</strong>. Setiap titik memiliki koordinat <code>(x, y, z)</code>, sehingga dihasilkan tepat <strong>126 fitur numerik</strong> (<code>lh_0_x</code> hingga <code>rh_20_z</code>).
+          </p>
+        </div>
+
+        <div class="rounded-xl bg-surface-container-low p-5 border border-outline-variant/40 space-y-2">
+          <div class="text-xs font-bold text-primary uppercase tracking-wider">Tahap 2 • Normalisasi &amp; MLP</div>
+          <h3 class="text-lg font-bold text-on-surface">Pure-JS Neural Network</h3>
+          <p class="text-sm text-on-surface-variant leading-relaxed">
+            Sebelum ditebak, 126 koordinat dinormalisasi ke dalam kotak gabungan tangan (<strong>Union Hand ROI + padding 25%</strong>) agar posisi tangan yang dekat atau jauh tetap konsisten. Lalu vektor distandardisasi dengan <code>StandardScaler</code> dan diproses oleh jaringan saraf <strong>Multi-Layer Perceptron (256 → 128 → 38 kelas)</strong> beraktivasi ReLU + Softmax.
+          </p>
+        </div>
+
+        <div class="rounded-xl bg-surface-container-low p-5 border border-outline-variant/40 space-y-2">
+          <div class="text-xs font-bold text-success-green uppercase tracking-wider">Tahap 3 • Post-Processing</div>
+          <h3 class="text-lg font-bold text-on-surface">Temporal Stability Buffer</h3>
+          <p class="text-sm text-on-surface-variant leading-relaxed">
+            Untuk mencegah kata tercetak berkali-kali atau salah baca akibat gerakan transisi, sistem menerapkan filter: prediksi harus lolos ambang batas keyakinan (<code>CONF_THRESHOLD ≥ 50%</code>) dan ditahan stabil selama <strong>1,0 detik</strong> (<code>1000 ms</code>) menggunakan voting mayoritas sebelum masuk ke kalimat.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Dataset & Pipeline Pelatihan -->
+    <section class="rounded-xl bg-surface-container-lowest p-6 sm:p-8 ambient-shadow space-y-5">
+      <h2 class="text-xl sm:text-2xl font-bold text-on-surface" style="font-family: 'Plus Jakarta Sans', sans-serif;">2. Dataset BISINDO &amp; Pipeline Pelatihan (Offline)</h2>
+      <p class="text-sm sm:text-base text-on-surface-variant leading-relaxed">
+        Model AI SignSense tidak menggunakan data acak, melainkan dilatih langsung dari rekaman video bahasa isyarat BISINDO asli yang dikumpulkan per kata:
+      </p>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div class="rounded-xl bg-surface-container-low p-5 border border-outline-variant/40 space-y-2.5">
+          <h3 class="font-bold text-base text-on-surface">Struktur &amp; Pengumpulan Dataset</h3>
+          <ul class="space-y-1.5 text-sm text-on-surface-variant">
+            <li>• <strong>Jumlah Kosakata:</strong> 38 kelas kata BISINDO sehari-hari (sapaan, kata ganti, kata tanya, emosi, tempat, dan aktivitas).</li>
+            <li>• <strong>Sumber Video:</strong> Sekitar 20–30 video pendek (<code>.mp4</code>, durasi 2–4 detik) per kata dengan variasi jarak, sudut, dan posisi tangan.</li>
+            <li>• <strong>Ekstraksi ke CSV:</strong> Script <code>src/capture_dataset.py</code> membaca seluruh video dengan OpenCV + MediaPipe, mengekstrak 126 fitur ROI per frame, lalu menyimpannya ke <code>bisindo_dataset.csv</code>.</li>
+          </ul>
+        </div>
+
+        <div class="rounded-xl bg-surface-container-low p-5 border border-outline-variant/40 space-y-2.5">
+          <h3 class="font-bold text-base text-on-surface">Pelatihan Model &amp; Ekspor ke Web</h3>
+          <ul class="space-y-1.5 text-sm text-on-surface-variant">
+            <li>• <strong>Pembagian Data:</strong> Dataset dibagi secara <em>stratified</em> menjadi <strong>80% data latih</strong> dan <strong>20% data uji</strong> (6.279 sampel uji pada evaluasi).</li>
+            <li>• <strong>Ekspor Ringan:</strong> Bobot model hasil latih <code>MLPClassifier</code> + parameter <code>StandardScaler</code> diekspor oleh <code>train_and_export_web.py</code> ke <code>model/model_weights.json</code> berukuran hanya <strong>578 KB</strong>.</li>
+            <li>• <strong>Foto Panduan Otomatis:</strong> Script <code>extract_best_guides.py</code> memindai video asli dan memilih frame dengan tingkat kecocokan AI tertinggi (95%–100%) untuk 38 gambar di folder <code>guides/</code>.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="rounded-xl bg-primary-fixed/35 border border-primary/20 p-4 text-sm text-on-surface">
+        <strong>Alur Tambah Dataset 1-Klik:</strong> Untuk menambah kata baru, cukup masukkan video ke folder <code>data/[NamaKata]/</code> lalu jalankan <code>UPDATE_DATASET_DAN_TRAIN.bat</code>. Script otomatis mengekstrak landmark, melatih ulang model, memperbarui <code>model_weights.json</code>, dan mengekstrak foto panduan baru.
+      </div>
+    </section>
+
+    <!-- 3. Tech Stack & Library -->
+    <section class="rounded-xl bg-surface-container-lowest p-6 sm:p-8 ambient-shadow space-y-4">
+      <h2 class="text-xl sm:text-2xl font-bold text-on-surface" style="font-family: 'Plus Jakarta Sans', sans-serif;">3. Tech Stack &amp; Fungsi Setiap Library</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="border-b border-outline-variant/60 text-on-surface-variant">
+              <th class="py-3 pr-4 font-bold">Library / Teknologi</th>
+              <th class="py-3 pr-4 font-bold">Kategori</th>
+              <th class="py-3 font-bold">Fungsi &amp; Alasan Pemilihan</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-outline-variant/40">
+            <tr>
+              <td class="py-3.5 pr-4 font-semibold text-on-surface whitespace-nowrap"><code>@mediapipe/hands</code><br/><span class="text-xs font-normal text-on-surface-variant">camera_utils, drawing_utils</span></td>
+              <td class="py-3.5 pr-4 text-primary font-semibold whitespace-nowrap">Computer Vision (WebAssembly)</td>
+              <td class="py-3.5 text-on-surface-variant">Mendeteksi 21 titik sendi 3D per tangan secara real-time di GPU/CPU browser, mengelola stream kamera, dan menggambar kerangka tangan ke kanvas.</td>
+            </tr>
+            <tr>
+              <td class="py-3.5 pr-4 font-semibold text-on-surface whitespace-nowrap">Pure-JS MLP Inference<br/><span class="text-xs font-normal text-on-surface-variant">Float32Array Matrix Math</span></td>
+              <td class="py-3.5 pr-4 text-primary font-semibold whitespace-nowrap">Deep Learning Runtime</td>
+              <td class="py-3.5 text-on-surface-variant">Menggantikan runtime ONNX/TensorFlow yang berat; fungsi <code>predictMLP()</code> menghitung forward-pass 3 layer langsung dari JSON (578 KB) dalam waktu &lt; 1 ms.</td>
+            </tr>
+            <tr>
+              <td class="py-3.5 pr-4 font-semibold text-on-surface whitespace-nowrap">Scikit-Learn, OpenCV, Pandas</td>
+              <td class="py-3.5 pr-4 text-primary font-semibold whitespace-nowrap">Offline Training (Python)</td>
+              <td class="py-3.5 text-on-surface-variant">Digunakan saat persiapan model: membaca video dataset, normalisasi fitur (<code>StandardScaler</code>), dan melatih <code>MLPClassifier</code>.</td>
+            </tr>
+            <tr>
+              <td class="py-3.5 pr-4 font-semibold text-on-surface whitespace-nowrap">HTML5, Tailwind CSS, Vanilla JS</td>
+              <td class="py-3.5 pr-4 text-primary font-semibold whitespace-nowrap">Frontend Static App</td>
+              <td class="py-3.5 text-on-surface-variant">Membangun aplikasi web tanpa build step rumit maupun backend server, sehingga dapat di-deploy gratis di Vercel/GitHub Pages dengan kecepatan muat instan.</td>
+            </tr>
+            <tr>
+              <td class="py-3.5 pr-4 font-semibold text-on-surface whitespace-nowrap">Web Speech &amp; Web Audio API</td>
+              <td class="py-3.5 pr-4 text-primary font-semibold whitespace-nowrap">Audio &amp; Aksesibilitas</td>
+              <td class="py-3.5 text-on-surface-variant">Membacakan kalimat hasil terjemahan dengan suara bahasa Indonesia (<code>id-ID</code>) serta memberi bunyi konfirmasi tiap kata berhasil dikunci.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 4. Evaluasi Akurasi & Keterbatasan -->
+    <section class="rounded-xl bg-surface-container-lowest p-6 sm:p-8 ambient-shadow space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-xl sm:text-2xl font-bold text-on-surface" style="font-family: 'Plus Jakarta Sans', sans-serif;">4. Evaluasi Akurasi &amp; Analisis Keterbatasan</h2>
+        <span class="px-3 py-1 rounded-full bg-surface-container-low text-xs font-bold text-on-surface-variant">38 Kelas • 6.279 Sampel Uji</span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="p-4 rounded-xl bg-surface-container-low">
+          <div class="text-xs text-on-surface-variant font-bold uppercase">Presisi Rata-rata</div>
+          <div class="text-2xl font-bold text-primary mt-1">85.4%</div>
+          <p class="text-xs text-on-surface-variant mt-1">Tingkat ketepatan saat model memprediksi suatu kata.</p>
+        </div>
+        <div class="p-4 rounded-xl bg-surface-container-low">
+          <div class="text-xs text-on-surface-variant font-bold uppercase">Akurasi Uji Mentah</div>
+          <div class="text-2xl font-bold text-on-surface mt-1">71.6% – 72.4%</div>
+          <p class="text-xs text-on-surface-variant mt-1">Evaluasi frame-by-frame pada 20% data uji (jauh di atas tebak acak 2,6%).</p>
+        </div>
+        <div class="p-4 rounded-xl bg-surface-container-low">
+          <div class="text-xs text-on-surface-variant font-bold uppercase">Kecepatan Inferensi</div>
+          <div class="text-2xl font-bold text-success-green mt-1">&lt; 1 ms</div>
+          <p class="text-xs text-on-surface-variant mt-1">Berjalan mulus di kisaran 30–60 FPS langsung di browser.</p>
+        </div>
+      </div>
+
+      <div class="space-y-3 text-sm text-on-surface-variant leading-relaxed">
+        <p><strong class="text-on-surface">Kata dengan Akurasi Tertinggi:</strong> Gestur dengan posisi jari yang unik dan konsisten mencapai skor F1 sangat tinggi, seperti <em>Masalah</em> (93,3%), <em>Sabar</em> (92,4%), <em>Saya</em> (90,7%), <em>Sedih</em> (90,2%), <em>Kapan</em> (89,1%), <em>Berapa</em> (87,4%), <em>Kita</em> (87,2%), dan <em>Kantor</em> (86,1%).</p>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
+          <div class="rounded-xl bg-surface-container-low p-4 border border-outline-variant/40">
+            <h3 class="font-bold text-on-surface">Mengapa Beberapa Gestur Kadang Meleset?</h3>
+            <p class="mt-1">Model MLP membaca pose secara statis per gambar (<em>frame-by-frame</em>), bukan urutan gerakan video dari awal hingga akhir (seperti arsitektur LSTM/Transformer). Karena itu, gestur dinamis yang butuh ayunan tangan (misalnya <em>Rumah</em> atau <em>Mandi</em>) kadang mirip dengan gestur lain (seperti <em>Ramah</em>) di awal pergerakan.</p>
+          </div>
+          <div class="rounded-xl bg-surface-container-low p-4 border border-outline-variant/40">
+            <h3 class="font-bold text-on-surface">Faktor Jari Saling Menutupi &amp; Cahaya</h3>
+            <p class="mt-1">Jika posisi tangan miring sehingga satu jari menutupi jari lainnya (<em>occlusion</em>), atau pencahayaan terlalu gelap/silau, MediaPipe dapat salah memperkirakan koordinat kedalaman (<code>z</code>). Di aplikasi web, efek ini diredam menggunakan <em>Temporal Stability Buffer</em> (tahan pose 1 detik).</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Cara Optimal Menggunakan Web Ini -->
+    <section class="rounded-xl bg-surface-container-lowest p-6 sm:p-8 ambient-shadow space-y-4">
+      <h2 class="text-xl sm:text-2xl font-bold text-on-surface" style="font-family: 'Plus Jakarta Sans', sans-serif;">5. Panduan Penggunaan Optimal</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
+        <div class="rounded-xl bg-surface-container-low p-4 border border-outline-variant/40 space-y-1">
+          <h3 class="font-bold text-on-surface">Pencahayaan dari Depan</h3>
+          <p class="text-on-surface-variant leading-relaxed">Pastikan wajah dan telapak tangan mendapat cahaya cukup. Hindari membelakangi jendela/lampu terang (<em>backlight</em>).</p>
+        </div>
+        <div class="rounded-xl bg-surface-container-low p-4 border border-outline-variant/40 space-y-1">
+          <h3 class="font-bold text-on-surface">Jarak 50 cm – 1 Meter</h3>
+          <p class="text-on-surface-variant leading-relaxed">Pastikan seluruh jari dan kedua tangan masuk penuh ke dalam bingkai kamera tanpa terpotong di pinggir layar.</p>
+        </div>
+        <div class="rounded-xl bg-surface-container-low p-4 border border-outline-variant/40 space-y-1">
+          <h3 class="font-bold text-on-surface">Tahan Pose 1 Detik</h3>
+          <p class="text-on-surface-variant leading-relaxed">Pertahankan bentuk gestur dengan stabil selama 1 detik sampai progress bar penuh dan bunyi konfirmasi terdengar.</p>
+        </div>
+        <div class="rounded-xl bg-surface-container-low p-4 border border-outline-variant/40 space-y-1">
+          <h3 class="font-bold text-on-surface">Browser Modern &amp; Tab</h3>
+          <p class="text-on-surface-variant leading-relaxed">Gunakan Chrome, Edge, atau Safari terbaru. Tutup aplikasi/tab berat lain agar pelacakan tangan tetap lancar di 30–60 FPS.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom Back CTA -->
+    <div class="flex flex-wrap items-center justify-between gap-4 pt-2 pb-6">
+      <a href="./index.html" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-primary-container text-on-primary font-bold text-sm hover:bg-primary transition-colors shadow-sm">
+        <span class="material-symbols-outlined text-[18px]">arrow_back</span>
+        <span>Kembali ke SignSense</span>
+      </a>
+      <a href="https://github.com/Fatradhinata/SignSense" target="_blank" rel="noopener noreferrer" class="text-sm font-bold text-primary hover:underline">
+        Lihat Source Code di GitHub →
+      </a>
+    </div>
+  </main>
+</body>
+</html>
