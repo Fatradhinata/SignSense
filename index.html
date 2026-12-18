@@ -224,11 +224,12 @@
               Sistem penerjemah Bahasa Isyarat Indonesia (BISINDO) real-time di browser. Menggunakan <strong class="text-on-surface font-semibold">Google MediaPipe Hands</strong> untuk ekstraksi 42 titik landmark 3D (126 fitur koordinat ternormalisasi Union ROI) dan model <strong class="text-on-surface font-semibold">Multi-Layer Perceptron (MLP 256 → 128 → 38 kelas)</strong> dengan <strong class="text-on-surface font-semibold">Temporal Stability Buffer 1,0 detik</strong> tanpa memerlukan server inferensi.
             </p>
           </div>
-          <div class="flex flex-wrap items-center gap-3 shrink-0">
-            <button onclick="navigateTo('translator')" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-primary-container text-on-primary text-label-lg font-label-lg hover:bg-primary transition-all duration-200 focus:ring-2 focus:ring-primary focus:ring-offset-2 shadow-sm">
-              <span>Mulai Terjemahkan</span>
+          <div class="flex flex-col sm:flex-row sm:items-center gap-3 shrink-0 w-full lg:w-auto">
+            <button onclick="navigateTo('translator')" class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-xl bg-primary-container text-on-primary text-title-md font-title-md hover:bg-primary transition-all duration-200 focus:ring-2 focus:ring-primary focus:ring-offset-2 shadow-md hover:shadow-lg active:scale-[0.99]">
+              <span class="material-symbols-outlined text-[22px]">videocam</span>
+              <span>Aktifkan Kamera AI</span>
             </button>
-            <button onclick="navigateTo('dictionary')" class="inline-flex items-center justify-center px-5 py-3 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface text-label-lg font-label-lg hover:bg-surface-container-low transition-all duration-200 focus:ring-2 focus:ring-primary">
+            <button onclick="navigateTo('dictionary')" class="w-full sm:w-auto inline-flex items-center justify-center px-5 py-4 rounded-xl bg-surface-container-lowest border border-outline-variant text-on-surface text-label-lg font-label-lg hover:bg-surface-container-low transition-all duration-200 focus:ring-2 focus:ring-primary">
               <span>Buka Kamus</span>
             </button>
           </div>
