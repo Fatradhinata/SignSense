@@ -213,60 +213,57 @@
       <!-- VIEW 1: DASHBOARD                                         -->
       <!-- ========================================================= -->
       <main id="view-dashboard" class="view-section flex-1 p-4 sm:p-6 lg:p-8 max-w-[1440px] w-full mx-auto space-y-6">
-        <!-- 1. Welcome Banner -->
-        <section class="relative overflow-hidden rounded-xl bg-surface-container-lowest p-6 md:p-8 ambient-shadow flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div class="space-y-2 max-w-2xl">
-            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-secondary-container text-on-secondary-fixed text-label-sm font-label-sm">
-              <span class="material-symbols-outlined text-base" style="font-variation-settings: 'FILL' 1;">auto_awesome</span>
-              <span>38 Kosakata BISINDO • 100% Client-Side AI</span>
+        <!-- 1. System Overview Banner -->
+        <section class="rounded-xl bg-surface-container-lowest p-6 md:p-8 ambient-shadow flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div class="space-y-2.5 max-w-3xl">
+            <div class="inline-flex items-center px-3 py-1 rounded-full bg-secondary-container text-on-secondary-fixed text-label-sm font-label-sm">
+              38 Kosakata BISINDO • 100% Client-Side Inference
             </div>
-            <h1 class="text-headline-lg font-headline-lg text-on-surface">Selamat Datang di SignSense</h1>
-            <p class="text-body-md font-body-md text-on-surface-variant">
-              Platform penerjemah Bahasa Isyarat Indonesia (BISINDO) real-time berbasis AI langsung di browser, lengkap dengan kamus visual interaktif.
+            <h1 class="text-headline-lg font-headline-lg text-on-surface">SignSense BISINDO</h1>
+            <p class="text-body-md font-body-md text-on-surface-variant leading-relaxed">
+              Sistem penerjemah Bahasa Isyarat Indonesia (BISINDO) real-time di browser. Menggunakan <strong class="text-on-surface font-semibold">Google MediaPipe Hands</strong> untuk ekstraksi 42 titik landmark 3D (126 fitur koordinat ternormalisasi Union ROI) dan model <strong class="text-on-surface font-semibold">Multi-Layer Perceptron (MLP 256 → 128 → 38 kelas)</strong> dengan <strong class="text-on-surface font-semibold">Temporal Stability Buffer 1,0 detik</strong> tanpa memerlukan server inferensi.
             </p>
           </div>
-          <div class="flex items-center gap-3 shrink-0">
-            <button onclick="navigateTo('translator')" class="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-primary-container text-on-primary text-label-lg font-label-lg hover:bg-primary transition-all duration-200 focus:ring-2 focus:ring-primary focus:ring-offset-2 shadow-sm">
-              <span class="material-symbols-outlined text-xl">videocam</span>
+          <div class="flex flex-wrap items-center gap-3 shrink-0">
+            <button onclick="navigateTo('translator')" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-primary-container text-on-primary text-label-lg font-label-lg hover:bg-primary transition-all duration-200 focus:ring-2 focus:ring-primary focus:ring-offset-2 shadow-sm">
               <span>Mulai Terjemahkan</span>
+            </button>
+            <button onclick="navigateTo('dictionary')" class="inline-flex items-center justify-center px-5 py-3 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface text-label-lg font-label-lg hover:bg-surface-container-low transition-all duration-200 focus:ring-2 focus:ring-primary">
+              <span>Buka Kamus</span>
             </button>
           </div>
         </section>
 
         <!-- Main Bento Grid -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <!-- Left 8 Columns -->
           <div class="lg:col-span-8 flex flex-col gap-6">
-            <!-- Quick Access Hero Cards -->
-            <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div onclick="navigateTo('translator')" class="cursor-pointer group rounded-xl bg-surface-container-lowest p-6 ambient-shadow ambient-shadow-hover transition-all duration-200 flex flex-col justify-between gap-5">
-                <div class="space-y-3">
-                  <div class="w-12 h-12 rounded-xl bg-primary-fixed text-primary flex items-center justify-center">
-                    <span class="material-symbols-outlined text-2xl">translate</span>
-                  </div>
+            <!-- Quick Access Cards -->
+            <section class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+              <div onclick="navigateTo('translator')" class="cursor-pointer group rounded-xl bg-surface-container-lowest p-6 ambient-shadow ambient-shadow-hover transition-all duration-200 flex flex-col justify-between gap-4">
+                <div class="space-y-2">
+                  <div class="text-label-sm font-label-sm text-primary uppercase tracking-wider">Real-Time Vision</div>
                   <h2 class="text-headline-sm font-headline-sm text-on-surface">AI Translator</h2>
-                  <p class="text-body-sm font-body-sm text-on-surface-variant">Deteksi gestur tangan BISINDO secara real-time menggunakan kamera dengan output kalimat otomatis &amp; suara (TTS).</p>
+                  <p class="text-body-sm font-body-sm text-on-surface-variant">Deteksi gestur tangan via webcam secara lokal (&lt; 1 ms/frame) dengan bounding box ROI, perangkai kalimat otomatis, dan output suara (TTS).</p>
                 </div>
-                <div class="pt-2">
-                  <span class="inline-flex items-center gap-2 text-label-lg font-label-lg text-primary group-hover:underline">
+                <div class="pt-1">
+                  <span class="inline-flex items-center gap-1.5 text-label-lg font-label-lg text-primary group-hover:underline">
                     <span>Buka Kamera AI</span>
-                    <span class="material-symbols-outlined text-lg transition-transform duration-200 group-hover:translate-x-1">arrow_forward</span>
+                    <span aria-hidden="true" class="transition-transform duration-200 group-hover:translate-x-1">→</span>
                   </span>
                 </div>
               </div>
 
-              <div onclick="navigateTo('dictionary')" class="cursor-pointer group rounded-xl bg-surface-container-lowest p-6 ambient-shadow ambient-shadow-hover transition-all duration-200 flex flex-col justify-between gap-5">
-                <div class="space-y-3">
-                  <div class="w-12 h-12 rounded-xl bg-secondary-container text-on-secondary-fixed flex items-center justify-center">
-                    <span class="material-symbols-outlined text-2xl">menu_book</span>
-                  </div>
+              <div onclick="navigateTo('dictionary')" class="cursor-pointer group rounded-xl bg-surface-container-lowest p-6 ambient-shadow ambient-shadow-hover transition-all duration-200 flex flex-col justify-between gap-4">
+                <div class="space-y-2">
+                  <div class="text-label-sm font-label-sm text-on-secondary-container uppercase tracking-wider">Referensi Pose</div>
                   <h2 class="text-headline-sm font-headline-sm text-on-surface">Sign Dictionary</h2>
-                  <p class="text-body-sm font-body-sm text-on-surface-variant">Jelajahi 38 kosakata BISINDO terverifikasi lengkap dengan foto panduan pose tangan dan langkah peragaan.</p>
+                  <p class="text-body-sm font-body-sm text-on-surface-variant">Kamus 38 kosakata BISINDO terverifikasi dari dataset asli lengkap dengan filter alfabet A–Z, kategori, dan panduan gerakan 3 langkah.</p>
                 </div>
-                <div class="pt-2">
-                  <span class="inline-flex items-center gap-2 text-label-lg font-label-lg text-primary group-hover:underline">
+                <div class="pt-1">
+                  <span class="inline-flex items-center gap-1.5 text-label-lg font-label-lg text-primary group-hover:underline">
                     <span>Jelajahi Kamus</span>
-                    <span class="material-symbols-outlined text-lg transition-transform duration-200 group-hover:translate-x-1">arrow_forward</span>
+                    <span aria-hidden="true" class="transition-transform duration-200 group-hover:translate-x-1">→</span>
                   </span>
                 </div>
               </div>
@@ -274,27 +271,60 @@
 
             <!-- Popular Vocabulary Grid -->
             <section class="space-y-4">
-              <div class="flex items-center justify-between">
+              <div class="flex items-center justify-between gap-2">
                 <h2 class="text-headline-sm font-headline-sm text-on-surface">Kosakata Populer</h2>
-                <button onclick="navigateTo('dictionary')" class="text-label-lg font-label-lg text-primary hover:underline">Lihat semua (38)</button>
+                <button onclick="navigateTo('dictionary')" class="text-label-lg font-label-lg text-primary hover:underline shrink-0">Lihat semua (38)</button>
               </div>
               <div id="dashboard-popular-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-4"></div>
             </section>
           </div>
 
-          <!-- Right 4 Columns: Daily Sign & Stats -->
+          <!-- Right 4 Columns: Technical Specs & Sample Gesture -->
           <div class="lg:col-span-4 flex flex-col gap-6">
-            <!-- Daily Sign Card -->
+            <!-- Technical Architecture Card -->
             <section class="rounded-xl bg-surface-container-lowest p-6 ambient-shadow flex flex-col gap-4">
               <div class="flex items-center justify-between">
-                <span class="px-3 py-1 rounded-full bg-secondary-container text-on-secondary-fixed font-label-sm text-label-sm">Daily Sign</span>
+                <h3 class="font-title-lg text-title-lg text-on-surface">Arsitektur &amp; Model AI</h3>
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-success-green/10 text-success-green font-label-sm text-label-sm">Aktif</span>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div class="p-3.5 rounded-xl bg-surface-container-low">
+                  <div class="font-body-sm text-body-sm text-on-surface-variant">Kelas Gestur</div>
+                  <div class="font-headline-md text-headline-md text-on-surface mt-0.5">38 Kata</div>
+                </div>
+                <div class="p-3.5 rounded-xl bg-surface-container-low">
+                  <div class="font-body-sm text-body-sm text-on-surface-variant">Presisi Uji</div>
+                  <div class="font-headline-md text-headline-md text-primary mt-0.5">85.4%</div>
+                </div>
+              </div>
+              <dl class="divide-y divide-outline-variant/40 text-body-sm font-body-sm">
+                <div class="py-2.5 flex items-center justify-between gap-2">
+                  <dt class="text-on-surface-variant">Ekstraksi Fitur</dt>
+                  <dd class="text-on-surface font-semibold text-right">MediaPipe (126 fitur)</dd>
+                </div>
+                <div class="py-2.5 flex items-center justify-between gap-2">
+                  <dt class="text-on-surface-variant">Klasifikasi</dt>
+                  <dd class="text-on-surface font-semibold text-right">MLP (256, 128) ReLU</dd>
+                </div>
+                <div class="py-2.5 flex items-center justify-between gap-2">
+                  <dt class="text-on-surface-variant">Bobot &amp; Latensi</dt>
+                  <dd class="text-on-surface font-semibold text-right">578 KB • &lt; 1 ms</dd>
+                </div>
+                <div class="pt-2.5 flex items-center justify-between gap-2">
+                  <dt class="text-on-surface-variant">Filter Stabilitas</dt>
+                  <dd class="text-on-surface font-semibold text-right">Conf ≥ 50% • Hold 1.0s</dd>
+                </div>
+              </dl>
+            </section>
+
+            <!-- Sample Gesture Card -->
+            <section class="rounded-xl bg-surface-container-lowest p-6 ambient-shadow flex flex-col gap-4">
+              <div class="flex items-center justify-between">
+                <span class="px-3 py-1 rounded-full bg-secondary-container text-on-secondary-fixed font-label-sm text-label-sm">Contoh Gestur</span>
                 <span id="daily-sign-cat" class="px-2.5 py-0.5 rounded-full bg-primary-fixed/60 text-primary font-label-sm text-label-sm">Greetings</span>
               </div>
               <div onclick="openDetail(dailySignWord)" class="cursor-pointer relative aspect-video rounded-xl overflow-hidden bg-surface-container-low group">
-                <img id="daily-sign-img" src="./guides/Terimakasih.jpg" alt="Daily BISINDO Sign" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
-                <span class="absolute bottom-2.5 right-2.5 w-9 h-9 rounded-full bg-surface-container-lowest/90 text-primary flex items-center justify-center shadow-sm">
-                  <span class="material-symbols-outlined text-[20px]">visibility</span>
-                </span>
+                <img id="daily-sign-img" src="./guides/Terimakasih.jpg" alt="Contoh Gestur BISINDO" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
               </div>
               <div>
                 <h3 id="daily-sign-title" class="font-title-lg text-title-lg text-on-surface">Terimakasih</h3>
@@ -302,32 +332,9 @@
                   Ekspresi sopan untuk mengucapkan terima kasih dalam Bahasa Isyarat Indonesia.
                 </p>
               </div>
-              <button onclick="practiceWord(dailySignWord)" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface font-label-lg text-label-lg hover:bg-surface-container-low transition-all">
-                <span class="material-symbols-outlined text-[20px] text-primary">videocam</span>
-                <span>Latih dengan Kamera AI</span>
+              <button onclick="practiceWord(dailySignWord)" class="w-full inline-flex items-center justify-center px-4 py-2.5 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface font-label-lg text-label-lg hover:bg-surface-container-low transition-all">
+                <span>Latih di Kamera</span>
               </button>
-            </section>
-
-            <!-- Platform Metrics Card -->
-            <section class="rounded-xl bg-surface-container-lowest p-6 ambient-shadow flex flex-col gap-4">
-              <div class="flex items-center justify-between">
-                <h3 class="font-title-lg text-title-lg text-on-surface">Ringkasan Sistem</h3>
-                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-success-green/10 text-success-green font-label-sm text-label-sm">Aktif</span>
-              </div>
-              <div class="grid grid-cols-2 gap-3">
-                <div class="p-3.5 rounded-xl bg-surface-container-low">
-                  <div class="font-body-sm text-body-sm text-on-surface-variant">Kosakata AI</div>
-                  <div class="font-headline-md text-headline-md text-on-surface mt-1">38</div>
-                </div>
-                <div class="p-3.5 rounded-xl bg-surface-container-low">
-                  <div class="font-body-sm text-body-sm text-on-surface-variant">Presisi Model</div>
-                  <div class="font-headline-md text-headline-md text-primary mt-1">85.4%</div>
-                </div>
-              </div>
-              <div class="flex items-center justify-between text-body-sm text-on-surface-variant pt-1">
-                <span>Kata Disimpan (Favorites)</span>
-                <strong id="dash-fav-count" class="text-on-surface">0 kata</strong>
-              </div>
             </section>
           </div>
         </div>
@@ -351,8 +358,7 @@
               <button onclick="openDetail(practiceTargetWord)" class="underline ml-1">Lihat Contoh</button>
               <button onclick="clearPracticeTarget()" class="ml-1 hover:text-error-red" title="Tutup target">✕</button>
             </div>
-            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary-container text-on-secondary-fixed font-label-sm text-label-sm">
-              <span class="material-symbols-outlined text-[16px]">auto_awesome</span>
+            <span class="inline-flex items-center px-3 py-1 rounded-full bg-secondary-container text-on-secondary-fixed font-label-sm text-label-sm">
               BISINDO MLP • 38 Kata
             </span>
           </div>
@@ -849,23 +855,17 @@
       document.getElementById("daily-sign-cat").innerText = dailyItem.cat;
 
       const popularItems = VOCAB_DATA.filter(v => v.popular).slice(0, 6);
-      document.getElementById("dashboard-popular-grid").innerHTML = popularItems.map(item => {
-        const fav = isFavorited(item.word);
-        return `
-          <div onclick="openDetail('${item.word}')" class="cursor-pointer rounded-xl bg-surface-container-lowest p-4 ambient-shadow ambient-shadow-hover transition-all duration-200 flex flex-col justify-between gap-3">
-            <div class="flex items-start justify-between">
-              <span class="px-2.5 py-0.5 rounded-full bg-surface-container-low text-on-surface-variant text-label-sm font-label-sm">${item.cat}</span>
-              <button onclick="toggleFavorite('${item.word}', event)" aria-label="Bookmark ${item.word}" class="${fav ? 'text-primary' : 'text-on-surface-variant hover:text-primary'} transition-colors" type="button">
-                <span class="material-symbols-outlined text-xl" style="font-variation-settings: 'FILL' ${fav ? 1 : 0};">bookmark</span>
-              </button>
+      document.getElementById("dashboard-popular-grid").innerHTML = popularItems.map(item => `
+          <div onclick="openDetail('${item.word}')" class="cursor-pointer rounded-xl bg-surface-container-lowest p-4 ambient-shadow ambient-shadow-hover transition-all duration-200 flex flex-col justify-between gap-2.5">
+            <div>
+              <span class="inline-block px-2.5 py-0.5 rounded-full bg-surface-container-low text-on-surface-variant text-label-sm font-label-sm">${item.cat}</span>
             </div>
             <div>
               <h3 class="text-title-md font-title-md text-on-surface">${item.word}</h3>
               <p class="text-body-sm font-body-sm text-on-surface-variant">${item.en}</p>
             </div>
           </div>
-        `;
-      }).join("");
+        `).join("");
     }
 
     // =========================================================
