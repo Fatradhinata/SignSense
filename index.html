@@ -164,20 +164,11 @@
         </nav>
       </div>
 
-      <!-- Bottom Model & Edge-AI Card -->
+      <!-- Bottom FPS Indicator -->
       <div class="pt-4">
-        <div class="p-3 rounded-xl bg-surface-container-low flex flex-col gap-2">
-          <div class="flex items-center justify-between">
-            <span class="font-label-sm text-label-sm text-on-surface">Edge-AI Engine</span>
-            <span id="sidebar-model-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
-          </div>
-          <p id="sidebar-model-status" class="font-body-sm text-[12px] text-on-surface-variant leading-snug">
-            Memuat model 38 kata...
-          </p>
-          <div class="flex items-center justify-between text-[11px] text-on-surface-variant pt-1 border-t border-outline-variant/40">
-            <span>FPS: <strong id="fpsCount" class="text-primary">0</strong></span>
-            <span>Client-Side</span>
-          </div>
+        <div class="px-3.5 py-2.5 rounded-xl bg-surface-container-low flex items-center justify-between text-body-sm font-body-sm text-on-surface-variant">
+          <span>FPS</span>
+          <strong id="fpsCount" class="text-primary font-label-lg">0</strong>
         </div>
       </div>
     </aside>
@@ -1245,14 +1236,9 @@
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         modelData = await res.json();
         isModelLoaded = true;
-
-        document.getElementById("sidebar-model-dot").className = "w-2.5 h-2.5 rounded-full bg-success-green";
-        document.getElementById("sidebar-model-status").innerText = `AI Siap (${modelData.classes.length} Kata BISINDO)`;
         btnStartCamera.disabled = false;
       } catch (err) {
         console.error("Failed loading model:", err);
-        document.getElementById("sidebar-model-dot").className = "w-2.5 h-2.5 rounded-full bg-error-red";
-        document.getElementById("sidebar-model-status").innerText = "Gagal memuat model AI";
       }
     }
 
