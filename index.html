@@ -155,11 +155,11 @@
           </button>
           <button data-nav="translator" onclick="navigateTo('translator')" class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-label-lg font-label-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-primary text-left w-full">
             <span class="material-symbols-outlined">translate</span>
-            <span>AI Translator</span>
+            <span>Penerjemah Isyarat</span>
           </button>
           <button data-nav="dictionary" onclick="navigateTo('dictionary')" class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-label-lg font-label-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-primary text-left w-full">
             <span class="material-symbols-outlined">menu_book</span>
-            <span>Sign Dictionary</span>
+            <span>Kamus BISINDO</span>
           </button>
         </nav>
       </div>
@@ -199,7 +199,7 @@
 
         <!-- Right: Quick Actions -->
         <div class="flex items-center gap-2">
-          <button onclick="navigateTo('translator')" aria-label="Live Camera Translator" title="Buka AI Translator" class="flex items-center gap-2 px-3 py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-primary transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-primary">
+          <button onclick="navigateTo('translator')" aria-label="Penerjemah Isyarat" title="Buka Penerjemah Isyarat" class="flex items-center gap-2 px-3 py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-primary transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-primary">
             <span class="material-symbols-outlined">videocam</span>
             <span class="text-label-lg font-label-lg hidden sm:inline">Live Cam</span>
           </button>
@@ -244,7 +244,7 @@
               <div onclick="navigateTo('translator')" class="cursor-pointer group rounded-xl bg-surface-container-lowest p-6 ambient-shadow ambient-shadow-hover transition-all duration-200 flex flex-col justify-between gap-4">
                 <div class="space-y-2">
                   <div class="text-label-sm font-label-sm text-primary uppercase tracking-wider">Real-Time Vision</div>
-                  <h2 class="text-headline-sm font-headline-sm text-on-surface">AI Translator</h2>
+                  <h2 class="text-headline-sm font-headline-sm text-on-surface">Penerjemah Isyarat</h2>
                   <p class="text-body-sm font-body-sm text-on-surface-variant">Deteksi gestur tangan via webcam secara lokal (&lt; 1 ms/frame) dengan bounding box ROI, perangkai kalimat otomatis, dan output suara (TTS).</p>
                 </div>
                 <div class="pt-1">
@@ -258,7 +258,7 @@
               <div onclick="navigateTo('dictionary')" class="cursor-pointer group rounded-xl bg-surface-container-lowest p-6 ambient-shadow ambient-shadow-hover transition-all duration-200 flex flex-col justify-between gap-4">
                 <div class="space-y-2">
                   <div class="text-label-sm font-label-sm text-on-secondary-container uppercase tracking-wider">Referensi Pose</div>
-                  <h2 class="text-headline-sm font-headline-sm text-on-surface">Sign Dictionary</h2>
+                  <h2 class="text-headline-sm font-headline-sm text-on-surface">Kamus BISINDO</h2>
                   <p class="text-body-sm font-body-sm text-on-surface-variant">Kamus 38 kosakata BISINDO terverifikasi dari dataset asli lengkap dengan filter alfabet A–Z, kategori, dan panduan gerakan 3 langkah.</p>
                 </div>
                 <div class="pt-1">
@@ -348,7 +348,7 @@
         <!-- Page Title & Model Context -->
         <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
           <div>
-            <h1 class="font-headline-md text-headline-md text-on-surface">AI Translator</h1>
+            <h1 class="font-headline-md text-headline-md text-on-surface">Penerjemah Isyarat</h1>
             <p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Penerjemah Bahasa Isyarat Indonesia (BISINDO) real-time langsung di browser</p>
           </div>
           <div class="flex items-center gap-2 flex-wrap">
@@ -532,7 +532,7 @@
         <!-- Page Header & Prominent Search -->
         <section class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div class="flex flex-col gap-1.5">
-            <h1 id="dict-page-title" class="font-headline-lg text-headline-lg text-on-surface">Sign Dictionary</h1>
+            <h1 id="dict-page-title" class="font-headline-lg text-headline-lg text-on-surface">Kamus BISINDO</h1>
             <p id="dict-page-subtitle" class="font-body-md text-body-md text-on-surface-variant max-w-2xl">
               Jelajahi 38 kosakata Bahasa Isyarat Indonesia (BISINDO) terverifikasi lengkap dengan foto pose tangan dan panduan gerakan.
             </p>
@@ -583,7 +583,7 @@
       <main id="view-detail" class="view-section hidden flex-1 px-4 sm:px-6 py-6 max-w-[1440px] w-full mx-auto flex flex-col gap-6">
         <!-- Breadcrumb -->
         <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-body-sm font-body-sm text-on-surface-variant flex-wrap">
-          <button onclick="navigateTo('dictionary')" class="hover:text-primary transition-colors">Sign Dictionary</button>
+          <button onclick="navigateTo('dictionary')" class="hover:text-primary transition-colors">Kamus BISINDO</button>
           <span class="text-outline">/</span>
           <button id="detail-breadcrumb-cat" onclick="filterByCategoryFromDetail()" class="hover:text-primary transition-colors">Category</button>
           <span class="text-outline">/</span>
