@@ -251,34 +251,31 @@
             <section class="rounded-xl bg-surface-container-lowest p-5 sm:p-6 ambient-shadow space-y-4">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <h2 class="text-headline-sm font-headline-sm text-on-surface">Bagaimana Sistem Bekerja</h2>
-                <span class="text-label-sm font-label-sm text-on-surface-variant uppercase tracking-wider">Alur Inferensi Real-Time</span>
+                <span class="text-label-sm font-label-sm text-on-surface-variant uppercase tracking-wider">4 Tahap Sederhana</span>
               </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
                 <!-- Step 1 -->
-                <div class="relative rounded-xl bg-surface-container-low p-4 border border-outline-variant/40 flex flex-col gap-3">
+                <div class="rounded-xl bg-surface-container-low p-4 border border-outline-variant/40 flex flex-col gap-3">
                   <div class="flex items-center justify-between">
                     <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-surface-container-lowest border border-outline-variant/50 text-label-sm font-label-sm text-on-surface">01</span>
-                    <!-- Geometric Camera Frame Shape -->
                     <svg class="w-7 h-7 text-on-surface-variant" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.75">
                       <rect x="3" y="6" width="22" height="16" rx="3" />
                       <circle cx="14" cy="14" r="3.5" />
                     </svg>
                   </div>
                   <div>
-                    <h3 class="font-title-md text-title-md text-on-surface">Input Kamera</h3>
-                    <ul class="mt-1.5 space-y-1 text-[13px] text-on-surface-variant">
-                      <li class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-primary shrink-0"></span><span>Webcam 640×480</span></li>
-                      <li class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-primary shrink-0"></span><span>Mirror frame lokal</span></li>
-                    </ul>
+                    <h3 class="font-title-md text-title-md text-on-surface">Tangkap Gambar</h3>
+                    <p class="mt-1.5 text-[13px] leading-relaxed text-on-surface-variant">
+                      Kamera membaca gerakan tangan langsung di browser tanpa mengirim video ke server.
+                    </p>
                   </div>
                 </div>
 
                 <!-- Step 2 -->
-                <div class="relative rounded-xl bg-surface-container-low p-4 border border-outline-variant/40 flex flex-col gap-3">
+                <div class="rounded-xl bg-surface-container-low p-4 border border-outline-variant/40 flex flex-col gap-3">
                   <div class="flex items-center justify-between">
                     <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-primary-fixed text-label-sm font-label-sm text-primary">02</span>
-                    <!-- Geometric Landmark Nodes Shape -->
                     <svg class="w-7 h-7 text-primary" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.75">
                       <path d="M6 20 L11 10 L17 15 L22 7" />
                       <circle cx="6" cy="20" r="2" fill="currentColor" />
@@ -288,20 +285,17 @@
                     </svg>
                   </div>
                   <div>
-                    <h3 class="font-title-md text-title-md text-on-surface">MediaPipe Hands</h3>
-                    <ul class="mt-1.5 space-y-1 text-[13px] text-on-surface-variant">
-                      <li class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-primary shrink-0"></span><span>21 titik/tangan</span></li>
-                      <li class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-primary shrink-0"></span><span>126 fitur (x, y, z)</span></li>
-                      <li class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-primary shrink-0"></span><span>Union ROI +25%</span></li>
-                    </ul>
+                    <h3 class="font-title-md text-title-md text-on-surface">Petakan Sendi</h3>
+                    <p class="mt-1.5 text-[13px] leading-relaxed text-on-surface-variant">
+                      AI menandai 21 titik sendi jari jadi kerangka garis agar tidak terganggu latar belakang.
+                    </p>
                   </div>
                 </div>
 
                 <!-- Step 3 -->
-                <div class="relative rounded-xl bg-surface-container-low p-4 border border-outline-variant/40 flex flex-col gap-3">
+                <div class="rounded-xl bg-surface-container-low p-4 border border-outline-variant/40 flex flex-col gap-3">
                   <div class="flex items-center justify-between">
                     <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-primary-container text-label-sm font-label-sm text-on-primary">03</span>
-                    <!-- Geometric Neural Layers Shape -->
                     <svg class="w-7 h-7 text-primary" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.75">
                       <rect x="4" y="6" width="4" height="16" rx="1.5" />
                       <rect x="12" y="9" width="4" height="10" rx="1.5" />
@@ -309,20 +303,17 @@
                     </svg>
                   </div>
                   <div>
-                    <h3 class="font-title-md text-title-md text-on-surface">Neural Net MLP</h3>
-                    <ul class="mt-1.5 space-y-1 text-[13px] text-on-surface-variant">
-                      <li class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-primary shrink-0"></span><span>Layer 256 → 128</span></li>
-                      <li class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-primary shrink-0"></span><span>Softmax 38 kata</span></li>
-                      <li class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-primary shrink-0"></span><span>&lt; 1 ms/frame</span></li>
-                    </ul>
+                    <h3 class="font-title-md text-title-md text-on-surface">Kenali Gestur</h3>
+                    <p class="mt-1.5 text-[13px] leading-relaxed text-on-surface-variant">
+                      Model AI mencocokkan posisi tekukan jari dengan 38 kosakata BISINDO dalam sekejap.
+                    </p>
                   </div>
                 </div>
 
                 <!-- Step 4 -->
-                <div class="relative rounded-xl bg-surface-container-low p-4 border border-outline-variant/40 flex flex-col gap-3">
+                <div class="rounded-xl bg-surface-container-low p-4 border border-outline-variant/40 flex flex-col gap-3">
                   <div class="flex items-center justify-between">
                     <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-success-green/15 text-label-sm font-label-sm text-success-green">04</span>
-                    <!-- Geometric Output Pill & Wave Shape -->
                     <svg class="w-7 h-7 text-success-green" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.75">
                       <rect x="3" y="8" width="14" height="12" rx="3" />
                       <path d="M21 10 C23 12 23 16 21 18" stroke-linecap="round" />
@@ -330,12 +321,10 @@
                     </svg>
                   </div>
                   <div>
-                    <h3 class="font-title-md text-title-md text-on-surface">Buffer &amp; Output</h3>
-                    <ul class="mt-1.5 space-y-1 text-[13px] text-on-surface-variant">
-                      <li class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-success-green shrink-0"></span><span>Hold stabil 1,0s</span></li>
-                      <li class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-success-green shrink-0"></span><span>Rangkai kalimat</span></li>
-                      <li class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-success-green shrink-0"></span><span>Suara TTS (ID)</span></li>
-                    </ul>
+                    <h3 class="font-title-md text-title-md text-on-surface">Teks &amp; Suara</h3>
+                    <p class="mt-1.5 text-[13px] leading-relaxed text-on-surface-variant">
+                      Pose yang ditahan stabil 1 detik otomatis dirangkai menjadi kalimat dan suara.
+                    </p>
                   </div>
                 </div>
               </div>
