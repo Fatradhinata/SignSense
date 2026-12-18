@@ -679,17 +679,139 @@
       <!-- VIEW 5: CARA KERJA & TECH STACK                           -->
       <!-- ========================================================= -->
       <main id="view-architecture" class="view-section hidden flex-1 p-4 sm:p-6 lg:p-8 max-w-[1440px] w-full mx-auto space-y-6">
-        <!-- Header -->
-        <section class="rounded-xl bg-surface-container-lowest p-6 md:p-8 ambient-shadow flex flex-col gap-2">
-          <div class="text-[11px] font-bold tracking-[0.08em] text-primary uppercase">Dokumentasi Teknis</div>
-          <h1 class="text-headline-lg font-headline-lg text-on-surface">Cara Kerja &amp; Tech Stack</h1>
-          <p class="text-body-md font-body-md text-on-surface-variant max-w-3xl leading-relaxed">
-            Penjelasan teknis mengenai bagaimana SignSense mengenali 38 kosakata BISINDO secara real-time langsung di browser Anda tanpa mengirim video ke server, ditulis dengan bahasa yang mudah dipahami.
-          </p>
+        <!-- Header + Segmented Tabs -->
+        <section class="rounded-xl bg-surface-container-lowest p-6 md:p-8 ambient-shadow flex flex-col lg:flex-row lg:items-end justify-between gap-5">
+          <div class="space-y-2 max-w-2xl">
+            <div class="text-[11px] font-bold tracking-[0.08em] text-primary uppercase">Dokumentasi Sistem</div>
+            <h1 class="text-headline-lg font-headline-lg text-on-surface">Cara Kerja &amp; Tech Stack</h1>
+            <p class="text-body-md font-body-md text-on-surface-variant">
+              Pilih tampilan <strong>Ringkasan</strong> untuk poin cepat saat presentasi, atau <strong>Dokumentasi Detail</strong> untuk penjelasan mendalam.
+            </p>
+          </div>
+          <!-- Mode Switcher -->
+          <div class="inline-flex p-1 rounded-xl bg-surface-container-low self-start lg:self-auto shrink-0" role="tablist">
+            <button id="arch-tab-summary" onclick="setArchTab('summary')" class="px-4 py-2 rounded-lg text-label-lg font-label-lg bg-surface-container-lowest text-primary shadow-sm transition-all" type="button">
+              Ringkasan
+            </button>
+            <button id="arch-tab-detail" onclick="setArchTab('detail')" class="px-4 py-2 rounded-lg text-label-lg font-label-lg text-on-surface-variant hover:text-on-surface transition-all" type="button">
+              Dokumentasi Detail
+            </button>
+          </div>
         </section>
 
-        <!-- 1. Dua Lapis AI -->
-        <section class="rounded-xl bg-surface-container-lowest p-6 ambient-shadow space-y-5">
+        <!-- TAB 1: RINGKASAN (POIN-POIN SIMPEL) -->
+        <div id="arch-panel-summary" class="space-y-6">
+          <!-- Letak AI -->
+          <section class="rounded-xl bg-surface-container-lowest p-6 ambient-shadow space-y-4">
+            <h2 class="text-headline-sm font-headline-sm text-on-surface">Letak AI-nya di Mana?</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div class="rounded-xl bg-surface-container-low p-4 border border-outline-variant/40 space-y-1.5">
+                <div class="text-label-sm font-label-sm text-primary uppercase">1. Pelacak Tangan</div>
+                <h3 class="font-title-md text-title-md text-on-surface">MediaPipe Hands</h3>
+                <ul class="text-body-sm text-on-surface-variant space-y-1 pt-1">
+                  <li>• Deteksi tangan di kamera</li>
+                  <li>• Ubah jadi <strong>21 titik sendi/tangan</strong></li>
+                  <li>• Hasilkan <strong>126 angka</strong> koordinat (x, y, z)</li>
+                </ul>
+              </div>
+              <div class="rounded-xl bg-surface-container-low p-4 border border-outline-variant/40 space-y-1.5">
+                <div class="text-label-sm font-label-sm text-primary uppercase">2. Otak Penebak Kata</div>
+                <h3 class="font-title-md text-title-md text-on-surface">Neural Network (MLP)</h3>
+                <ul class="text-body-sm text-on-surface-variant space-y-1 pt-1">
+                  <li>• Terima 126 angka dari MediaPipe</li>
+                  <li>• Cocokkan ke <strong>38 kata BISINDO</strong></li>
+                  <li>• Proses lokal <strong>&lt; 1 ms</strong> per frame</li>
+                </ul>
+              </div>
+              <div class="rounded-xl bg-surface-container-low p-4 border border-outline-variant/40 space-y-1.5">
+                <div class="text-label-sm font-label-sm text-success-green uppercase">3. Penstabil Prediksi</div>
+                <h3 class="font-title-md text-title-md text-on-surface">Hold Buffer 1 Detik</h3>
+                <ul class="text-body-sm text-on-surface-variant space-y-1 pt-1">
+                  <li>• Filter keyakinan minimal <strong>50%</strong></li>
+                  <li>• Kunci kata jika ditahan <strong>1,0 detik</strong></li>
+                  <li>• Cegah salah deteksi saat bergerak</li>
+                </ul>
+              </div>
+            </div>
+          </section>
+
+          <!-- Alur Cara Kerja -->
+          <section class="rounded-xl bg-surface-container-lowest p-6 ambient-shadow space-y-4">
+            <h2 class="text-headline-sm font-headline-sm text-on-surface">Alur Cara Kerja</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-body-sm">
+              <div class="rounded-xl bg-surface-container-low p-4 border border-outline-variant/40">
+                <span class="font-label-sm text-primary">01 • KAMERA</span>
+                <p class="mt-1 font-semibold text-on-surface">Ambil video webcam lokal (tidak dikirim ke server).</p>
+              </div>
+              <div class="rounded-xl bg-surface-container-low p-4 border border-outline-variant/40">
+                <span class="font-label-sm text-primary">02 • SENDI</span>
+                <p class="mt-1 font-semibold text-on-surface">MediaPipe petakan 21 titik sendi jari jadi 126 angka.</p>
+              </div>
+              <div class="rounded-xl bg-surface-container-low p-4 border border-outline-variant/40">
+                <span class="font-label-sm text-primary">03 • PREDIKSI</span>
+                <p class="mt-1 font-semibold text-on-surface">Neural Network MLP menebak kata dari 38 kosakata.</p>
+              </div>
+              <div class="rounded-xl bg-surface-container-low p-4 border border-outline-variant/40">
+                <span class="font-label-sm text-success-green">04 • OUTPUT</span>
+                <p class="mt-1 font-semibold text-on-surface">Kata dirangkai jadi kalimat &amp; dibacakan suara TTS.</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- Tech Stack Simpel & Akurasi/PEAS -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <section class="lg:col-span-7 rounded-xl bg-surface-container-lowest p-6 ambient-shadow space-y-4">
+              <h2 class="text-headline-sm font-headline-sm text-on-surface">Tech Stack &amp; Fungsi (Simpel)</h2>
+              <dl class="divide-y divide-outline-variant/40 text-body-sm">
+                <div class="py-2.5 flex flex-col sm:flex-row sm:justify-between gap-1">
+                  <dt class="font-bold text-on-surface">@mediapipe/hands</dt>
+                  <dd class="text-on-surface-variant">Melacak 21 titik sendi jari dari kamera di browser.</dd>
+                </div>
+                <div class="py-2.5 flex flex-col sm:flex-row sm:justify-between gap-1">
+                  <dt class="font-bold text-on-surface">Pure-JS MLP (578 KB)</dt>
+                  <dd class="text-on-surface-variant">Menjalankan otak AI penebak gestur tanpa server.</dd>
+                </div>
+                <div class="py-2.5 flex flex-col sm:flex-row sm:justify-between gap-1">
+                  <dt class="font-bold text-on-surface">Python (OpenCV &amp; Sklearn)</dt>
+                  <dd class="text-on-surface-variant">Melatih model AI dari video dataset secara offline.</dd>
+                </div>
+                <div class="py-2.5 flex flex-col sm:flex-row sm:justify-between gap-1">
+                  <dt class="font-bold text-on-surface">HTML5 + Tailwind + JS</dt>
+                  <dd class="text-on-surface-variant">Tampilan web ringan, responsif, &amp; gratis di-host.</dd>
+                </div>
+                <div class="pt-2.5 flex flex-col sm:flex-row sm:justify-between gap-1">
+                  <dt class="font-bold text-on-surface">Web Speech API</dt>
+                  <dd class="text-on-surface-variant">Mengubah kalimat terjemahan menjadi suara bahasa Indonesia.</dd>
+                </div>
+              </dl>
+            </section>
+
+            <section class="lg:col-span-5 rounded-xl bg-surface-container-lowest p-6 ambient-shadow space-y-4">
+              <h2 class="text-headline-sm font-headline-sm text-on-surface">Akurasi &amp; PEAS Singkat</h2>
+              <div class="grid grid-cols-2 gap-3">
+                <div class="p-3 rounded-xl bg-surface-container-low">
+                  <div class="text-body-sm text-on-surface-variant">Presisi Rata-rata</div>
+                  <div class="text-headline-md font-headline-md text-primary">85.4%</div>
+                </div>
+                <div class="p-3 rounded-xl bg-surface-container-low">
+                  <div class="text-body-sm text-on-surface-variant">Kosakata</div>
+                  <div class="text-headline-md font-headline-md text-on-surface">38 Kata</div>
+                </div>
+              </div>
+              <ul class="space-y-1.5 text-body-sm text-on-surface-variant">
+                <li><strong class="text-on-surface">Performance:</strong> Presisi 85,4%, &lt; 1 ms/frame, Hold 1s.</li>
+                <li><strong class="text-on-surface">Environment:</strong> Ruangan dengan kamera &amp; cahaya cukup.</li>
+                <li><strong class="text-on-surface">Actuators:</strong> Kanvas skeleton, teks kalimat, &amp; suara TTS.</li>
+                <li><strong class="text-on-surface">Sensors:</strong> Webcam / kamera perangkat (640×480).</li>
+              </ul>
+            </section>
+          </div>
+        </div>
+
+        <!-- TAB 2: DOKUMENTASI DETAIL -->
+        <div id="arch-panel-detail" class="hidden space-y-6">
+          <!-- 1. Dua Lapis AI -->
+          <section class="rounded-xl bg-surface-container-lowest p-6 ambient-shadow space-y-5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h2 class="text-headline-sm font-headline-sm text-on-surface">1. Di Mana Letak AI-nya? (Dua Lapis Kecerdasan)</h2>
             <span class="px-3 py-1 rounded-full bg-surface-container-low text-label-sm font-label-sm text-on-surface-variant">Inferensi Lokal &lt; 1 ms</span>
@@ -830,6 +952,7 @@
             </div>
           </div>
         </section>
+        </div>
       </main>
     </div>
   </div>
@@ -938,6 +1061,24 @@
       } else {
         sb.classList.add("-translate-x-full");
         bd.classList.add("hidden");
+      }
+    }
+
+    function setArchTab(tab) {
+      const sumPanel = document.getElementById("arch-panel-summary");
+      const detPanel = document.getElementById("arch-panel-detail");
+      const sumBtn = document.getElementById("arch-tab-summary");
+      const detBtn = document.getElementById("arch-tab-detail");
+      if (tab === "summary") {
+        sumPanel.classList.remove("hidden");
+        detPanel.classList.add("hidden");
+        sumBtn.className = "px-4 py-2 rounded-lg text-label-lg font-label-lg bg-surface-container-lowest text-primary shadow-sm transition-all";
+        detBtn.className = "px-4 py-2 rounded-lg text-label-lg font-label-lg text-on-surface-variant hover:text-on-surface transition-all";
+      } else {
+        sumPanel.classList.add("hidden");
+        detPanel.classList.remove("hidden");
+        detBtn.className = "px-4 py-2 rounded-lg text-label-lg font-label-lg bg-surface-container-lowest text-primary shadow-sm transition-all";
+        sumBtn.className = "px-4 py-2 rounded-lg text-label-lg font-label-lg text-on-surface-variant hover:text-on-surface transition-all";
       }
     }
 
