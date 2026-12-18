@@ -1532,8 +1532,11 @@
       if (!isDetectionPaused && !isProcessingFrame && webcamElement.readyState >= 2 && webcamElement.videoWidth > 0) {
         isProcessingFrame = true;
         try {
-          const w = webcamElement.videoWidth;
-          const h = webcamElement.videoHeight;
+          const vw = webcamElement.videoWidth;
+          const vh = webcamElement.videoHeight;
+          const scale = vw > 640 ? (640 / vw) : 1;
+          const w = Math.round(vw * scale);
+          const h = Math.round(vh * scale);
           mirrorCanvas.width = w;
           mirrorCanvas.height = h;
           mirrorCtx.save();
@@ -1572,8 +1575,8 @@
         }
 
         const videoConstraints = deviceId
-          ? { deviceId: { exact: deviceId }, width: { ideal: 640 }, height: { ideal: 480 } }
-          : { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } };
+          ? { deviceId: { exact: deviceId }, width: { ideal: 1280 }, height: { ideal: 720 } }
+          : { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 720 } };
 
         mediaStream = await navigator.mediaDevices.getUserMedia({ video: videoConstraints, audio: false });
         webcamElement.srcObject = mediaStream;
