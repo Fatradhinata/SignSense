@@ -5,18 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SignSense - Penerjemah BISINDO</title>
 
-  <!-- Google Fonts: Bricolage Grotesque (Brand), Plus Jakarta Sans, Atkinson Hyperlegible Next & Material Symbols -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
 
-  <!-- MediaPipe Hands -->
   <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
 
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script id="tailwind-config">
     tailwind.config = {
@@ -104,7 +101,7 @@
         }
       }
     };
-  </script>
+</script>
   <style>
     .material-symbols-outlined {
       font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
@@ -123,19 +120,17 @@
 </head>
 <body class="bg-background text-on-background font-body-md antialiased selection:bg-primary-fixed selection:text-on-primary-fixed">
 
-  <!-- Mobile Sidebar Backdrop -->
   <div id="sidebar-backdrop" class="fixed inset-0 bg-on-surface/40 backdrop-blur-xs z-30 hidden lg:hidden" onclick="toggleMobileSidebar(false)"></div>
 
   <div class="min-h-screen flex">
-    <!-- Persistent Left SideNavBar (240px) -->
+
     <aside id="sidebar" class="fixed left-0 top-0 h-screen w-60 bg-surface-container-lowest shadow-sm flex flex-col justify-between px-4 py-6 z-40 transform -translate-x-full lg:translate-x-0 transition-transform duration-200">
       <div class="flex flex-col gap-6">
-        <!-- Brand Header -->
+
         <button onclick="navigateTo('dashboard')" class="flex items-center px-2 py-1 text-left focus:outline-none focus:ring-2 focus:ring-primary rounded-lg">
           <span style="font-family: 'Bricolage Grotesque', sans-serif;" class="text-[22px] font-extrabold tracking-[-0.035em] text-on-surface leading-none">SignSense</span>
         </button>
 
-        <!-- Navigation Links -->
         <nav aria-label="Main Navigation" class="flex flex-col gap-1" id="main-nav">
           <button data-nav="dashboard" onclick="navigateTo('dashboard')" class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-label-lg font-label-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-primary text-left w-full">
             <span class="material-symbols-outlined">dashboard</span>
@@ -156,7 +151,6 @@
         </nav>
       </div>
 
-      <!-- Bottom FPS Indicator -->
       <div class="pt-4">
         <div class="px-3.5 py-2.5 rounded-xl bg-surface-container-low flex items-center justify-between text-body-sm font-body-sm text-on-surface-variant">
           <span>FPS</span>
@@ -165,11 +159,10 @@
       </div>
     </aside>
 
-    <!-- Main Layout Wrapper -->
     <div class="flex-1 lg:pl-60 flex flex-col min-h-screen w-full">
-      <!-- TopNavBar (64px) -->
+
       <header class="sticky top-0 z-20 w-full h-16 bg-surface-container-lowest shadow-sm flex justify-between items-center px-4 sm:px-6 gap-3">
-        <!-- Left: Mobile Menu + Quick Search -->
+
         <div class="flex items-center gap-3 flex-1 max-w-md">
           <button onclick="toggleMobileSidebar(true)" aria-label="Open menu" class="lg:hidden p-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface">
             <span class="material-symbols-outlined">menu</span>
@@ -180,7 +173,6 @@
           </div>
         </div>
 
-        <!-- Right: Quick Actions -->
         <div class="flex items-center gap-2">
           <button onclick="navigateTo('translator')" aria-label="Penerjemah Isyarat" title="Buka Penerjemah Isyarat" class="flex items-center gap-2 px-3 py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-primary transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-primary">
             <span class="material-symbols-outlined">videocam</span>
@@ -189,11 +181,8 @@
         </div>
       </header>
 
-      <!-- ========================================================= -->
-      <!-- VIEW 1: DASHBOARD                                         -->
-      <!-- ========================================================= -->
       <main id="view-dashboard" class="view-section flex-1 p-4 sm:p-6 lg:p-8 max-w-[1440px] w-full mx-auto space-y-6">
-        <!-- 1. System Overview Banner -->
+
         <section class="rounded-xl bg-surface-container-lowest p-6 md:p-8 ambient-shadow flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div class="space-y-2 max-w-3xl">
             <div class="text-[11px] font-bold tracking-[0.08em] text-primary uppercase">
@@ -215,11 +204,10 @@
           </div>
         </section>
 
-        <!-- Main Bento Grid -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <!-- Left 8 Columns -->
+
           <div class="lg:col-span-8 flex flex-col gap-6">
-            <!-- Quick Access Cards -->
+
             <section class="grid grid-cols-1 sm:grid-cols-2 gap-6">
               <div onclick="navigateTo('translator')" class="cursor-pointer group rounded-xl bg-surface-container-lowest p-6 ambient-shadow ambient-shadow-hover transition-all duration-200 flex flex-col justify-between gap-4">
                 <div class="space-y-2">
@@ -250,7 +238,6 @@
               </div>
             </section>
 
-            <!-- Link to Cara Kerja & Stack -->
             <section class="rounded-xl bg-surface-container-lowest p-5 ambient-shadow flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <h2 class="font-title-lg text-title-lg text-on-surface">Penasaran bagaimana sistem ini bekerja?</h2>
@@ -262,7 +249,6 @@
               </button>
             </section>
 
-            <!-- Popular Vocabulary Grid -->
             <section class="space-y-4">
               <div class="flex items-center justify-between gap-2">
                 <h2 class="text-headline-sm font-headline-sm text-on-surface">Kosakata Populer</h2>
@@ -272,9 +258,8 @@
             </section>
           </div>
 
-          <!-- Right 4 Columns: Technical Specs & Sample Gesture -->
           <div class="lg:col-span-4 flex flex-col gap-6">
-            <!-- Platform Overview Card -->
+
             <section class="rounded-xl bg-surface-container-lowest p-6 ambient-shadow flex flex-col gap-4">
               <div class="flex items-center justify-between">
                 <h3 class="font-title-lg text-title-lg text-on-surface">Ringkasan Platform</h3>
@@ -305,7 +290,6 @@
               </button>
             </section>
 
-            <!-- Sample Gesture Card -->
             <section class="rounded-xl bg-surface-container-lowest p-6 ambient-shadow flex flex-col gap-4">
               <div class="flex items-center justify-between">
                 <span class="px-3 py-1 rounded-full bg-secondary-container text-on-secondary-fixed font-label-sm text-label-sm">Contoh Gestur</span>
@@ -328,18 +312,15 @@
         </div>
       </main>
 
-      <!-- ========================================================= -->
-      <!-- VIEW 2: AI TRANSLATOR                                     -->
-      <!-- ========================================================= -->
       <main id="view-translator" class="view-section hidden flex-1 p-4 sm:p-6 max-w-[1440px] w-full mx-auto">
-        <!-- Page Title & Model Context -->
+
         <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
           <div>
             <h1 class="font-headline-md text-headline-md text-on-surface">Penerjemah Isyarat</h1>
             <p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Penerjemah Bahasa Isyarat Indonesia (BISINDO) real-time langsung di browser</p>
           </div>
           <div class="flex items-center gap-2 flex-wrap">
-            <!-- Practice Target Banner if practicing a word -->
+
             <div id="practice-banner" class="hidden items-center gap-2 px-3 py-1.5 rounded-full bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm">
               <span class="material-symbols-outlined text-[16px]">target</span>
               <span>Target Latihan: <strong id="practice-target-word">-</strong></span>
@@ -352,10 +333,9 @@
           </div>
         </div>
 
-        <!-- Single-Column Camera & Live Output -->
         <div class="max-w-4xl mx-auto">
           <section class="bg-surface-container-lowest rounded-xl p-4 sm:p-6 ambient-shadow flex flex-col gap-4">
-            <!-- Camera Status & Selection Bar -->
+
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div id="camera-status-pill" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm">
                 <span id="camera-status-dot" class="w-2 h-2 rounded-full bg-outline"></span>
@@ -369,24 +349,20 @@
               </div>
             </div>
 
-            <!-- Live Camera Preview Frame -->
             <div class="relative rounded-xl overflow-hidden bg-inverse-surface min-h-[320px] sm:min-h-0 aspect-[4/3] sm:aspect-video w-full flex items-center justify-center">
               <video id="webcam" class="hidden" autoplay playsinline muted></video>
               <canvas id="mirrorCanvas" class="hidden"></canvas>
               <canvas id="outputCanvas" class="w-full h-full object-contain"></canvas>
 
-              <!-- Detecting Status Pill -->
               <div id="detecting-pill" class="hidden absolute top-4 left-4 inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-container-lowest/95 text-on-surface ambient-shadow font-label-sm text-label-sm z-10">
                 <span id="detecting-dot" class="w-2.5 h-2.5 rounded-full bg-primary-container animate-ping"></span>
                 <span id="detecting-text">Detecting...</span>
               </div>
 
-              <!-- Live Prediction Pill -->
               <div id="live-pill" class="hidden absolute top-4 right-4 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-primary-container/95 text-on-primary ambient-shadow font-label-lg text-label-lg z-10">
                 <span id="live-pill-text">-</span>
               </div>
 
-              <!-- Start Camera Overlay -->
               <div id="camera-overlay" class="absolute inset-0 bg-inverse-surface/80 backdrop-blur-sm flex flex-col items-center justify-center p-4 sm:p-6 text-center z-20 transition-all duration-300">
                 <div class="max-w-sm rounded-xl bg-surface-container-lowest p-4 sm:p-6 ambient-shadow">
                   <div class="mx-auto w-12 h-12 rounded-xl bg-primary-fixed text-primary flex items-center justify-center mb-3">
@@ -405,7 +381,6 @@
               </div>
             </div>
 
-            <!-- Live Output Bar Directly Below Camera -->
             <div class="rounded-xl bg-surface-container-low p-4 flex flex-col gap-3">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <span id="confidence-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-lowest text-on-surface-variant font-label-sm text-label-sm">
@@ -422,7 +397,6 @@
                 Menunggu input gestur...
               </p>
 
-              <!-- Hold Stability Progress -->
               <div class="pt-2 border-t border-outline-variant/30 flex items-center gap-3">
                 <span class="font-label-sm text-label-sm text-on-surface-variant shrink-0">Tahan Gestur:</span>
                 <div class="flex-1 h-2 rounded-full bg-surface-container-high overflow-hidden">
@@ -432,7 +406,6 @@
               </div>
             </div>
 
-            <!-- Primary Controls & Privacy Note -->
             <div class="flex flex-wrap items-center justify-between gap-4 pt-1">
               <div class="flex items-center gap-3 flex-wrap">
                 <button id="toggle-detection-btn" disabled class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface font-label-lg text-label-lg hover:bg-surface-container-low transition-all duration-200 focus:ring-2 focus:ring-primary disabled:opacity-40" type="button">
@@ -453,11 +426,8 @@
         </div>
       </main>
 
-      <!-- ========================================================= -->
-      <!-- VIEW 3: SIGN DICTIONARY & MY VOCABULARY                   -->
-      <!-- ========================================================= -->
       <main id="view-dictionary" class="view-section hidden flex-1 p-4 sm:p-6 lg:p-8 max-w-[1440px] w-full mx-auto flex flex-col gap-6">
-        <!-- Page Header & Prominent Search -->
+
         <section class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div class="flex flex-col gap-1.5">
             <h1 id="dict-page-title" class="font-headline-lg text-headline-lg text-on-surface">Kamus BISINDO</h1>
@@ -474,12 +444,10 @@
           </div>
         </section>
 
-        <!-- Alphabetical Navigation Bar (A - Z) -->
         <section aria-label="Alphabetical Filter" class="bg-surface-container-lowest rounded-xl p-3 ambient-shadow">
           <div id="alphabet-bar" class="flex flex-wrap items-center gap-1"></div>
         </section>
 
-        <!-- Category Filter Chips & Segmented Tabs -->
         <section class="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
           <div id="category-chips" class="flex flex-wrap items-center gap-2" role="group" aria-label="Category Filters"></div>
 
@@ -496,20 +464,15 @@
           </div>
         </section>
 
-        <!-- Results Count -->
         <div class="flex items-center justify-between">
           <p id="results-count" class="text-body-sm font-body-sm text-on-surface-variant">Menampilkan 38 kosakata BISINDO</p>
         </div>
 
-        <!-- Vocabulary Grid -->
         <section id="vocab-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6" aria-label="BISINDO Vocabulary Cards"></section>
       </main>
 
-      <!-- ========================================================= -->
-      <!-- VIEW 4: VOCABULARY DETAIL                                 -->
-      <!-- ========================================================= -->
       <main id="view-detail" class="view-section hidden flex-1 px-4 sm:px-6 py-6 max-w-[1440px] w-full mx-auto flex flex-col gap-6">
-        <!-- Breadcrumb -->
+
         <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-body-sm font-body-sm text-on-surface-variant flex-wrap">
           <button onclick="navigateTo('dictionary')" class="hover:text-primary transition-colors">Kamus BISINDO</button>
           <span class="text-outline">/</span>
@@ -518,7 +481,6 @@
           <span id="detail-breadcrumb-word" class="text-on-surface font-bold">Word</span>
         </nav>
 
-        <!-- Top Header Row -->
         <section class="flex flex-wrap items-center justify-between gap-4">
           <div class="flex flex-col gap-1.5">
             <div class="flex items-center gap-3 flex-wrap">
@@ -542,9 +504,8 @@
           </div>
         </section>
 
-        <!-- Two-Column Layout -->
         <section class="grid grid-cols-12 gap-6 items-start">
-          <!-- Left Column: Visual Pose Demonstration -->
+
           <div class="col-span-12 lg:col-span-7 flex flex-col gap-4">
             <div class="bg-surface-container-lowest rounded-xl ambient-shadow overflow-hidden border border-outline-variant/30">
               <div class="relative aspect-video bg-[#f5f5f5] overflow-hidden">
@@ -583,7 +544,6 @@
             </div>
           </div>
 
-          <!-- Right Column: Step-by-step Gesture Instructions -->
           <div class="col-span-12 lg:col-span-5 flex flex-col gap-4">
             <div class="bg-surface-container-lowest rounded-xl p-6 ambient-shadow flex flex-col gap-5">
               <div class="flex items-center justify-between">
@@ -603,7 +563,6 @@
           </div>
         </section>
 
-        <!-- Related Vocabulary -->
         <section class="pt-2 flex flex-col gap-4">
           <div class="flex items-center justify-between">
             <h2 class="font-headline-sm text-headline-sm text-on-surface">Kosakata Terkait</h2>
@@ -616,11 +575,8 @@
         </section>
       </main>
 
-      <!-- ========================================================= -->
-      <!-- VIEW 5: CARA KERJA & TECH STACK                           -->
-      <!-- ========================================================= -->
       <main id="view-architecture" class="view-section hidden flex-1 p-4 sm:p-6 lg:p-8 max-w-[1440px] w-full mx-auto space-y-6">
-        <!-- Header + Link to Standalone Full Docs -->
+
         <section class="rounded-xl bg-surface-container-lowest p-6 md:p-8 ambient-shadow flex flex-col lg:flex-row lg:items-center justify-between gap-5">
           <div class="space-y-2 max-w-2xl">
             <div class="text-[11px] font-bold tracking-[0.08em] text-primary uppercase">Ringkasan Sistem</div>
@@ -642,7 +598,7 @@
         </section>
 
         <div id="arch-panel-summary" class="space-y-6">
-          <!-- Letak AI -->
+
           <section class="rounded-xl bg-surface-container-lowest p-6 ambient-shadow space-y-4">
             <h2 class="text-headline-sm font-headline-sm text-on-surface">Letak AI-nya di Mana?</h2>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -676,7 +632,6 @@
             </div>
           </section>
 
-          <!-- Alur Cara Kerja -->
           <section class="rounded-xl bg-surface-container-lowest p-6 ambient-shadow space-y-4">
             <h2 class="text-headline-sm font-headline-sm text-on-surface">Alur Cara Kerja</h2>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-body-sm">
@@ -699,7 +654,6 @@
             </div>
           </section>
 
-          <!-- Kenapa Bisa Jalan di Website -->
           <section class="rounded-xl bg-surface-container-lowest p-6 ambient-shadow space-y-4">
             <h2 class="text-headline-sm font-headline-sm text-on-surface">Bagaimana Cara Sistem Ini Bisa Bekerja di Website?</h2>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-body-sm">
@@ -718,7 +672,6 @@
             </div>
           </section>
 
-          <!-- Tech Stack Simpel & Akurasi/PEAS -->
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
             <section class="lg:col-span-7 rounded-xl bg-surface-container-lowest p-6 ambient-shadow space-y-4">
               <h2 class="text-headline-sm font-headline-sm text-on-surface">Tech Stack &amp; Fungsi (Simpel)</h2>
@@ -775,9 +728,6 @@
   </div>
 
   <script>
-    // =========================================================
-    // 1. 38-WORD BISINDO VOCABULARY METADATA
-    // =========================================================
     const VOCAB_DATA = [
       { word: "Halo", en: "Hello", cat: "Greetings", popular: true, desc: "Sapaan ramah pembuka percakapan dalam Bahasa Isyarat Indonesia.", steps: ["Buka kelima jari tangan dominan dengan santai.", "Angkat tangan sejajar pelipis atau samping kepala.", "Lambaikan tangan perlahan ke arah lawan bicara disertai senyuman."], notes: "Dalam BISINDO, ekspresi wajah yang ramah memperkuat makna sapaan." },
       { word: "Terimakasih", en: "Thank You", cat: "Greetings", popular: true, desc: "Ungkapan rasa syukur dan terima kasih yang sopan dalam BISINDO.", steps: ["Rapatkan jari-jari tangan dominan dengan telapak menghadap wajah.", "Sentuhkan ujung jari perlahan ke dagu atau bawah bibir.", "Gerakkan tangan ke depan menjauhi dagu mengarah ke lawan bicara."], notes: "Tambahkan anggukan kepala ringan untuk menunjukkan ketulusan." },
@@ -830,9 +780,6 @@
 
     const CATEGORIES = ["All", "Greetings", "Daily Conversation", "Pronouns", "Questions", "Emotions", "Places & Time"];
 
-    // =========================================================
-    // 2. APP STATE & NAVIGATION
-    // =========================================================
     let currentView = "dashboard";
     let currentDetailWord = "Terimakasih";
     let practiceTargetWord = null;
@@ -843,7 +790,6 @@
     let dictCategory = "All";
     let dictTab = "All";
 
-    // Daily Sign selection (deterministic by day or default Terimakasih)
     const dailySignWord = VOCAB_DATA[new Date().getDate() % VOCAB_DATA.length].word;
 
     function saveFavorites() {
@@ -905,7 +851,6 @@
         document.getElementById("view-architecture").classList.remove("hidden");
       }
 
-      // Update active nav styling
       const activeNavKey = view === "detail" ? "dictionary" : view;
       document.querySelectorAll(".nav-item").forEach(item => {
         const key = item.getAttribute("data-nav");
@@ -924,9 +869,6 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    // =========================================================
-    // 3. DASHBOARD RENDERING
-    // =========================================================
     function renderDashboard() {
       const dailyItem = VOCAB_DATA.find(v => v.word === dailySignWord) || VOCAB_DATA[1];
       document.getElementById("daily-sign-img").src = `./guides/${dailyItem.word}.jpg?v=4`;
@@ -948,9 +890,6 @@
         `).join("");
     }
 
-    // =========================================================
-    // 4. DICTIONARY RENDERING
-    // =========================================================
     function initDictionaryControls() {
       const alphaBar = document.getElementById("alphabet-bar");
       const letters = ["ALL", ..."ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("")];
@@ -989,7 +928,7 @@
     }
 
     function renderDictionary() {
-      // Sync Alphabet Pills
+
       document.querySelectorAll(".alpha-pill").forEach(btn => {
         const active = btn.getAttribute("data-letter") === dictLetter;
         if (active) {
@@ -1001,7 +940,6 @@
         }
       });
 
-      // Sync Category Chips
       document.querySelectorAll(".cat-chip").forEach(btn => {
         const active = btn.getAttribute("data-cat") === dictCategory;
         if (active) {
@@ -1011,7 +949,6 @@
         }
       });
 
-      // Sync Segmented Tabs
       const tabs = { "All": "tab-all", "Popular": "tab-popular", "Favorites": "tab-favorites" };
       Object.entries(tabs).forEach(([name, id]) => {
         const el = document.getElementById(id);
@@ -1022,7 +959,6 @@
         }
       });
 
-      // Filter Data
       const q = dictSearch.trim().toLowerCase();
       const filtered = VOCAB_DATA.filter(item => {
         if (dictTab === "Popular" && !item.popular) return false;
@@ -1088,9 +1024,6 @@
       renderDictionary();
     }
 
-    // =========================================================
-    // 5. VOCABULARY DETAIL VIEW
-    // =========================================================
     let detailMirrored = false;
     let detailSubtitlesOn = true;
 
@@ -1129,7 +1062,6 @@
 
       updateDetailFavBtn();
 
-      // Related words in same category
       const related = VOCAB_DATA.filter(v => v.word !== item.word && v.cat === item.cat).slice(0, 3);
       document.getElementById("detail-related-grid").innerHTML = related.map(r => `
         <div onclick="openDetail('${r.word}')" class="cursor-pointer group p-4 rounded-xl bg-surface-container-lowest ambient-shadow ambient-shadow-hover transition-all flex items-center justify-between gap-3">
@@ -1190,9 +1122,6 @@
       banner.classList.remove("inline-flex");
     }
 
-    // =========================================================
-    // 6. REAL-TIME AI TRANSLATOR ENGINE (MediaPipe + Pure-JS MLP)
-    // =========================================================
     const CONF_THRESHOLD = 0.50;
     const HOLD_DURATION_MS = 1000;
 
@@ -1258,7 +1187,6 @@
       } catch (e) {}
     }
 
-    // Pure-JS Neural Network Inference (StandardScaler + MLP + Softmax)
     function predictMLP(feats) {
       if (!modelData) return { label: "-", confidence: 0 };
 
@@ -1391,12 +1319,10 @@
         const roiW = Math.max(1e-5, x2 - x1);
         const roiH = Math.max(1e-5, y2 - y1);
 
-        // Draw Primary Blue ROI Bounding Box matching Stitch UI
         canvasCtx.strokeStyle = "#b1c5ff";
         canvasCtx.lineWidth = 2.5;
         canvasCtx.strokeRect(x1 * W, y1 * H, roiW * W, roiH * H);
 
-        // Draw crisp Blue & White Hand Skeletons
         for (const landmarks of results.multiHandLandmarks) {
           drawConnectors(canvasCtx, landmarks, HAND_CONNECTIONS, { color: "#3366CC", lineWidth: 2.5 });
           drawLandmarks(canvasCtx, landmarks, { color: "#FFFFFF", fillColor: "#094cb2", lineWidth: 1.5, radius: 3 });
@@ -1451,7 +1377,6 @@
           confidenceBadge.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-success-green/10 text-success-green font-label-sm text-label-sm";
           confidenceBadgeText.innerText = `${pct}% Confidence (AI prediction)`;
 
-          // Practice target feedback
           if (practiceTargetWord && pred.label.toLowerCase() === practiceTargetWord.toLowerCase()) {
             livePillText.innerText = `✓ ${pred.label} (${pct}%)`;
           }
@@ -1645,7 +1570,6 @@
       renderSentence();
     });
 
-    // Global & Dictionary Search listeners
     document.getElementById("vocab-search").addEventListener("input", (e) => {
       dictSearch = e.target.value;
       renderDictionary();
@@ -1659,15 +1583,12 @@
       }
     });
 
-    // =========================================================
-    // 7. BOOTSTRAP
-    // =========================================================
     window.addEventListener("DOMContentLoaded", () => {
       saveFavorites();
       initDictionaryControls();
       renderDashboard();
       initModel();
     });
-  </script>
+</script>
 </body>
 </html>

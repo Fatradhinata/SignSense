@@ -1,40 +1,40 @@
-# SignSense - Real-Time BISINDO AI (Edge-AI Web Edition)
+# SignSense
 
-Penerjemah Bahasa Isyarat Indonesia (BISINDO) berbasis Web & Edge-AI secara *real-time* langsung di browser pengguna tanpa instalasi dan tanpa server GPU.
+Aplikasi web penerjemah Bahasa Isyarat Indonesia (BISINDO) secara real-time menggunakan kamera browser. Seluruh proses deteksi tangan dan klasifikasi gestur berjalan langsung di sisi klien (browser) tanpa mengirim video ke server.
 
----
+Live demo: https://signsense-five.vercel.app/
 
-## 🌟 Fitur Utama
-1. **100% Client-Side Edge-AI**:
-   - Komputasi AI (MediaPipe Hands + Neural Network) berjalan langsung di perangkat pengguna.
-   - Zero-latency (30-60 FPS), bebas biaya server, dan privasi video terlindungi (kamera tidak pernah diunggah ke server).
-   - Ukuran model ultra-ringan (**~578 KB** JSON weights) — muat dalam hitungan milidetik di browser HP maupun laptop.
-2. **38 Kosakata BISINDO**:
-   - Mendukung 38 kata gestur tangan BISINDO asli Indonesia.
-3. **Perangkai Kalimat (Sentence Builder)**:
-   - Kata-kata yang diperagakan otomatis tersusun menjadi kalimat utuh dengan indikator kestabilan gestur.
-4. **Text-to-Speech (TTS) Bahasa Indonesia**:
-   - Mampu melafalkan suara terjemahan secara langsung dengan Web Speech API.
+## Fitur
 
----
+1. **Dashboard**: Ringkasan sistem, akses cepat ke fitur penerjemah dan kamus, serta daftar kosakata populer.
+2. **Penerjemah Isyarat**: Deteksi gestur tangan real-time melalui webcam untuk mengenali 38 kosakata BISINDO, merangkai kalimat otomatis, dan membacakannya dengan Text-to-Speech Bahasa Indonesia.
+3. **Kamus BISINDO**: Daftar 38 kosakata lengkap dengan pencarian, filter abjad, ilustrasi pose, dan panduan gerakan 3 langkah.
+4. **Cara Kerja & Stack**: Penjelasan alur kerja sistem, struktur model, serta tautan ke halaman dokumentasi teknis (`dokumentasi.html`).
 
-## 🛠️ Tech Stack
-- **Frontend**: HTML5, Tailwind CSS, Vanilla JavaScript
-- **Hand Tracking**: Google MediaPipe Hands (WebAssembly / WebGL)
-- **Model Inference**: Pure-JS Multi-Layer Perceptron (`model/model_weights.json` — 71.6% akurasi, 0 dependency overhead)
-- **Hosting**: Vercel / GitHub Pages (Static Edge CDN)
+## Teknologi yang Digunakan
 
----
+- **Antarmuka**: HTML5, Tailwind CSS, Vanilla JavaScript
+- **Pelacakan Tangan**: Google MediaPipe Hands (ekstraksi 21 titik landmark per tangan, total 126 fitur 3D dengan normalisasi Union ROI)
+- **Model Klasifikasi**: Multi-Layer Perceptron (arsitektur `126 -> 256 -> 128 -> 38` kelas) yang diekspor ke `model/model_weights.json` (578 KB) dan dijalankan dengan fungsi `predictMLP()` di JavaScript
+- **Stabilitas Prediksi**: Temporal Stability Buffer (jendela waktu 1,0 detik dengan ambang keyakinan minimal 50%)
+- **Pelafalan & Audio**: Web Speech API dan Web Audio API
 
-## 🚀 Panduan Deploy ke Vercel (Gratis & 1-Klik)
+## Cara Menjalankan Secara Lokal
 
-1. **Push ke GitHub**:
+1. Clone repositori ini:
    ```bash
-   git remote add origin <URL_REPO_GITHUB_KAMU>
-   git push -u origin main
+   git clone https://github.com/fatradhinata/signsense.git
+   cd signsense
    ```
+2. Jalankan static HTTP server (akses kamera `getUserMedia` membutuhkan `localhost` atau HTTPS):
+   ```bash
+   python -m http.server 8000
+   ```
+3. Buka `http://localhost:8000` di browser (Chrome/Edge disarankan), lalu izinkan akses kamera pada menu **Penerjemah Isyarat**.
 
-2. **Deploy di Vercel**:
-   - Buka [vercel.com](https://vercel.com) dan login menggunakan akun GitHub.
-   - Klik **"Add New..."** -> **"Project"** -> pilih repositori ini -> klik **"Deploy"**.
-   - Dalam 30 detik, web langsung live dengan HTTPS!
+## Cara Menggunakan
+
+1. Buka menu **Penerjemah Isyarat** dan klik tombol aktifkan kamera.
+2. Pastikan tangan terlihat jelas dengan pencahayaan cukup di depan kamera.
+3. Peragakan salah satu dari 38 gestur BISINDO dan tahan posisi sekitar 1 detik hingga kata terkunci ke dalam rangkaian kalimat.
+4. Gunakan tombol **Bicara** untuk membacakan kalimat atau buka **Kamus BISINDO** untuk melihat referensi pose setiap kata.
