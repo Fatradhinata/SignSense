@@ -830,8 +830,7 @@
           ? 'pl-12 lg:pl-0 lg:pr-[calc(50%+36px)]'
           : 'pl-12 lg:pl-[calc(50%+36px)]';
         return `
-          <div class="relative ${sideClass}">
-            <span data-snode="${i}" class="snake-node"></span>
+          <div class="snake-perspective relative ${sideClass}">
             <article data-scard="${i}" data-side="${isLeft ? 'left' : 'right'}" class="snake-card rounded-2xl border hairline-strong bg-[#0c0c0e] p-6 shadow-2xl md:p-7">
               <div class="flex items-center justify-between border-b hairline pb-3.5 text-[11px] uppercase tracking-[0.14em] text-zinc-500">
                 <span class="tabular">Bab ${f.num} / 05</span>
@@ -902,10 +901,8 @@
         });
       }
 
-      // Straight Center Glowing Snake driving vertically with scroll
+      // Straight Center Glowing Snake driving vertically with scroll (single crisp tip dot)
       if (snakeWrap && snakeFill && snakeHead) {
-        const nodes = Array.from(document.querySelectorAll('[data-snode]'));
-
         function syncSnake(progress) {
           const p = Math.max(0, Math.min(1, progress));
           const h = snakeWrap.offsetHeight;
@@ -913,50 +910,87 @@
           snakeFill.style.transform = isDesktop
             ? `scaleY(${p}) translateX(-50%)`
             : `scaleY(${p}) translateX(-0.5px)`;
-          snakeHead.style.transform = `translate(-50%, ${p * h - 6}px)`;
-
-          const headY = p * h;
-          nodes.forEach((n) => {
-            const nodeTop = n.parentElement.offsetTop + n.offsetTop;
-            n.classList.toggle('is-lit', headY >= nodeTop - 16);
-          });
+          snakeHead.style.transform = `translate(-50%, ${p * h - 3.5}px)`;
         }
 
         ScrollTrigger.create({
           trigger: snakeWrap,
           start: 'top 62%',
           end: 'bottom 58%',
-          scrub: 0.22,
+          scrub: 0.2,
           onUpdate: (self) => syncSnake(self.progress),
           onRefresh: (self) => syncSnake(self.progress),
         });
         syncSnake(0);
       }
 
-      // Aggressive Framer-style alternating card entrances (zero pin, zero glitch)
+      // Scrubbed 3D perspective transition on BOTH scroll-in AND scroll-out (reversible, zero glitch)
       gsap.utils.toArray('[data-scard]').forEach((card) => {
         const isDesktop = window.innerWidth >= 1024;
-        const fromX = isDesktop ? (card.dataset.side === 'left' ? -68 : 68) : 34;
-        gsap.from(card, {
-          opacity: 0,
-          x: fromX,
-          y: 44,
-          scale: 0.91,
-          duration: 0.78,
-          ease: 'expo.out',
-          clearProps: 'transform',
+        const isLeft = card.dataset.side === 'left';
+        const ryIn = isDesktop ? (isLeft ? 16 : -16) : -6;
+        const ryOut = isDesktop ? (isLeft ? -13 : 13) : 6;
+        const xIn = isDesktop ? (isLeft ? -44 : 44) : 18;
+        const xOut = isDesktop ? (isLeft ? -28 : 28) : -10;
+
+        const tl = gsap.timeline({
           scrollTrigger: {
-            trigger: card,
-            start: 'top 86%',
-            once: true,
+            trigger: card.parentElement,
+            start: 'top 96%',
+            end: 'bottom 4%',
+            scrub: 0.35,
           },
+        });
+
+        tl.fromTo(
+          card,
+          {
+            opacity: 0.14,
+            y: 52,
+            x: xIn,
+            z: -70,
+            scale: 0.87,
+            rotateX: 18,
+            rotateY: ryIn,
+          },
+          {
+            opacity: 1,
+            y: 0,
+            x: 0,
+            z: 0,
+            scale: 1,
+            rotateX: 0,
+            rotateY: 0,
+            ease: 'power2.out',
+            duration: 0.42,
+          }
+        )
+        .to(card, {
+          opacity: 1,
+          y: 0,
+          x: 0,
+          z: 0,
+          scale: 1,
+          rotateX: 0,
+          rotateY: 0,
+          duration: 0.2,
+        })
+        .to(card, {
+          opacity: 0.16,
+          y: -42,
+          x: xOut,
+          z: -60,
+          scale: 0.89,
+          rotateX: -16,
+          rotateY: ryOut,
+          ease: 'power2.in',
+          duration: 0.38,
         });
       });
 
       window.addEventListener('load', () => ScrollTrigger.refresh());
     } else {
       if (snakeFill) snakeFill.style.transform = 'scaleY(1) translateX(-50%)';
-      document.querySelectorAll('[data-snode]').forEach((n) => n.classList.add('is-lit'));
     }
   </script>
 </body>
