@@ -29,7 +29,7 @@
       <div>
         <p class="text-[12px] uppercase tracking-[0.18em] text-zinc-500">Admin Dashboard · Level 0</p>
         <h1 class="mt-2.5 text-[34px] font-medium tracking-[-0.03em] text-white md:text-[44px]">CMS &amp; Member Unlock.</h1>
-        <p class="mt-2 max-w-xl text-[14px] text-zinc-400">Kelola verifikasi deposit member, artikel blog SEO/GEO, dan daftar video materi tanpa perlu menyentuh kode.</p>
+        <p class="mt-2 max-w-xl text-[14px] text-zinc-400">Kelola verifikasi akses semua materi member, artikel blog SEO/GEO, dan daftar video pembelajaran tanpa menyentuh kode.</p>
       </div>
       <button onclick="doReset()" class="w-fit rounded-full border hairline px-4 py-2 text-[12px] text-zinc-400 hover:border-white/30 hover:text-white">Reset Data Demo</button>
     </div>
@@ -92,8 +92,7 @@
                 <thead class="border-b hairline text-[11px] uppercase tracking-[0.12em] text-zinc-500">
                   <tr>
                     <th class="px-5 py-3.5">Member</th>
-                    <th class="px-5 py-3.5">Broker UID</th>
-                    <th class="px-5 py-3.5">Deposit</th>
+                    <th class="px-5 py-3.5">Kode Akun</th>
                     <th class="px-5 py-3.5">Status</th>
                     <th class="px-5 py-3.5 text-right">Aksi</th>
                   </tr>
@@ -102,8 +101,7 @@
                   ${s.members.map((m) => `
                     <tr>
                       <td class="px-5 py-4"><p class="font-medium text-white">${escapeHtml(m.name)}</p><p class="text-[12px] text-zinc-500">${escapeHtml(m.email)}</p></td>
-                      <td class="px-5 py-4 text-zinc-300 tabular">${escapeHtml(m.brokerUid)}</td>
-                      <td class="px-5 py-4 text-zinc-300 tabular">$${escapeHtml(m.depositUsd)}</td>
+                      <td class="px-5 py-4 text-zinc-300 tabular">${escapeHtml(m.memberCode || m.brokerUid || '-')}</td>
                       <td class="px-5 py-4">
                         <span class="rounded-full border px-2.5 py-1 text-[11px] ${m.status === 'UNLOCKED' ? 'border-white/30 bg-white text-black font-medium' : 'hairline bg-elevated text-zinc-400'}">${escapeHtml(m.status)}</span>
                       </td>
@@ -196,19 +194,15 @@
       if (activeTab === 'config') {
         el.innerHTML = `
           <form onsubmit="saveConfig(event)" class="max-w-xl rounded-2xl border hairline bg-surface p-6">
-            <h2 class="text-[18px] font-medium text-white">Pengaturan Referral &amp; VIP</h2>
+            <h2 class="text-[18px] font-medium text-white">Pengaturan Tautan &amp; VIP</h2>
             <div class="mt-5 space-y-4">
               <div>
-                <label class="mb-1.5 block text-[11px] uppercase tracking-[0.12em] text-zinc-500">Link Referral Broker</label>
-                <input id="cfg-ref" value="${escapeHtml(s.config.referralUrl)}" class="w-full rounded-xl border hairline bg-obsidian px-4 py-2.5 text-[13px] text-white outline-none" />
+                <label class="mb-1.5 block text-[11px] uppercase tracking-[0.12em] text-zinc-500">Link Pendaftaran Resmi</label>
+                <input id="cfg-ref" value="${escapeHtml(s.config.partnerUrl || '')}" class="w-full rounded-xl border hairline bg-obsidian px-4 py-2.5 text-[13px] text-white outline-none" />
               </div>
               <div>
                 <label class="mb-1.5 block text-[11px] uppercase tracking-[0.12em] text-zinc-500">Link Grup VIP Telegram</label>
                 <input id="cfg-vip" value="${escapeHtml(s.config.vipTelegramUrl)}" class="w-full rounded-xl border hairline bg-obsidian px-4 py-2.5 text-[13px] text-white outline-none" />
-              </div>
-              <div>
-                <label class="mb-1.5 block text-[11px] uppercase tracking-[0.12em] text-zinc-500">Minimal Deposit (USD)</label>
-                <input id="cfg-min" type="number" value="${escapeHtml(s.config.minDeposit)}" class="w-full rounded-xl border hairline bg-obsidian px-4 py-2.5 text-[13px] text-white outline-none tabular" />
               </div>
             </div>
             <button type="submit" class="mt-6 rounded-full bg-white px-6 py-2.5 text-[13px] font-medium text-black hover:bg-zinc-200">Simpan Pengaturan</button>
@@ -288,9 +282,8 @@
     function saveConfig(e) {
       e.preventDefault();
       const s = loadStore();
-      s.config.referralUrl = document.getElementById('cfg-ref').value.trim();
+      s.config.partnerUrl = document.getElementById('cfg-ref').value.trim();
       s.config.vipTelegramUrl = document.getElementById('cfg-vip').value.trim();
-      s.config.minDeposit = parseFloat(document.getElementById('cfg-min').value) || 10;
       saveStore(s);
       showToast('Pengaturan link disimpan.');
     }

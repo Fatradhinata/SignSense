@@ -29,7 +29,7 @@
       <div>
         <p class="text-[12px] uppercase tracking-[0.18em] text-zinc-500">Portal Materi · Admin-Unlock Funnel</p>
         <h1 class="mt-2.5 text-[36px] font-medium tracking-[-0.03em] text-white md:text-[48px]">Kurikulum Video &amp; Teks.</h1>
-        <p class="mt-3 max-w-xl text-[15px] text-zinc-400">Seluruh video pembelajaran dan tautan grup VIP terbuka otomatis setelah admin mengonfirmasi pendaftaran &amp; deposit minimal $10.</p>
+        <p class="mt-3 max-w-xl text-[15px] text-zinc-400">Seluruh video pembelajaran dan tautan grup VIP terbuka otomatis setelah akun member diverifikasi admin untuk akses semua materi.</p>
       </div>
       <div id="status-pill"></div>
     </div>
@@ -63,7 +63,7 @@
       ? `<div class="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/[0.08] px-4 py-2 text-[13px] text-white"><span class="h-2 w-2 rounded-full bg-white"></span>Akses Penuh Aktif (${escapeHtml(member.name)})</div>`
       : member
       ? `<a href="akses.html" class="inline-flex items-center gap-2 rounded-full border hairline-strong bg-elevated px-4 py-2 text-[13px] text-zinc-300 hover:border-white/30"><span class="h-2 w-2 rounded-full bg-zinc-500"></span>Menunggu Unlock Admin</a>`
-      : `<a href="akses.html" class="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-[13px] font-medium text-black hover:bg-zinc-200">Ajukan Akses ($10)</a>`;
+      : `<a href="akses.html" class="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-[13px] font-medium text-black hover:bg-zinc-200">Akses Semua Materi</a>`;
 
     if (unlocked) {
       const vb = document.getElementById('vip-banner');
@@ -175,8 +175,8 @@
             <h3 class="mt-4 text-[18px] font-medium text-white">${member ? 'Akun sedang menunggu verifikasi admin' : 'Video & catatan terkunci'}</h3>
             <p class="mt-2 max-w-md text-[13px] leading-relaxed text-zinc-400">
               ${member
-                ? 'Tim admin sedang memeriksa UID broker dan deposit minimal $10. Untuk pengujian cepat, kamu bisa klik Unlock di halaman Admin.'
-                : 'Daftar melalui tautan referral broker resmi dan deposit minimal $10 untuk membuka seluruh video materi dan grup VIP.'}
+                ? 'Tim admin sedang memverifikasi akun member kamu. Untuk pengujian cepat, kamu bisa klik Unlock di halaman Admin.'
+                : 'Daftar sebagai member Dzeard untuk membuka akses semua materi video dan grup diskusi VIP.'}
             </p>
             <div class="mt-6 flex flex-wrap justify-center gap-2.5">
               <a href="akses.html" class="rounded-full bg-white px-5 py-2.5 text-[13px] font-medium text-black hover:bg-zinc-200">${member ? 'Cek Status Akun' : 'Ajukan Akses Member'}</a>

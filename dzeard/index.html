@@ -49,9 +49,9 @@
           </div>
         </div>
 
-        <!-- FINE EDITORIAL HALFTONE WORDMARK (flush to bottom, slightly cropped like Wealth Club) -->
-        <div class="relative z-10 mx-auto mt-auto -mb-6 w-full max-w-[1440px] select-none px-1 sm:-mb-8 sm:px-4 md:-mb-12">
-          <canvas id="dzeard-dots" aria-label="DZEARD" class="block h-[240px] w-full sm:h-[290px] md:h-[340px] lg:h-[390px]"></canvas>
+        <!-- FINE EDITORIAL HALFTONE WORDMARK (flush to bottom, slightly cropped on desktop, crisp D on mobile) -->
+        <div class="relative z-10 mx-auto mt-auto -mb-2 w-full max-w-[1440px] select-none px-1 sm:-mb-6 sm:px-4 md:-mb-12">
+          <canvas id="dzeard-dots" aria-label="DZEARD" class="block h-[230px] w-full sm:h-[290px] md:h-[340px] lg:h-[390px]"></canvas>
         </div>
       </div>
 
@@ -108,7 +108,7 @@
             <span class="text-zinc-500">setiap pergerakan harga.</span>
           </h2>
           <p class="mx-auto mt-4 max-w-lg text-[14px] leading-relaxed text-zinc-400 md:text-[15px]">
-            Preview materi teks lintas lima pilar makroekonomi yang menjadi fondasi pembacaan pasar Dzeard.
+            Preview materi teks dari tiga pilar makroekonomi inti Dzeard.
           </p>
         </div>
 
@@ -138,11 +138,11 @@
               Hitung lot presisi sebelum entry.
             </h2>
             <p class="mt-3 text-[14px] leading-relaxed text-zinc-400">
-              Mendukung XAUUSD 2 desimal dan 3 desimal, pair major, kalkulasi target Risk:Reward, serta latihan kuis teknikal SMC dan fundamental NFP.
+              Mendukung XAUUSD 2 desimal dan 3 desimal, pair major, serta kalkulasi proyeksi Risk:Reward secara instan.
             </p>
             <div class="mt-6 flex flex-wrap gap-3">
-              <a href="tools.html" class="rounded-full bg-white px-5 py-2.5 text-[13px] font-medium text-black transition hover:bg-zinc-200">Buka Tools Lengkap</a>
-              <a href="tools.html#quiz" class="rounded-full border hairline-strong px-5 py-2.5 text-[13px] text-zinc-200 transition hover:bg-white/[0.06]">Coba Kuis</a>
+              <a href="tools.html" class="rounded-full bg-white px-5 py-2.5 text-[13px] font-medium text-black transition hover:bg-zinc-200">Buka Kalkulator Lot</a>
+              <a href="akses.html" class="rounded-full border hairline-strong px-5 py-2.5 text-[13px] text-zinc-200 transition hover:bg-white/[0.06]">Akses Semua Materi</a>
             </div>
           </div>
 
@@ -313,7 +313,7 @@
 
         const isMobile = W < 620;
         const label = isMobile ? 'D' : 'DZEARD';
-        const step = isMobile ? 4.5 : 5.5;
+        const step = isMobile ? 4.2 : 5.5;
 
         const mask = document.createElement('canvas');
         mask.width = W;
@@ -321,26 +321,28 @@
         const mctx = mask.getContext('2d');
         mctx.clearRect(0, 0, W, H);
         mctx.fillStyle = '#ffffff';
+        mctx.strokeStyle = '#ffffff';
         mctx.textAlign = 'center';
-        mctx.textBaseline = 'middle';
 
-        const fontSize = isMobile
-          ? Math.min(H * 1.24, W * 0.96)
-          : Math.min(H * 1.02, W * 0.255);
-
-        mctx.font = `700 ${fontSize}px "Cormorant Garamond", Georgia, serif`;
-        mctx.textBaseline = 'bottom';
-        mctx.save();
-        if (!isMobile) {
+        if (isMobile) {
+          // Crisp, well-proportioned single "D" on mobile with stroke reinforcement so hairlines never break
+          const fontSize = Math.min(H * 0.94, W * 0.66);
+          mctx.font = `700 ${fontSize}px "Cormorant Garamond", Georgia, serif`;
+          mctx.textBaseline = 'middle';
+          mctx.lineWidth = Math.max(2.5, fontSize * 0.028);
+          mctx.lineJoin = 'round';
+          mctx.strokeText(label, W / 2, H * 0.56);
+          mctx.fillText(label, W / 2, H * 0.56);
+        } else {
+          const fontSize = Math.min(H * 1.02, W * 0.255);
+          mctx.font = `700 ${fontSize}px "Cormorant Garamond", Georgia, serif`;
+          mctx.textBaseline = 'bottom';
+          mctx.save();
           mctx.translate(W / 2, H * 1.12);
           mctx.scale(0.97, 1.18);
           mctx.fillText(label, 0, 0);
-        } else {
-          mctx.translate(W / 2, H * 1.1);
-          mctx.scale(1.12, 1.08);
-          mctx.fillText(label, 0, 0);
+          mctx.restore();
         }
-        mctx.restore();
 
         const img = mctx.getImageData(0, 0, W, H).data;
         let seed = 1337;
@@ -355,17 +357,18 @@
           for (let x = 0; x < W; x += step) {
             const idx = (Math.floor(y) * W + Math.floor(x)) * 4 + 3;
             const alpha = img[idx] || 0;
-            if (alpha > 95) {
-              // Smooth editorial halftone fade from top to bottom
-              const fade = Math.max(0.06, 1 - Math.pow(yNorm, 1.28) * 0.94);
-              if (yNorm > 0.62 && rand() > fade * 1.45) continue;
+            if (alpha > (isMobile ? 64 : 95)) {
+              const fade = isMobile
+                ? Math.max(0.22, 1 - Math.pow(yNorm, 1.65) * 0.72)
+                : Math.max(0.06, 1 - Math.pow(yNorm, 1.28) * 0.94);
+              if (!isMobile && yNorm > 0.62 && rand() > fade * 1.45) continue;
               const densityBoost = alpha / 255;
-              const r = (step * 0.29) * (0.38 + fade * 0.64) * (0.72 + densityBoost * 0.28);
+              const r = (step * (isMobile ? 0.34 : 0.29)) * (0.42 + fade * 0.58) * (0.76 + densityBoost * 0.24);
               dots.push({
                 x: x + step * 0.5,
                 y: y + step * 0.5,
                 r,
-                baseAlpha: 0.14 + fade * 0.78,
+                baseAlpha: isMobile ? 0.28 + fade * 0.68 : 0.14 + fade * 0.78,
                 phase: rand() * Math.PI * 2,
               });
             }
@@ -624,7 +627,7 @@
     // 5. TERNAK KLIP STYLE FAQ WITH BLURRED INACTIVE TABS
     const faqGroups = [
       { key: 'umum', label: 'Umum' },
-      { key: 'akses', label: 'Akses & Deposit' },
+      { key: 'akses', label: 'Akses Member' },
       { key: 'materi', label: 'Materi & Tools' },
     ];
     let activeFaqKey = 'umum';
@@ -764,57 +767,37 @@
       });
     })();
 
-    // 7. GSAP SCROLLTRIGGER: FUNDAMENTAL MAKRO SCROLLYTELLING + FRAMER-STYLE REVEALS
+    // 7. GSAP SCROLLTRIGGER: FUNDAMENTAL MAKRO (3 RINGKAS & PADAT)
     const FUNDAMENTALS = [
       {
         num: '01',
         short: 'The Fed & Suku Bunga',
-        readTime: '4 mnt baca',
-        title: 'Kebijakan Suku Bunga, Dot Plot, dan Bahasa Hawkish vs Dovish',
-        lead: 'Arah besar pasar mata uang dan emas dimulai dari satu pertanyaan: apakah uang akan dibuat lebih mahal atau lebih murah dalam 6 sampai 12 bulan ke depan.',
-        body: 'Setiap keputusan FOMC tidak hanya menggerakkan harga lewat angka suku bunga hari ini, tetapi lewat proyeksi Dot Plot dan nada pernyataan ketua The Fed. Pergeseran kecil dari bahasa sabar menuju terbuka memangkas bunga sudah cukup memicu repricing besar di obligasi dan USD.',
-        chain: ['Nada FOMC / Dot Plot', 'Ekspektasi Rate Path', 'Yield AS Bergerak', 'USD & Emas Bereaksi'],
-        note: 'Fokus utama: bandingkan perubahan narasi dibanding rapat sebelumnya, bukan hanya membaca headline suku bunga tetap.',
+        readTime: '3 mnt baca',
+        title: 'Suku Bunga, Dot Plot, dan Nada The Fed',
+        lead: 'Arah besar pasar ditentukan apakah uang dibuat makin mahal atau makin murah beberapa bulan ke depan.',
+        body: 'Yang menggerakkan USD dan emas bukan cuma angka bunga hari ini, tapi perubahan proyeksi Dot Plot serta nada pernyataan ketua The Fed dibanding rapat sebelumnya.',
+        chain: ['Nada FOMC', 'Ekspektasi Bunga', 'Yield US10Y', 'USD & Emas'],
+        note: 'Bandingkan perubahan bahasa The Fed, bukan sekadar headline tetap.',
       },
       {
         num: '02',
-        short: 'Inflasi & Tenaga Kerja',
-        readTime: '5 mnt baca',
-        title: 'Membaca CPI, Core PCE, dan NFP Tanpa Terjebak Spike Pertama',
-        lead: 'Angka headline sering menipu pada 60 detik pertama. Pelaku institusi membaca struktur datanya secara utuh: actual, forecast, revisi bulan lalu, dan komponen inti.',
-        body: 'Pada rilis NFP, pertumbuhan upah (Average Hourly Earnings) dan tingkat pengangguran sering menentukan apakah penguatan USD berlanjut atau berbalik tajam. Pada CPI dan PCE, sektor jasa dan tempat tinggal (shelter) menjadi penentu apakah inflasi benar-benar melandai atau masih lengket.',
-        chain: ['Actual vs Forecast', 'Cek Revisi & Komponen Inti', 'Reposisi Bond Trader', 'Arah Baru Pasca 15 Mnt'],
-        note: 'Aturan praktis: hindari entry emosional di candle rilis pertama saat likuiditas tipis dan spread melebar.',
+        short: 'Inflasi & NFP',
+        readTime: '3 mnt baca',
+        title: 'Membaca CPI & NFP Tanpa Terjebak Spike',
+        lead: 'Angka detik pertama sering menipu. Institusi membaca revisi bulan lalu dan komponen inti secara utuh.',
+        body: 'Pada NFP, cek pertumbuhan upah dan pengangguran. Pada CPI, pantau sektor jasa. Tunggu 15 menit setelah spread normal sebelum mengambil keputusan.',
+        chain: ['Actual vs Forecast', 'Cek Revisi', 'Reposisi Bond', 'Arah Pasca Rilis'],
+        note: 'Hindari entry emosional di candle pertama saat likuiditas tipis.',
       },
       {
         num: '03',
-        short: 'Korelasi DXY & US10Y',
-        readTime: '4 mnt baca',
-        title: 'Peta Intermarket: Hubungan Yield Obligasi AS, DXY, dan XAUUSD',
-        lead: 'Melihat chart emas sendirian ibarat menyetir hanya dari kaca spion. US10Y dan indeks dolar (DXY) adalah kompas arus dana besar di belakang layar.',
-        body: 'Secara struktural, emas tidak memberikan kupon bunga. Ketika imbal hasil riil obligasi AS melonjak, biaya peluang memegang emas ikut naik sehingga XAUUSD sering tertekan. Namun saat muncul krisis geopolitik atau ketakutan utang, emas bisa tetap menguat meski DXY tinggi karena arus safe haven.',
-        chain: ['Real Yield US10Y', 'Arah Indeks DXY', 'Risk-On / Risk-Off', 'Validasi Bias XAUUSD'],
-        note: 'Sinyal paling menarik muncul saat terjadi divergensi: emas menolak turun ketika DXY menembus high baru.',
-      },
-      {
-        num: '04',
-        short: 'Likuiditas Global',
-        readTime: '5 mnt baca',
-        title: 'Siklus Bank Sentral Dunia: ECB, BoJ, QT/QE, dan Cadangan Emas',
-        lead: 'Pasar modern bergerak mengikuti ketersediaan likuiditas dolar global, bukan hanya berita dari satu negara.',
-        body: 'Perbedaan arah suku bunga antara The Fed, ECB (Eropa), dan Bank of Japan (Jepang) menciptakan arus carry trade bernilai ratusan miliar dolar. Saat BoJ memperketat kebijakan atau bank sentral negara berkembang terus menambah cadangan emas fisik, fondasi tren jangka menengah bergeser secara senyap.',
-        chain: ['Selisih Bunga Global', 'Arus Carry Trade', 'Akumulasi Bank Sentral', 'Tren Kuartalan Terbentuk'],
-        note: 'Makro menentukan cuaca besar (swing bias), sedangkan SMC menentukan titik masuk yang presisi.',
-      },
-      {
-        num: '05',
-        short: 'Eksekusi & Proteksi',
+        short: 'DXY, US10Y & Risiko',
         readTime: '3 mnt baca',
-        title: 'Protokol Eksekusi Saat High-Impact News dan Batas Risiko',
-        lead: 'Analisa fundamental yang paling tepat tetap bisa menghancurkan akun jika ukuran lot tidak dihitung berdasarkan volatilitas dan batas rugi.',
-        body: 'Sebelum rilis berita besar, petakan dua skenario berlawanan terlebih dahulu agar tidak panik ketika angka berbeda dari harapan. Pangkas risiko per transaksi hingga setengah dari ukuran normal, pasang stop loss keras sesuai struktur, dan gunakan kalkulator lot sebelum menekan tombol entry.',
-        chain: ['Siapkan 2 Skenario', 'Tunggu Spread Normal', 'Hitung Lot Presisi', 'Jaga Batas Rugi 1%'],
-        note: 'Bertahan hidup di hari berita besar jauh lebih penting daripada mengejar satu candle panjang.',
+        title: 'Korelasi Intermarket dan Proteksi Modal',
+        lead: 'US10Y dan DXY adalah kompas arus dana besar di belakang pergerakan emas (XAUUSD).',
+        body: 'Yield naik biasanya menekan emas karena biaya peluang meningkat, kecuali saat arus safe haven masuk. Apa pun biasnya, selalu kunci risiko lewat kalkulator lot.',
+        chain: ['Yield US10Y', 'Indeks DXY', 'Bias XAUUSD', 'Hitung Lot 1%'],
+        note: 'Makro menentukan arah besar, SMC menentukan titik masuk yang rapi.',
       },
     ];
 
@@ -833,7 +816,7 @@
           <div class="snake-perspective relative ${sideClass}">
             <article data-scard="${i}" data-side="${isLeft ? 'left' : 'right'}" class="snake-card rounded-2xl border hairline-strong bg-[#0c0c0e] p-6 shadow-2xl md:p-7">
               <div class="flex items-center justify-between border-b hairline pb-3.5 text-[11px] uppercase tracking-[0.14em] text-zinc-500">
-                <span class="tabular">Bab ${f.num} / 05</span>
+                <span class="tabular">Bab ${f.num} / 03</span>
                 <span>${escapeHtml(f.readTime)}</span>
               </div>
 
