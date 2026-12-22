@@ -2,9 +2,9 @@
 window.DZ_KELAS = window.DZ_KELAS || [];
 window.DZ_KELAS.push({
   id: "yoga",
-  name: "Yoga",
-  role: "Mentor Under-IB",
-  initials: "YG",
+  name: "Fundamental",
+  role: "Modul 02",
+  initials: "02",
   image: "assets/images/kelas-yoga.jpg",
   title: "Fundamental dan Pembacaan News",
   desc: "Memahami suku bunga, inflasi, tenaga kerja, dan hubungan antarpasar agar kamu tahu alasan di balik pergerakan harga.",

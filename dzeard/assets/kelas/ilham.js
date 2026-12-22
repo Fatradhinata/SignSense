@@ -2,9 +2,9 @@
 window.DZ_KELAS = window.DZ_KELAS || [];
 window.DZ_KELAS.push({
   id: "ilham",
-  name: "Ilham",
-  role: "Mentor Under-IB",
-  initials: "IL",
+  name: "Manajemen Risiko",
+  role: "Modul 03",
+  initials: "03",
   image: "assets/images/kelas-ilham.jpg",
   title: "Manajemen Risiko dan Kalkulasi Lot",
   desc: "Menentukan ukuran posisi dari batas rugi, memahami risk reward, dan menjaga akun tetap hidup saat pasar tidak sesuai harapan.",

@@ -2,9 +2,9 @@
 window.DZ_KELAS = window.DZ_KELAS || [];
 window.DZ_KELAS.push({
   id: "tim",
-  name: "Tim Dzeard",
-  role: "Sesi Diskusi",
-  initials: "TD",
+  name: "Psikologi & Jurnal",
+  role: "Modul 04",
+  initials: "04",
   image: "assets/images/kelas-04.jpg",
   title: "Psikologi Eksekusi dan Jurnal Trade",
   desc: "Mengendalikan emosi saat eksekusi, menyusun rencana sebelum entry, lalu belajar dari jurnal dan review mingguan.",

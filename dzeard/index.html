@@ -69,7 +69,7 @@
           <div class="max-w-xl">
             <h2 class="text-[28px] font-medium leading-[1.18] tracking-[-0.03em] text-white md:text-[38px]">
               Kelas dan materi.
-              <span class="text-zinc-500">Dibawakan langsung oleh tim mentor Dzeard.</span>
+              <span class="text-zinc-500">Disusun bertahap dari dasar hingga eksekusi.</span>
             </h2>
           </div>
           <div class="hidden items-center gap-2 md:flex">
@@ -249,7 +249,7 @@
           Siap baca pasar<br />dengan jernih?
         </h2>
         <p class="mx-auto mt-5 max-w-md text-[14px] leading-relaxed text-zinc-400 md:text-[15px]">
-          Pilih jalur belajarmu hari ini, dari kalkulasi lot hingga pendalaman struktur SMC bersama tim mentor.
+          Pilih jalur belajarmu hari ini, dari kalkulasi lot hingga pendalaman struktur SMC secara terstruktur.
         </p>
 
         <div class="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
@@ -531,9 +531,9 @@
     const total = mentors.length;
     let activeMentorIdx = 0;
 
-    const kelasMap = { 'Dzeard': 'dzeard', 'Yoga': 'yoga', 'Ilham': 'ilham', 'Tim Dzeard': 'tim' };
+    const kelasMap = { 'Struktur Pasar': 'dzeard', 'Likuiditas & POI': 'dzeard', 'Fundamental': 'yoga', 'Intermarket': 'yoga', 'Manajemen Risiko': 'ilham', 'Position Sizing': 'ilham', 'Psikologi & Jurnal': 'tim' };
     track.innerHTML = mentors.map((m, idx) => {
-      const kId = kelasMap[m.name] || 'dzeard';
+      const kId = m.kelasId || kelasMap[m.name] || 'dzeard';
       const targetUrl = `kelas.html?id=${encodeURIComponent(kId)}`;
       return `
       <article data-idx="${idx}" data-url="${targetUrl}" class="coverflow-card flex cursor-pointer flex-col">

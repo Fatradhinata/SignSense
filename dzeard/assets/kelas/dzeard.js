@@ -2,9 +2,9 @@
 window.DZ_KELAS = window.DZ_KELAS || [];
 window.DZ_KELAS.push({
   id: "dzeard",
-  name: "Dzeard",
-  role: "Founder",
-  initials: "DZ",
+  name: "Struktur Pasar",
+  role: "Modul 01",
+  initials: "01",
   image: "assets/images/kelas-dzeard.jpg",
   title: "SMC dan Struktur Pasar",
   desc: "Membaca arah pasar dari struktur harga, likuiditas, dan zona reaksi, lalu menyusunnya menjadi setup yang rapi dan terukur.",
