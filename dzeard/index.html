@@ -1062,38 +1062,86 @@
         return words;
       }
 
-      document.querySelectorAll('main h2').forEach((h2) => {
-        // Ensure parent fade-up wrapper does not fight ScrollTrigger
+      document.querySelectorAll('main h2').forEach((h2, hIdx) => {
         const words = splitHeadingWords(h2);
         if (!words.length) return;
         h2.classList.add('gsap-managed');
 
-        gsap.timeline({
+        // Clip horizontal overflow on parent section safely without breaking sticky
+        const sec = h2.closest('section');
+        if (sec) sec.style.overflowX = 'clip';
+
+        const isMobile = window.innerWidth < 640;
+        const spreadX = isMobile ? 48 : 96;
+        const spreadY = isMobile ? 34 : 52;
+
+        // Deterministic pseudo-random scatter per word (matches Ternak Klip flying-in magnetic lock)
+        const offsets = words.map((_, i) => {
+          const s = (hIdx + 1) * 97 + (i + 1) * 37;
+          const r1 = Math.sin(s * 12.9898) * 43758.5453;
+          const r2 = Math.sin((s + 13) * 78.233) * 43758.5453;
+          const r3 = Math.sin((s + 29) * 39.425) * 43758.5453;
+          const fx = (r1 - Math.floor(r1)) * 2 - 1;
+          const fy = (r2 - Math.floor(r2)) * 2 - 1;
+          const fr = (r3 - Math.floor(r3)) * 2 - 1;
+          return {
+            x: Math.round(fx * spreadX),
+            y: Math.round(fy * spreadY),
+            rot: Math.round(fr * 16),
+          };
+        });
+
+        const tl = gsap.timeline({
           scrollTrigger: {
             trigger: h2,
-            start: 'top 94%',
+            start: 'top 95%',
             end: 'bottom 8%',
-            scrub: 0.5,
+            scrub: 0.45,
           },
-        })
-        .fromTo(
-          words,
-          { opacity: 0.14, y: 18, filter: 'blur(6px)' },
-          { opacity: 1, y: 0, filter: 'blur(0px)', stagger: 0.06, ease: 'power2.out', duration: 0.45 }
-        )
-        .to(words, {
-          opacity: 1,
-          y: 0,
-          filter: 'blur(0px)',
-          duration: 0.25,
-        })
-        .to(words, {
-          opacity: 0.16,
-          y: -14,
-          filter: 'blur(5px)',
-          stagger: 0.04,
-          ease: 'power2.in',
-          duration: 0.3,
+        });
+
+        // Assemble IN from scattered positions -> lock crisp and straight
+        words.forEach((w, i) => {
+          const o = offsets[i];
+          tl.fromTo(
+            w,
+            {
+              x: o.x,
+              y: o.y,
+              rotation: o.rot,
+              opacity: 0.18,
+              scale: 0.92,
+            },
+            {
+              x: 0,
+              y: 0,
+              rotation: 0,
+              opacity: 1,
+              scale: 1,
+              ease: 'power3.out',
+              duration: 0.42,
+            },
+            i * 0.014
+          );
+        });
+
+        // Scatter OUT gently when scrolling past heading
+        const holdAt = 0.42 + words.length * 0.014 + 0.24;
+        words.forEach((w, i) => {
+          const o = offsets[i];
+          tl.to(
+            w,
+            {
+              x: Math.round(o.x * 0.7),
+              y: Math.round(o.y * 0.55 - 18),
+              rotation: Math.round(o.rot * 0.7),
+              opacity: 0.16,
+              scale: 0.94,
+              ease: 'power2.in',
+              duration: 0.34,
+            },
+            holdAt + i * 0.01
+          );
         });
       });
 
