@@ -305,16 +305,16 @@ function mountImageHoverColorWebGL(canvas, imgSrc, containerEl) {
       vec2 ripple = normalize(diff + vec2(0.0001)) * sin(dist * 26.0 - uTime * 4.0) * 0.0032 * reveal;
       vec3 col = texture2D(uTex, clamp(uv + ripple, 0.0, 1.0)).rgb;
 
-      // Default monochrome obsidian tone
+      // Default dark monochrome obsidian tone outside hover spotlight
       float lum = dot(col, vec3(0.299, 0.587, 0.114));
-      vec3 mono = vec3(pow(lum, 1.08) * 0.96);
+      vec3 mono = vec3(pow(lum, 1.15) * 0.55);
 
-      // Enhanced rich bright color inside hover area
-      vec3 vivid = mix(vec3(lum), col, 1.55) * 1.42;
+      // Bright vivid color strictly inside the radial hover spotlight
+      vec3 vivid = mix(vec3(lum), col, 1.65) * 1.65;
       vec3 finalCol = mix(mono, vivid, reveal);
 
-      // Subtle atmospheric sheen around reveal spotlight
-      finalCol += vec3(0.11, 0.095, 0.08) * reveal * (1.0 - smoothstep(0.0, 0.42, dist));
+      // Subtle warm glow right under cursor
+      finalCol += vec3(0.09, 0.08, 0.06) * reveal * (1.0 - smoothstep(0.0, 0.34, dist));
 
       gl_FragColor = vec4(finalCol, 1.0);
     }
