@@ -240,13 +240,28 @@
       </div>
     </section>
 
-    <section class="py-24 md:py-28">
-      <div class="mx-auto max-w-3xl px-5 text-center md:px-6">
-        <h2 class="text-[32px] font-medium tracking-[-0.03em] text-white md:text-[46px]">Belajar membaca pasar dengan tenang.</h2>
-        <p class="mx-auto mt-4 max-w-lg text-[15px] leading-relaxed text-zinc-400">Tanpa teriakan sinyal. Tanpa janji keuntungan instan. Fokus pada struktur, data, dan perlindungan modal.</p>
-        <div class="mt-9 flex justify-center">
-          <a href="akses.html" class="wc-btn-frame">
-            <span class="wc-btn-inner">Mulai Pengajuan Akses</span>
+    <!-- SIGNATURE FLOWING CONTOUR BAND (Distinct diagonal pattern & Dzeard topic) -->
+    <section class="relative overflow-hidden border-t hairline py-28 md:py-36">
+      <canvas id="flow-lines" aria-hidden="true" class="pointer-events-none absolute inset-0 h-full w-full"></canvas>
+      <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_55%_50%_at_50%_50%,rgba(5,5,5,0.88)_0%,rgba(5,5,5,0.45)_60%,rgba(5,5,5,0.8)_100%)]"></div>
+
+      <div class="relative z-10 mx-auto max-w-3xl px-5 text-center md:px-6">
+        <h2 class="text-[34px] font-medium leading-[1.08] tracking-[-0.038em] text-white sm:text-[46px] md:text-[56px]">
+          Siap baca pasar<br />dengan jernih?
+        </h2>
+        <p class="mx-auto mt-5 max-w-md text-[14px] leading-relaxed text-zinc-400 md:text-[15px]">
+          Pilih jalur belajarmu hari ini, dari kalkulasi lot hingga pendalaman struktur SMC bersama tim mentor.
+        </p>
+
+        <div class="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
+          <a href="materi.html?module=SMC+%26+Teknikal" class="w-52 rounded-full border hairline-strong bg-[#0a0a0a]/90 px-6 py-3 text-[13px] font-medium text-zinc-200 backdrop-blur-md transition hover:border-white/40 hover:bg-white hover:text-black sm:w-auto">
+            Mulai dari Nol
+          </a>
+          <a href="tools.html" class="w-52 rounded-full border hairline-strong bg-[#0a0a0a]/90 px-6 py-3 text-[13px] font-medium text-zinc-200 backdrop-blur-md transition hover:border-white/40 hover:bg-white hover:text-black sm:w-auto">
+            Hitung Risiko
+          </a>
+          <a href="akses.html" class="w-52 rounded-full border border-white/30 bg-white px-6 py-3 text-[13px] font-medium text-black transition hover:bg-zinc-200 sm:w-auto">
+            Gabung Member
           </a>
         </div>
       </div>
@@ -617,6 +632,101 @@
 
     renderFaq();
     initFadeUp();
+
+    // 6. DIAGONAL FLOWING CONTOUR LINES BAND (distinct from Ternak Klip horizontal pinch)
+    (function initFlowLines() {
+      const canvas = document.getElementById('flow-lines');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let W = 0, H = 0, dpr = 1;
+      let curves = [];
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      function buildCurves() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const rect = canvas.getBoundingClientRect();
+        W = Math.max(320, Math.round(rect.width));
+        H = Math.max(260, Math.round(rect.height));
+        canvas.width = W * dpr;
+        canvas.height = H * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const count = W < 640 ? 18 : 28;
+        curves = [];
+        for (let i = 0; i < count; i++) {
+          const p = i / (count - 1);
+          const spread = (p - 0.5) * H * 1.65;
+          // Diagonal sweeping liquidity/yield contour arcs from bottom-left to top-right
+          curves.push({
+            p,
+            x0: -W * 0.12,
+            y0: H * 0.92 + spread * 0.52,
+            cx1: W * 0.34,
+            cy1: H * 0.88 + spread * 0.18 + Math.sin(p * Math.PI * 2) * 32,
+            cx2: W * 0.66,
+            cy2: H * 0.12 + spread * 0.18 - Math.sin(p * Math.PI * 2) * 32,
+            x1: W * 1.12,
+            y1: H * 0.08 + spread * 0.58,
+            width: i % 5 === 0 ? 1.35 : 0.75,
+            alpha: i % 5 === 0 ? 0.28 : 0.11 + Math.sin(p * Math.PI) * 0.08,
+            speed: 0.06 + (i % 7) * 0.012,
+            offset: (i * 0.19) % 1,
+            hasPulse: i % 4 === 0,
+          });
+        }
+      }
+
+      function cubicPoint(c, t) {
+        const u = 1 - t;
+        const x = u*u*u*c.x0 + 3*u*u*t*c.cx1 + 3*u*t*t*c.cx2 + t*t*t*c.x1;
+        const y = u*u*u*c.y0 + 3*u*u*t*c.cy1 + 3*u*t*t*c.cy2 + t*t*t*c.y1;
+        return [x, y];
+      }
+
+      function draw(now) {
+        ctx.clearRect(0, 0, W, H);
+        const sec = now * 0.001;
+
+        for (let i = 0; i < curves.length; i++) {
+          const c = curves[i];
+          ctx.beginPath();
+          ctx.moveTo(c.x0, c.y0);
+          ctx.bezierCurveTo(c.cx1, c.cy1, c.cx2, c.cy2, c.x1, c.y1);
+          ctx.strokeStyle = `rgba(255,255,255,${c.alpha.toFixed(3)})`;
+          ctx.lineWidth = c.width;
+          ctx.stroke();
+
+          // Subtle sliding bright pulse segment along selected contour lines
+          if (c.hasPulse && !reduced) {
+            const head = (sec * c.speed + c.offset) % 1.25 - 0.12;
+            const tail = head - 0.09;
+            if (head > 0 && tail < 1) {
+              ctx.beginPath();
+              const steps = 14;
+              for (let s = 0; s <= steps; s++) {
+                const t = Math.max(0, Math.min(1, tail + (head - tail) * (s / steps)));
+                const [x, y] = cubicPoint(c, t);
+                if (s === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+              }
+              ctx.strokeStyle = 'rgba(255,255,255,0.62)';
+              ctx.lineWidth = c.width + 0.5;
+              ctx.stroke();
+            }
+          }
+        }
+
+        if (!reduced) window.requestAnimationFrame(draw);
+      }
+
+      buildCurves();
+      draw(0);
+      let tmr;
+      window.addEventListener('resize', () => {
+        clearTimeout(tmr);
+        tmr = setTimeout(() => { buildCurves(); if (reduced) draw(0); }, 120);
+      });
+    })();
   </script>
 </body>
 </html>
