@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Live Chart & Indikator - DZEARD</title>
+  <meta name="description" content="Chart pasar real-time TradingView (XAUUSD, EURUSD, BTCUSD, DXY, US10Y) dengan alat gambar dan indikator lengkap." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Geist', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'] },
+          colors: { obsidian: '#050505', surface: '#0D0D0D', elevated: '#141414' }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body class="bg-obsidian text-zinc-100">
+  <div id="site-header"></div>
+
+  <main class="mx-auto max-w-7xl px-4 pt-24 pb-16 md:px-6 md:pt-28">
+    <div class="flex flex-col justify-between gap-4 border-b hairline pb-6 lg:flex-row lg:items-end">
+      <div>
+        <p class="text-[12px] uppercase tracking-[0.18em] text-zinc-500">TradingView Real-Time · Indikator &amp; Drawing Tools</p>
+        <h1 class="mt-2 text-[30px] font-medium tracking-[-0.03em] text-white md:text-[40px]">Live Market Chart.</h1>
+      </div>
+
+      <div id="symbol-bar" class="flex gap-2 overflow-x-auto pb-1 no-scrollbar"></div>
+    </div>
+
+    <!-- TradingView Advanced Chart Container -->
+    <div class="mt-6 overflow-hidden rounded-2xl border hairline-strong bg-[#0a0a0b]" style="height: min(76vh, 680px); min-height: 460px;">
+      <div id="tv-chart-root" class="h-full w-full"></div>
+    </div>
+
+    <div class="mt-6 flex flex-col justify-between gap-4 rounded-2xl border hairline bg-surface p-5 sm:flex-row sm:items-center">
+      <p class="text-[13px] leading-relaxed text-zinc-400">
+        Gunakan toolbar di sisi kiri chart untuk menggambar garis struktur/Fibonacci, dan menu <span class="text-zinc-200">Indicators</span> di atas untuk menambahkan indikator teknikal.
+      </p>
+      <div class="flex shrink-0 gap-2.5">
+        <a href="news.html" class="rounded-full border hairline-strong px-4 py-2 text-[12px] text-zinc-200 hover:bg-white/[0.06]">Cek Jadwal News</a>
+        <a href="tools.html" class="rounded-full bg-white px-4 py-2 text-[12px] font-medium text-black hover:bg-zinc-200">Kalkulator Lot</a>
+      </div>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="assets/data.js"></script>
+  <script src="assets/app.js"></script>
+  <script src="https://s3.tradingview.com/tv.js"></script>
+  <script>
+    renderHeader('chart');
+    renderFooter();
+
+    const SYMBOLS = [
+      { label: 'XAUUSD', tv: 'OANDA:XAUUSD' },
+      { label: 'EURUSD', tv: 'FX:EURUSD' },
+      { label: 'GBPUSD', tv: 'FX:GBPUSD' },
+      { label: 'USDJPY', tv: 'FX:USDJPY' },
+      { label: 'BTCUSD', tv: 'BINANCE:BTCUSDT' },
+      { label: 'DXY', tv: 'CAPITALCOM:DXY' },
+      { label: 'US10Y', tv: 'TVC:US10Y' },
+    ];
+
+    let activeSymbol = SYMBOLS[0].tv;
+
+    function renderSymbols() {
+      document.getElementById('symbol-bar').innerHTML = SYMBOLS.map((s) => `
+        <button onclick="loadChart('${s.tv}')" class="shrink-0 rounded-full border px-4 py-1.5 text-[12px] transition ${
+          s.tv === activeSymbol ? 'border-white bg-white font-medium text-black' : 'hairline bg-surface text-zinc-400 hover:border-white/25 hover:text-white'
+        }">${s.label}</button>
+      `).join('');
+    }
+
+    function loadChart(sym) {
+      activeSymbol = sym;
+      renderSymbols();
+      const root = document.getElementById('tv-chart-root');
+      root.innerHTML = '';
+      if (window.TradingView && window.TradingView.widget) {
+        new window.TradingView.widget({
+          autosize: true,
+          symbol: sym,
+          interval: '60',
+          timezone: 'Asia/Jakarta',
+          theme: 'dark',
+          style: '1',
+          locale: 'id',
+          toolbar_bg: '#0a0a0b',
+          backgroundColor: '#0a0a0b',
+          gridColor: 'rgba(255, 255, 255, 0.05)',
+          enable_publishing: false,
+          hide_side_toolbar: false,
+          allow_symbol_change: true,
+          withdateranges: true,
+          save_image: false,
+          container_id: 'tv-chart-root',
+        });
+      } else {
+        root.innerHTML = `<div class="flex h-full items-center justify-center p-8 text-center text-[14px] text-zinc-500">Widget TradingView sedang dimuat. Pastikan koneksi internet aktif lalu refresh halaman.</div>`;
+      }
+    }
+
+    renderSymbols();
+    window.addEventListener('load', () => loadChart(activeSymbol));
+    if (window.TradingView) loadChart(activeSymbol);
+  </script>
+</body>
+</html>

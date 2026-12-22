@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kalender Ekonomi & News - DZEARD</title>
+  <meta name="description" content="Jadwal berita makroekonomi mingguan (NFP, CPI, FOMC, suku bunga) dalam antarmuka monokrom Dzeard." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Geist', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'] },
+          colors: { obsidian: '#050505', surface: '#0D0D0D', elevated: '#141414' }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body class="bg-obsidian text-zinc-100">
+  <div id="site-header"></div>
+
+  <main class="mx-auto max-w-6xl px-5 pt-28 pb-20 md:px-6 md:pt-32">
+    <div class="flex flex-col justify-between gap-6 border-b hairline pb-8 md:flex-row md:items-end">
+      <div>
+        <p class="text-[12px] uppercase tracking-[0.18em] text-zinc-500">Kalender Ekonomi · Cache 30 Menit</p>
+        <h1 class="mt-2.5 text-[34px] font-medium tracking-[-0.035em] text-white md:text-[48px]">News &amp; Jadwal Makro.</h1>
+        <p class="mt-2.5 max-w-xl text-[14px] leading-relaxed text-zinc-400 md:text-[15px]">
+          Pantau jadwal rilis NFP, CPI, FOMC, dan data penting dunia dalam waktu WIB (UTC+7).
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3">
+        <span id="feed-status" class="inline-flex items-center gap-2 rounded-full border hairline bg-surface px-3.5 py-1.5 text-[12px] text-zinc-400">
+          <span class="h-1.5 w-1.5 rounded-full bg-zinc-500"></span>
+          Memuat jadwal...
+        </span>
+        <button onclick="fetchCalendar(true)" class="rounded-full border hairline-strong bg-white/[0.04] px-4 py-1.5 text-[12px] font-medium text-white transition hover:bg-white hover:text-black">
+          Refresh
+        </button>
+      </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="mt-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+      <div class="flex gap-2 overflow-x-auto pb-1 no-scrollbar" id="impact-filters"></div>
+      <div class="flex gap-2 overflow-x-auto pb-1 no-scrollbar" id="ccy-filters"></div>
+    </div>
+
+    <!-- Highlight Summary Strip -->
+    <div id="news-summary" class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4"></div>
+
+    <!-- Calendar Table Container -->
+    <div id="calendar-wrap" class="mt-8 space-y-8"></div>
+
+    <!-- Architecture Note -->
+    <div class="mt-12 flex flex-col justify-between gap-4 rounded-2xl border hairline bg-surface p-6 md:flex-row md:items-center">
+      <div>
+        <p class="text-[12px] uppercase tracking-[0.14em] text-zinc-500">Catatan Feed &amp; Performa</p>
+        <p class="mt-1.5 max-w-2xl text-[13px] leading-relaxed text-zinc-400">
+          Pada versi produksi (Next.js + Cloudflare), endpoint server akan mengambil JSON kalender mingguan 1 kali setiap 30 menit dan meng-cache hasilnya di edge, sehingga ribuan pengunjung tidak pernah membebani sumber data. Untuk bacaan edukasi makro, buka <a href="blog.html" class="text-zinc-200 underline">arsip artikel</a>.
+        </p>
+      </div>
+      <a href="chart.html" class="shrink-0 rounded-full bg-white px-5 py-2.5 text-[13px] font-medium text-black transition hover:bg-zinc-200">
+        Buka Live Chart &rarr;
+      </a>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="assets/data.js"></script>
+  <script src="assets/app.js"></script>
+  <script>
+    renderHeader('news');
+    renderFooter();
+
+    const CACHE_KEY = 'dzeard_ff_calendar_cache_v1';
+    const CACHE_TTL_MS = 30 * 60 * 1000; // 30 minutes
+    const DIRECT_FEED = 'https://nfs.faireconomy.media/ff_calendar_thisweek.json';
+
+    // Clean fallback schedule if direct browser CORS blocks the external JSON
+    const FALLBACK_EVENTS = [
+      { title: 'Core Durable Goods Orders m/m', country: 'USD', date: '2026-12-22T13:30:00-00:00', impact: 'Medium', forecast: '0.3%', previous: '0.4%', actual: '' },
+      { title: 'CB Consumer Confidence', country: 'USD', date: '2026-12-22T15:00:00-00:00', impact: 'High', forecast: '112.9', previous: '111.7', actual: '113.2' },
+      { title: 'Richmond Manufacturing Index', country: 'USD', date: '2026-12-22T15:00:00-00:00', impact: 'Low', forecast: '-10', previous: '-14', actual: '-9' },
+      { title: 'BOJ Core CPI y/y', country: 'JPY', date: '2026-12-23T05:00:00-00:00', impact: 'Medium', forecast: '1.8%', previous: '1.5%', actual: '' },
+      { title: 'Final GDP q/q', country: 'USD', date: '2026-12-23T13:30:00-00:00', impact: 'High', forecast: '2.8%', previous: '2.8%', actual: '' },
+      { title: 'Unemployment Claims', country: 'USD', date: '2026-12-23T13:30:00-00:00', impact: 'High', forecast: '223K', previous: '220K', actual: '' },
+      { title: 'German GfK Consumer Climate', country: 'EUR', date: '2026-12-24T07:00:00-00:00', impact: 'Medium', forecast: '-22.5', previous: '-23.3', actual: '' },
+      { title: 'Revised UoM Consumer Sentiment', country: 'USD', date: '2026-12-24T15:00:00-00:00', impact: 'Medium', forecast: '74.0', previous: '74.0', actual: '' },
+      { title: 'BOE Monetary Policy Summary', country: 'GBP', date: '2026-12-26T12:00:00-00:00', impact: 'High', forecast: '4.75%', previous: '4.75%', actual: '' },
+      { title: 'Core PCE Price Index m/m', country: 'USD', date: '2026-12-26T13:30:00-00:00', impact: 'High', forecast: '0.2%', previous: '0.3%', actual: '' },
+      { title: 'Pending Home Sales m/m', country: 'USD', date: '2026-12-26T15:00:00-00:00', impact: 'Low', forecast: '0.8%', previous: '2.0%', actual: '' },
+    ];
+
+    let allEvents = [];
+    let filterImpact = 'Semua';
+    let filterCcy = 'Semua';
+
+    function setStatus(label, isLive) {
+      const el = document.getElementById('feed-status');
+      if (!el) return;
+      el.innerHTML = `<span class="h-1.5 w-1.5 rounded-full ${isLive ? 'bg-white' : 'bg-zinc-500'}"></span>${escapeHtml(label)}`;
+    }
+
+    function renderFilterButtons() {
+      const impacts = ['Semua', 'High', 'Medium', 'Low'];
+      document.getElementById('impact-filters').innerHTML = impacts.map((imp) => `
+        <button onclick="setImpact('${imp}')" class="shrink-0 rounded-full border px-4 py-1.5 text-[12px] transition ${
+          filterImpact === imp ? 'border-white bg-white font-medium text-black' : 'hairline bg-surface text-zinc-400 hover:border-white/25 hover:text-white'
+        }">${imp === 'Semua' ? 'Semua Impact' : imp}</button>
+      `).join('');
+
+      const ccys = ['Semua', 'USD', 'EUR', 'GBP', 'JPY'];
+      document.getElementById('ccy-filters').innerHTML = ccys.map((c) => `
+        <button onclick="setCcy('${c}')" class="shrink-0 rounded-full border px-3.5 py-1.5 text-[12px] transition ${
+          filterCcy === c ? 'border-white/40 bg-elevated font-medium text-white' : 'hairline bg-surface text-zinc-500 hover:border-white/25 hover:text-zinc-200'
+        }">${c}</button>
+      `).join('');
+    }
+
+    function setImpact(v) { filterImpact = v; renderFilterButtons(); renderCalendar(); }
+    function setCcy(v) { filterCcy = v; renderFilterButtons(); renderCalendar(); }
+
+    function impactBars(level) {
+      const n = level === 'High' ? 3 : level === 'Medium' ? 2 : 1;
+      const bars = [1, 2, 3].map((i) => {
+        const active = i <= n;
+        const h = i === 1 ? 'h-2' : i === 2 ? 'h-3' : 'h-4';
+        return `<span class="inline-block w-1 rounded-sm ${h} ${active ? (n === 3 ? 'bg-white' : 'bg-zinc-400') : 'bg-zinc-800'}"></span>`;
+      }).join('');
+      return `<div class="inline-flex items-end gap-0.5" title="${escapeHtml(level)} Impact">${bars}<span class="ml-2 text-[11px] text-zinc-400">${escapeHtml(level)}</span></div>`;
+    }
+
+    function formatWibTime(iso) {
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return '-';
+      return new Intl.DateTimeFormat('id-ID', {
+        timeZone: 'Asia/Jakarta',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false,
+      }).format(d) + ' WIB';
+    }
+
+    function formatWibDateKey(iso) {
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return 'Jadwal Minggu Ini';
+      return new Intl.DateTimeFormat('id-ID', {
+        timeZone: 'Asia/Jakarta',
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+      }).format(d);
+    }
+
+    function renderSummary(items) {
+      const high = items.filter((x) => x.impact === 'High').length;
+      const med = items.filter((x) => x.impact === 'Medium').length;
+      const usd = items.filter((x) => x.country === 'USD').length;
+      document.getElementById('news-summary').innerHTML = `
+        <div class="rounded-2xl border hairline bg-surface p-4"><p class="text-[11px] uppercase tracking-[0.12em] text-zinc-500">Total Event</p><p class="mt-1.5 text-[24px] font-medium text-white tabular">${items.length}</p></div>
+        <div class="rounded-2xl border hairline bg-surface p-4"><p class="text-[11px] uppercase tracking-[0.12em] text-zinc-500">High Impact</p><p class="mt-1.5 text-[24px] font-medium text-white tabular">${high}</p></div>
+        <div class="rounded-2xl border hairline bg-surface p-4"><p class="text-[11px] uppercase tracking-[0.12em] text-zinc-500">Medium Impact</p><p class="mt-1.5 text-[24px] font-medium text-zinc-300 tabular">${med}</p></div>
+        <div class="rounded-2xl border hairline bg-surface p-4"><p class="text-[11px] uppercase tracking-[0.12em] text-zinc-500">Fokus USD</p><p class="mt-1.5 text-[24px] font-medium text-zinc-300 tabular">${usd}</p></div>
+      `;
+    }
+
+    function renderCalendar() {
+      const filtered = allEvents.filter((ev) => {
+        const okImp = filterImpact === 'Semua' || ev.impact === filterImpact;
+        const okCcy = filterCcy === 'Semua' || ev.country === filterCcy;
+        return okImp && okCcy;
+      });
+
+      renderSummary(filtered);
+      const wrap = document.getElementById('calendar-wrap');
+      if (!filtered.length) {
+        wrap.innerHTML = `<div class="rounded-2xl border hairline bg-surface p-10 text-center text-[14px] text-zinc-500">Tidak ada jadwal berita yang cocok dengan filter ini.</div>`;
+        return;
+      }
+
+      // Group by WIB date
+      const groups = {};
+      filtered
+        .slice()
+        .sort((a, b) => new Date(a.date) - new Date(b.date))
+        .forEach((ev) => {
+          const key = formatWibDateKey(ev.date);
+          if (!groups[key]) groups[key] = [];
+          groups[key].push(ev);
+        });
+
+      wrap.innerHTML = Object.keys(groups).map((dayLabel) => `
+        <section>
+          <h2 class="mb-3 text-[13px] font-medium uppercase tracking-[0.14em] text-zinc-400">${escapeHtml(dayLabel)}</h2>
+          <div class="overflow-hidden rounded-2xl border hairline bg-surface">
+            <div class="overflow-x-auto">
+              <table class="w-full min-w-[660px] text-left text-[13px]">
+                <thead class="border-b hairline text-[11px] uppercase tracking-[0.12em] text-zinc-500">
+                  <tr>
+                    <th class="px-5 py-3.5 w-28">Waktu</th>
+                    <th class="px-4 py-3.5 w-20">Pair</th>
+                    <th class="px-4 py-3.5 w-28">Impact</th>
+                    <th class="px-4 py-3.5">Agenda Ekonomi</th>
+                    <th class="px-4 py-3.5 text-right w-24">Actual</th>
+                    <th class="px-4 py-3.5 text-right w-24">Forecast</th>
+                    <th class="px-5 py-3.5 text-right w-24">Previous</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-white/[0.06]">
+                  ${groups[dayLabel].map((ev) => `
+                    <tr class="transition hover:bg-white/[0.02]">
+                      <td class="px-5 py-4 text-zinc-400 tabular">${escapeHtml(formatWibTime(ev.date))}</td>
+                      <td class="px-4 py-4 font-medium text-white">${escapeHtml(ev.country)}</td>
+                      <td class="px-4 py-4">${impactBars(ev.impact)}</td>
+                      <td class="px-4 py-4 text-zinc-200 font-medium">${escapeHtml(ev.title)}</td>
+                      <td class="px-4 py-4 text-right font-medium ${ev.actual ? 'text-white' : 'text-zinc-600'} tabular">${escapeHtml(ev.actual || '-')}</td>
+                      <td class="px-4 py-4 text-right text-zinc-400 tabular">${escapeHtml(ev.forecast || '-')}</td>
+                      <td class="px-5 py-4 text-right text-zinc-500 tabular">${escapeHtml(ev.previous || '-')}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      `).join('');
+    }
+
+    async function fetchCalendar(forceRefresh) {
+      // Check 30-minute cache first
+      if (!forceRefresh) {
+        try {
+          const cachedRaw = localStorage.getItem(CACHE_KEY);
+          if (cachedRaw) {
+            const cached = JSON.parse(cachedRaw);
+            if (Date.now() - cached.savedAt < CACHE_TTL_MS && Array.isArray(cached.items) && cached.items.length) {
+              allEvents = cached.items;
+              setStatus(cached.live ? 'Feed Live (Cache 30 mnt)' : 'Jadwal Contoh (CORS fallback)', cached.live);
+              renderCalendar();
+              return;
+            }
+          }
+        } catch (e) {}
+      }
+
+      setStatus('Mengambil feed mingguan...', false);
+      try {
+        const res = await fetch(DIRECT_FEED, { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        if (!Array.isArray(data) || !data.length) throw new Error('Empty feed');
+        allEvents = data;
+        localStorage.setItem(CACHE_KEY, JSON.stringify({ savedAt: Date.now(), live: true, items: data }));
+        setStatus('Feed Live (Forex Factory JSON)', true);
+      } catch (e) {
+        allEvents = FALLBACK_EVENTS;
+        localStorage.setItem(CACHE_KEY, JSON.stringify({ savedAt: Date.now(), live: false, items: FALLBACK_EVENTS }));
+        setStatus('Preview Jadwal (Aktifkan API cache di server)', false);
+      }
+      renderCalendar();
+    }
+
+    renderFilterButtons();
+    fetchCalendar(false);
+  </script>
+</body>
+</html>

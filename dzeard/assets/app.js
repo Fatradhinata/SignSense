@@ -6,8 +6,8 @@ function renderHeader(activePage) {
   const navItems = [
     { href: 'materi.html', label: 'Materi', key: 'materi' },
     { href: 'tools.html', label: 'Tools', key: 'tools' },
-    { href: 'blog.html', label: 'Blog', key: 'blog' },
-    { href: 'admin.html', label: 'Admin', key: 'admin' },
+    { href: 'news.html', label: 'News', key: 'news' },
+    { href: 'chart.html', label: 'Chart', key: 'chart' },
   ];
 
   const desktopLinks = navItems.map((item) => {
@@ -181,7 +181,9 @@ function renderFooter() {
         <div class="flex flex-wrap gap-5 text-[12px] text-zinc-500">
           <a href="materi.html" class="hover:text-zinc-300">Materi</a>
           <a href="tools.html" class="hover:text-zinc-300">Tools</a>
-          <a href="blog.html" class="hover:text-zinc-300">Blog</a>
+          <a href="news.html" class="hover:text-zinc-300">News</a>
+          <a href="chart.html" class="hover:text-zinc-300">Chart</a>
+          <a href="blog.html" class="hover:text-zinc-300">Artikel</a>
           <a href="akses.html" class="hover:text-zinc-300">Akses Member</a>
           <a href="admin.html" class="hover:text-zinc-300">Admin</a>
           <span>© 2026 Dzeard</span>
