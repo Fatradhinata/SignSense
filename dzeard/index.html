@@ -1094,13 +1094,13 @@
         const tl = gsap.timeline({
           scrollTrigger: {
             trigger: h2,
-            start: 'top 95%',
-            end: 'bottom 8%',
-            scrub: 0.45,
+            start: 'top 88%',
+            end: 'top 10%',
+            scrub: 0.95,
           },
         });
 
-        // Assemble IN from scattered positions -> lock crisp and straight
+        // Assemble IN slowly while heading travels from lower screen to upper-middle
         words.forEach((w, i) => {
           const o = offsets[i];
           tl.fromTo(
@@ -1109,8 +1109,8 @@
               x: o.x,
               y: o.y,
               rotation: o.rot,
-              opacity: 0.18,
-              scale: 0.92,
+              opacity: 0.25,
+              scale: 0.9,
             },
             {
               x: 0,
@@ -1118,31 +1118,16 @@
               rotation: 0,
               opacity: 1,
               scale: 1,
-              ease: 'power3.out',
-              duration: 0.42,
+              ease: 'power2.out',
+              duration: 0.72,
             },
-            i * 0.014
+            i * 0.018
           );
         });
 
-        // Scatter OUT gently when scrolling past heading
-        const holdAt = 0.42 + words.length * 0.014 + 0.24;
-        words.forEach((w, i) => {
-          const o = offsets[i];
-          tl.to(
-            w,
-            {
-              x: Math.round(o.x * 0.7),
-              y: Math.round(o.y * 0.55 - 18),
-              rotation: Math.round(o.rot * 0.7),
-              opacity: 0.16,
-              scale: 0.94,
-              ease: 'power2.in',
-              duration: 0.34,
-            },
-            holdAt + i * 0.01
-          );
-        });
+        // Hold crisp & locked in the sweet spot while user reads
+        const holdAt = 0.72 + words.length * 0.018 + 0.12;
+        tl.to(words, { opacity: 1, duration: 0.35 }, holdAt);
       });
 
       window.addEventListener('load', () => ScrollTrigger.refresh());
