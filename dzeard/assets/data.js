@@ -1,5 +1,5 @@
 // Dzeard Level 0 Data Store (Iterasi 1 - localStorage backed, ready for Prisma/PostgreSQL)
-const DZEARD_STORE_KEY = 'dzeard_store_v7';
+const DZEARD_STORE_KEY = 'dzeard_store_v8';
 
 const SEED_DATA = {
   config: {
@@ -100,6 +100,58 @@ const SEED_DATA = {
       members: 55,
       initials: '03',
       image: 'assets/images/kelas-ilham.jpg',
+    },
+    {
+      id: 'cls-smc-mss',
+      kelasId: 'dzeard',
+      lessonId: 'les-1',
+      name: 'Market Structure',
+      role: 'Level 01',
+      title: 'Valid High, Valid Low, dan MSS',
+      module: 'SMC & Teknikal',
+      sessions: 'Level 01',
+      members: 129,
+      initials: '01',
+      image: 'assets/images/kelas-dzeard.jpg',
+    },
+    {
+      id: 'cls-news-nfp',
+      kelasId: 'yoga',
+      lessonId: 'les-3',
+      name: 'High Impact News',
+      role: 'Level 01',
+      title: 'Membaca NFP, CPI, dan FOMC',
+      module: 'Fundamental & News',
+      sessions: 'Level 01',
+      members: 96,
+      initials: '02',
+      image: 'assets/images/kelas-yoga.jpg',
+    },
+    {
+      id: 'cls-drawdown',
+      kelasId: 'ilham',
+      lessonId: 'les-5',
+      name: 'Batas Drawdown',
+      role: 'Level 02',
+      title: 'Perlindungan Akun dan Batas Rugi',
+      module: 'Risk & Psikologi',
+      sessions: 'Level 02',
+      members: 48,
+      initials: '03',
+      image: 'assets/images/kelas-ilham.jpg',
+    },
+    {
+      id: 'cls-evaluasi',
+      kelasId: 'tim',
+      lessonId: 'les-5',
+      name: 'Evaluasi Mingguan',
+      role: 'Level 02',
+      title: 'Audit Trade dan Review Konsistensi',
+      module: 'Risk & Psikologi',
+      sessions: 'Level 02',
+      members: 44,
+      initials: '04',
+      image: 'assets/images/kelas-04.jpg',
     },
   ],
   faqs: {
