@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact Us - DZEARD</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Geist', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'] },
+          colors: { obsidian: '#050505', surface: '#0E0E0E', elevated: '#151515' }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body class="bg-obsidian text-zinc-100 antialiased">
+  <div id="site-header"></div>
+
+  <main class="relative pt-16">
+    <!-- Cinematic 11-Silhouette WebGL Hover Hero -->
+    <section id="contact-hero-wrap" class="relative w-full overflow-hidden border-b hairline bg-black" style="min-height: 440px;">
+      <img src="assets/images/contact-silhouettes.jpg" alt="Tim Dzeard" class="absolute inset-0 h-full w-full object-cover grayscale opacity-85" />
+      <canvas id="contact-hero-canvas" aria-hidden="true" class="absolute inset-0 h-full w-full"></canvas>
+      <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050505] via-[#050505]/35 to-[#050505]/65"></div>
+
+      <div class="relative z-10 mx-auto flex min-h-[440px] max-w-6xl flex-col justify-end px-5 pb-12 pt-28 md:px-6 md:pb-16">
+        <p class="text-[12px] uppercase tracking-[0.2em] text-zinc-300">Contact Us</p>
+        <h1 class="mt-2.5 max-w-2xl text-[36px] font-medium leading-[1.08] tracking-[-0.03em] text-white md:text-[54px]">
+          Terhubung dengan tim Dzeard.
+        </h1>
+        <p class="mt-3 max-w-xl text-[15px] leading-relaxed text-zinc-300">
+          Kirim pertanyaan seputar kelas, akses member, kerja sama komunitas, atau masukan langsung melalui formulir di bawah ini. Arahkan kursor ke gambar untuk melihat efek warna.
+        </p>
+      </div>
+    </section>
+
+    <!-- Contact Form Section -->
+    <section class="mx-auto max-w-6xl px-5 py-16 md:px-6 md:py-24">
+      <div class="grid grid-cols-1 gap-10 lg:grid-cols-12">
+        <!-- Info Column -->
+        <div class="space-y-8 lg:col-span-4">
+          <div>
+            <p class="text-[11px] uppercase tracking-[0.16em] text-zinc-500">Saluran Resmi</p>
+            <h2 class="mt-2 text-[24px] font-medium tracking-[-0.02em] text-white">Kami membaca setiap pesan.</h2>
+            <p class="mt-3 text-[14px] leading-relaxed text-zinc-400">
+              Tim kami membalas pesan pada jam operasional kerja melalui email yang kamu daftarkan di formulir.
+            </p>
+          </div>
+
+          <div class="space-y-4 border-t hairline pt-6 text-[14px]">
+            <div>
+              <p class="text-[11px] uppercase tracking-[0.14em] text-zinc-500">Email</p>
+              <p class="mt-1 text-zinc-200">hello@dzeard.com</p>
+            </div>
+            <div>
+              <p class="text-[11px] uppercase tracking-[0.14em] text-zinc-500">Jam Operasional</p>
+              <p class="mt-1 text-zinc-200">Senin sampai Jumat, 09.00 - 18.00 WIB</p>
+            </div>
+            <div>
+              <p class="text-[11px] uppercase tracking-[0.14em] text-zinc-500">Akses Member</p>
+              <a href="akses.html" class="mt-1 inline-block text-zinc-200 underline decoration-zinc-600 underline-offset-4 transition hover:text-white hover:decoration-white">
+                Buka halaman pengajuan member
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Form Column -->
+        <div class="lg:col-span-8">
+          <div id="contact-form-wrap" class="rounded-2xl border hairline-strong bg-surface p-6 md:p-9">
+            <form id="contact-form" class="space-y-5">
+              <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                <div>
+                  <label for="c-name" class="mb-1.5 block text-[11px] uppercase tracking-[0.14em] text-zinc-500">Nama Lengkap</label>
+                  <input id="c-name" type="text" required placeholder="Nama lengkapmu" class="w-full rounded-xl border hairline bg-obsidian px-4 py-3 text-[14px] text-white placeholder-zinc-600 outline-none transition focus:border-white/35" />
+                </div>
+                <div>
+                  <label for="c-email" class="mb-1.5 block text-[11px] uppercase tracking-[0.14em] text-zinc-500">Email</label>
+                  <input id="c-email" type="email" required placeholder="nama@email.com" class="w-full rounded-xl border hairline bg-obsidian px-4 py-3 text-[14px] text-white placeholder-zinc-600 outline-none transition focus:border-white/35" />
+                </div>
+              </div>
+
+              <div>
+                <label for="c-topic" class="mb-1.5 block text-[11px] uppercase tracking-[0.14em] text-zinc-500">Topik Pesan</label>
+                <select id="c-topic" required class="w-full rounded-xl border hairline bg-obsidian px-4 py-3 text-[14px] text-white outline-none transition focus:border-white/35">
+                  <option value="" disabled selected>Pilih topik</option>
+                  <option value="Pertanyaan Kelas & Kurikulum">Pertanyaan Kelas &amp; Kurikulum</option>
+                  <option value="Akses & Verifikasi Member">Akses &amp; Verifikasi Member</option>
+                  <option value="Kolaborasi & Komunitas">Kolaborasi &amp; Komunitas</option>
+                  <option value="Masukan & Kendala Teknis">Masukan &amp; Kendala Teknis</option>
+                  <option value="Lainnya">Lainnya</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="c-message" class="mb-1.5 block text-[11px] uppercase tracking-[0.14em] text-zinc-500">Pesan</label>
+                <textarea id="c-message" rows="5" required minlength="10" placeholder="Tuliskan pertanyaan atau pesanmu secara jelas..." class="w-full resize-none rounded-xl border hairline bg-obsidian px-4 py-3 text-[14px] leading-relaxed text-white placeholder-zinc-600 outline-none transition focus:border-white/35"></textarea>
+              </div>
+
+              <div class="flex flex-col items-start justify-between gap-4 pt-2 sm:flex-row sm:items-center">
+                <p class="text-[12px] text-zinc-500">Semua kolom wajib diisi sebelum pesan dikirim.</p>
+                <button type="submit" class="w-full rounded-full bg-white px-7 py-3 text-[13px] font-medium text-black transition hover:bg-zinc-200 sm:w-auto">
+                  Kirim Pesan
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="assets/data.js"></script>
+  <script src="assets/app.js"></script>
+  <script>
+    renderHeader('contact');
+    renderFooter();
+
+    const wrap = document.getElementById('contact-hero-wrap');
+    const canvas = document.getElementById('contact-hero-canvas');
+    if (canvas && typeof mountImageHoverColorWebGL === 'function') {
+      mountImageHoverColorWebGL(canvas, 'assets/images/contact-silhouettes.jpg', wrap);
+    }
+
+    const MSG_KEY = 'dzeard_messages_v1';
+
+    document.getElementById('contact-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('c-name').value.trim();
+      const email = document.getElementById('c-email').value.trim();
+      const topic = document.getElementById('c-topic').value.trim();
+      const message = document.getElementById('c-message').value.trim();
+
+      if (!name || !email || !topic || message.length < 10) {
+        showToast('Lengkapi seluruh kolom terlebih dahulu.');
+        return;
+      }
+
+      try {
+        const prev = JSON.parse(localStorage.getItem(MSG_KEY) || '[]');
+        prev.unshift({
+          id: 'msg-' + Date.now(),
+          name,
+          email,
+          topic,
+          message,
+          sentAt: new Date().toISOString(),
+        });
+        localStorage.setItem(MSG_KEY, JSON.stringify(prev));
+      } catch (err) {}
+
+      document.getElementById('contact-form-wrap').innerHTML = `
+        <div class="py-8">
+          <p class="text-[11px] uppercase tracking-[0.16em] text-[#22C55E]">Pesan Terkirim</p>
+          <h3 class="mt-2.5 text-[26px] font-medium tracking-[-0.02em] text-white">Terima kasih, ${escapeHtml(name)}.</h3>
+          <p class="mt-3 max-w-lg text-[14px] leading-relaxed text-zinc-400">
+            Pesanmu mengenai <span class="text-zinc-200">${escapeHtml(topic)}</span> sudah tersimpan. Tim Dzeard akan membalas ke <span class="text-zinc-200">${escapeHtml(email)}</span> secepatnya.
+          </p>
+          <div class="mt-7 flex flex-wrap gap-3">
+            <a href="index.html" class="rounded-full bg-white px-6 py-2.5 text-[13px] font-medium text-black transition hover:bg-zinc-200">Kembali ke Beranda</a>
+            <a href="contact.html" class="rounded-full border hairline-strong px-6 py-2.5 text-[13px] text-zinc-300 transition hover:border-white/35 hover:text-white">Kirim Pesan Lain</a>
+          </div>
+        </div>
+      `;
+      showToast('Pesan berhasil dikirim.');
+    });
+  </script>
+</body>
+</html>

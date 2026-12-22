@@ -8,6 +8,7 @@ function renderHeader(activePage) {
     { href: 'tools.html', label: 'Tools', key: 'tools' },
     { href: 'news.html', label: 'News', key: 'news' },
     { href: 'chart.html', label: 'Chart', key: 'chart' },
+    { href: 'contact.html', label: 'Contact', key: 'contact' },
   ];
 
   const desktopLinks = navItems.map((item) => {
@@ -183,6 +184,7 @@ function renderFooter() {
           <a href="tools.html" class="hover:text-zinc-300">Tools</a>
           <a href="news.html" class="hover:text-zinc-300">News</a>
           <a href="chart.html" class="hover:text-zinc-300">Chart</a>
+          <a href="contact.html" class="hover:text-zinc-300">Contact</a>
           <a href="blog.html" class="hover:text-zinc-300">Artikel</a>
           <a href="akses.html" class="hover:text-zinc-300">Akses Member</a>
           <a href="admin.html" class="hover:text-zinc-300">Admin</a>
@@ -191,6 +193,176 @@ function renderFooter() {
       </div>
     </footer>
   `;
+}
+
+// WebGL image hover color-reveal (monochrome default, smooth radial color + subtle ripple on hover)
+function mountImageHoverColorWebGL(canvas, imgSrc, containerEl) {
+  if (!canvas) return null;
+  const host = containerEl || canvas.parentElement || canvas;
+  const gl = canvas.getContext('webgl', { alpha: false, antialias: true, depth: false, stencil: false, powerPreference: 'low-power' });
+  if (!gl) return null;
+
+  const vsSrc = `
+    attribute vec2 aPos;
+    varying vec2 vUv;
+    void main() {
+      vUv = aPos * 0.5 + 0.5;
+      gl_Position = vec4(aPos, 0.0, 1.0);
+    }
+  `;
+  const fsSrc = `
+    precision mediump float;
+    uniform sampler2D uTex;
+    uniform vec2 uRes;
+    uniform vec2 uImgRes;
+    uniform vec2 uMouse;
+    uniform float uHover;
+    uniform float uTime;
+    varying vec2 vUv;
+
+    vec2 coverUv(vec2 uv, vec2 res, vec2 imgRes) {
+      float rs = res.x / max(res.y, 1.0);
+      float is = imgRes.x / max(imgRes.y, 1.0);
+      vec2 ratio = rs < is ? vec2(rs / is, 1.0) : vec2(1.0, is / rs);
+      return (uv - 0.5) * ratio + 0.5;
+    }
+
+    void main() {
+      vec2 uv = coverUv(vec2(vUv.x, 1.0 - vUv.y), uRes, uImgRes);
+      float aspect = uRes.x / max(uRes.y, 1.0);
+      vec2 diff = vUv - uMouse;
+      diff.x *= aspect;
+      float dist = length(diff);
+
+      // Organic soft reveal spotlight radius
+      float wave = sin(atan(diff.y, diff.x) * 5.0 + uTime * 1.6) * 0.018;
+      float reveal = (1.0 - smoothstep(0.08, 0.44 + wave, dist)) * uHover;
+
+      // Subtle tactile lens ripple when hovering
+      vec2 ripple = normalize(diff + vec2(0.0001)) * sin(dist * 26.0 - uTime * 4.0) * 0.0032 * reveal;
+      vec3 col = texture2D(uTex, clamp(uv + ripple, 0.0, 1.0)).rgb;
+
+      // Default monochrome obsidian tone
+      float lum = dot(col, vec3(0.299, 0.587, 0.114));
+      vec3 mono = vec3(pow(lum, 1.08) * 0.96);
+
+      // Enhanced rich color inside hover area
+      vec3 vivid = mix(vec3(lum), col, 1.38) * 1.08;
+      vec3 finalCol = mix(mono, vivid, reveal);
+
+      // Subtle atmospheric sheen around reveal rim
+      finalCol += vec3(0.06, 0.05, 0.04) * reveal * (1.0 - smoothstep(0.0, 0.35, dist));
+
+      gl_FragColor = vec4(finalCol, 1.0);
+    }
+  `;
+
+  function compile(type, src) {
+    const sh = gl.createShader(type);
+    gl.shaderSource(sh, src);
+    gl.compileShader(sh);
+    return sh;
+  }
+
+  const prog = gl.createProgram();
+  gl.attachShader(prog, compile(gl.VERTEX_SHADER, vsSrc));
+  gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fsSrc));
+  gl.linkProgram(prog);
+  gl.useProgram(prog);
+
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+  const aPos = gl.getAttribLocation(prog, 'aPos');
+  gl.enableVertexAttribArray(aPos);
+  gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+
+  const uRes = gl.getUniformLocation(prog, 'uRes');
+  const uImgRes = gl.getUniformLocation(prog, 'uImgRes');
+  const uMouse = gl.getUniformLocation(prog, 'uMouse');
+  const uHover = gl.getUniformLocation(prog, 'uHover');
+  const uTime = gl.getUniformLocation(prog, 'uTime');
+
+  const tex = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  // Dark pixel placeholder before image finishes loading
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([10, 10, 10, 255]));
+
+  let imgW = 16, imgH = 9;
+  let loaded = false;
+  let targetMouse = { x: 0.5, y: 0.5 };
+  let curMouse = { x: 0.5, y: 0.5 };
+  let targetHover = 0;
+  let curHover = 0;
+
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const rect = canvas.getBoundingClientRect();
+    canvas.width = Math.max(200, Math.round(rect.width * dpr));
+    canvas.height = Math.max(120, Math.round(rect.height * dpr));
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.uniform2f(uRes, canvas.width, canvas.height);
+    gl.uniform2f(uImgRes, imgW, imgH);
+  }
+
+  const img = new Image();
+  img.crossOrigin = 'anonymous';
+  img.onload = () => {
+    imgW = img.naturalWidth || 16;
+    imgH = img.naturalHeight || 9;
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+    loaded = true;
+    resize();
+  };
+  img.src = imgSrc;
+
+  function updatePointer(clientX, clientY) {
+    const rect = host.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    targetMouse.x = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
+    targetMouse.y = Math.min(1, Math.max(0, 1.0 - (clientY - rect.top) / rect.height));
+  }
+
+  host.addEventListener('pointerenter', (e) => {
+    targetHover = 1;
+    updatePointer(e.clientX, e.clientY);
+  });
+  host.addEventListener('pointermove', (e) => {
+    targetHover = 1;
+    updatePointer(e.clientX, e.clientY);
+  });
+  host.addEventListener('pointerleave', () => {
+    targetHover = 0;
+  });
+
+  resize();
+  let tmr;
+  window.addEventListener('resize', () => {
+    clearTimeout(tmr);
+    tmr = setTimeout(resize, 120);
+  });
+
+  let rafId = null;
+  function tick(now) {
+    curMouse.x += (targetMouse.x - curMouse.x) * 0.1;
+    curMouse.y += (targetMouse.y - curMouse.y) * 0.1;
+    curHover += (targetHover - curHover) * 0.08;
+    if (loaded) {
+      gl.uniform2f(uMouse, curMouse.x, curMouse.y);
+      gl.uniform1f(uHover, curHover);
+      gl.uniform1f(uTime, now * 0.001);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    }
+    rafId = window.requestAnimationFrame(tick);
+  }
+  rafId = window.requestAnimationFrame(tick);
+
+  return { stop: () => { if (rafId) cancelAnimationFrame(rafId); } };
 }
 
 function initFadeUp() {
