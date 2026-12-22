@@ -25,6 +25,7 @@ function renderHeader(activePage) {
   el.innerHTML = `
     <header id="top-nav" class="nav-pill-shell fixed inset-x-0 top-0 z-50 w-full border-b border-transparent bg-transparent transition-all duration-300">
       <canvas id="nav-silk-canvas" aria-hidden="true" class="silk-nav-canvas"></canvas>
+      <div id="nav-scroll-progress" class="nav-scroll-progress"></div>
       <div class="relative z-10 mx-auto flex h-14 max-w-7xl items-center justify-between px-5 md:h-16 md:px-8">
         <a href="index.html" class="flex items-center text-[14px] font-semibold tracking-[0.22em] text-white">
           <span>DZEARD</span>

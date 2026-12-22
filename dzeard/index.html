@@ -98,36 +98,43 @@
       </div>
     </section>
 
-    <!-- ALUR KEANGGOTAAN -->
-    <section class="border-b hairline py-20 md:py-24">
-      <div class="mx-auto max-w-6xl px-5 md:px-6">
-        <div class="fade-up flex flex-col justify-between gap-5 md:flex-row md:items-end">
-          <div>
-            <h2 class="text-[28px] font-medium tracking-[-0.03em] text-white md:text-[38px]">
-              Tiga langkah membuka portal penuh.
+    <!-- GSAP SCROLLTRIGGER: FUNDAMENTAL MAKRO INTERAKTIF (BROAD & DEEP TEXT PREVIEW) -->
+    <section id="fundamental" class="relative border-b hairline py-20 md:py-24 lg:py-0">
+      <div id="fund-pin" class="mx-auto max-w-6xl px-5 md:px-6 lg:flex lg:min-h-[100svh] lg:flex-col lg:justify-center lg:py-24">
+        <div class="flex flex-col justify-between gap-4 pb-10 lg:flex-row lg:items-end lg:pb-12">
+          <div class="max-w-2xl">
+            <p class="text-[12px] uppercase tracking-[0.18em] text-zinc-500">Fundamental Makro · Preview Materi Teks</p>
+            <h2 class="mt-2.5 text-[30px] font-medium leading-[1.1] tracking-[-0.035em] text-white md:text-[44px]">
+              Pahami alasan di balik<br />
+              <span class="text-zinc-500">setiap pergerakan harga.</span>
             </h2>
-            <p class="mt-2.5 max-w-md text-[14px] leading-relaxed text-zinc-400">
-              Seluruh video materi dan grup diskusi dibuka satu pintu setelah status akun dikonfirmasi tim admin.
-            </p>
           </div>
-          <a href="akses.html" class="text-[13px] text-zinc-300 hover:text-white">Ajukan akses &rarr;</a>
+          <a href="materi.html?module=Fundamental+%26+News" class="text-[13px] text-zinc-300 transition hover:text-white">
+            Buka modul lengkap &rarr;
+          </a>
         </div>
 
-        <div class="fade-up mt-12 grid grid-cols-1 gap-4 md:grid-cols-3">
-          <div class="rounded-2xl border hairline bg-surface p-7">
-            <span class="text-[12px] tracking-[0.14em] text-zinc-500 tabular">01</span>
-            <h3 class="mt-6 text-[19px] font-medium tracking-[-0.02em] text-white">Daftar &amp; KYC Broker</h3>
-            <p class="mt-2 text-[14px] leading-relaxed text-zinc-400">Buat akun melalui tautan referral resmi Dzeard dan selesaikan verifikasi identitas di broker.</p>
+        <div class="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
+          <!-- Left: Scroll-linked chapter rail -->
+          <div class="relative lg:col-span-4">
+            <div class="hidden lg:block">
+              <div class="relative pl-6">
+                <!-- Background hairline + active glowing progress line -->
+                <div class="absolute top-1 bottom-1 left-0 w-px bg-white/10"></div>
+                <div id="fund-progress-line" class="absolute top-1 left-0 h-full w-px origin-top scale-y-0 bg-white"></div>
+
+                <div id="fund-chapters" class="space-y-6"></div>
+              </div>
+              <p class="mt-8 pl-6 text-[12px] text-zinc-500">Scroll untuk menelusuri seluruh pilar fundamental.</p>
+            </div>
+
+            <!-- Mobile chapter jump strip -->
+            <div id="fund-mobile-tabs" class="flex gap-2 overflow-x-auto pb-2 no-scrollbar lg:hidden"></div>
           </div>
-          <div class="rounded-2xl border hairline bg-surface p-7">
-            <span class="text-[12px] tracking-[0.14em] text-zinc-500 tabular">02</span>
-            <h3 class="mt-6 text-[19px] font-medium tracking-[-0.02em] text-white">Deposit Minimal $10</h3>
-            <p class="mt-2 text-[14px] leading-relaxed text-zinc-400">Dana sepenuhnya tetap di akun trading pribadimu sebagai syarat aktivasi akses belajar.</p>
-          </div>
-          <div class="rounded-2xl border hairline-strong bg-elevated p-7">
-            <span class="text-[12px] tracking-[0.14em] text-zinc-300 tabular">03</span>
-            <h3 class="mt-6 text-[19px] font-medium tracking-[-0.02em] text-white">Admin Verify &amp; Unlock</h3>
-            <p class="mt-2 text-[14px] leading-relaxed text-zinc-400">Admin memvalidasi UID broker di dashboard, lalu membuka seluruh video materi dan grup VIP.</p>
+
+          <!-- Right: Interactive cross-fading reading panels (desktop) / staggered cards (mobile) -->
+          <div class="lg:col-span-8">
+            <div id="fund-stage" class="fund-stage space-y-5 lg:space-y-0"></div>
           </div>
         </div>
       </div>
@@ -273,6 +280,8 @@
 
   <div id="site-footer"></div>
 
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
   <script src="assets/data.js"></script>
   <script src="assets/app.js"></script>
   <script>
@@ -763,6 +772,245 @@
         tmr = setTimeout(() => { buildCurves(); if (reduced) draw(0); }, 120);
       });
     })();
+
+    // 7. GSAP SCROLLTRIGGER: FUNDAMENTAL MAKRO SCROLLYTELLING + FRAMER-STYLE REVEALS
+    const FUNDAMENTALS = [
+      {
+        num: '01',
+        short: 'The Fed & Suku Bunga',
+        readTime: '4 mnt baca',
+        title: 'Kebijakan Suku Bunga, Dot Plot, dan Bahasa Hawkish vs Dovish',
+        lead: 'Arah besar pasar mata uang dan emas dimulai dari satu pertanyaan: apakah uang akan dibuat lebih mahal atau lebih murah dalam 6 sampai 12 bulan ke depan.',
+        body: 'Setiap keputusan FOMC tidak hanya menggerakkan harga lewat angka suku bunga hari ini, tetapi lewat proyeksi Dot Plot dan nada pernyataan ketua The Fed. Pergeseran kecil dari bahasa sabar menuju terbuka memangkas bunga sudah cukup memicu repricing besar di obligasi dan USD.',
+        chain: ['Nada FOMC / Dot Plot', 'Ekspektasi Rate Path', 'Yield AS Bergerak', 'USD & Emas Bereaksi'],
+        note: 'Fokus utama: bandingkan perubahan narasi dibanding rapat sebelumnya, bukan hanya membaca headline suku bunga tetap.',
+      },
+      {
+        num: '02',
+        short: 'Inflasi & Tenaga Kerja',
+        readTime: '5 mnt baca',
+        title: 'Membaca CPI, Core PCE, dan NFP Tanpa Terjebak Spike Pertama',
+        lead: 'Angka headline sering menipu pada 60 detik pertama. Pelaku institusi membaca struktur datanya secara utuh: actual, forecast, revisi bulan lalu, dan komponen inti.',
+        body: 'Pada rilis NFP, pertumbuhan upah (Average Hourly Earnings) dan tingkat pengangguran sering menentukan apakah penguatan USD berlanjut atau berbalik tajam. Pada CPI dan PCE, sektor jasa dan tempat tinggal (shelter) menjadi penentu apakah inflasi benar-benar melandai atau masih lengket.',
+        chain: ['Actual vs Forecast', 'Cek Revisi & Komponen Inti', 'Reposisi Bond Trader', 'Arah Baru Pasca 15 Mnt'],
+        note: 'Aturan praktis: hindari entry emosional di candle rilis pertama saat likuiditas tipis dan spread melebar.',
+      },
+      {
+        num: '03',
+        short: 'Korelasi DXY & US10Y',
+        readTime: '4 mnt baca',
+        title: 'Peta Intermarket: Hubungan Yield Obligasi AS, DXY, dan XAUUSD',
+        lead: 'Melihat chart emas sendirian ibarat menyetir hanya dari kaca spion. US10Y dan indeks dolar (DXY) adalah kompas arus dana besar di belakang layar.',
+        body: 'Secara struktural, emas tidak memberikan kupon bunga. Ketika imbal hasil riil obligasi AS melonjak, biaya peluang memegang emas ikut naik sehingga XAUUSD sering tertekan. Namun saat muncul krisis geopolitik atau ketakutan utang, emas bisa tetap menguat meski DXY tinggi karena arus safe haven.',
+        chain: ['Real Yield US10Y', 'Arah Indeks DXY', 'Risk-On / Risk-Off', 'Validasi Bias XAUUSD'],
+        note: 'Sinyal paling menarik muncul saat terjadi divergensi: emas menolak turun ketika DXY menembus high baru.',
+      },
+      {
+        num: '04',
+        short: 'Likuiditas Global',
+        readTime: '5 mnt baca',
+        title: 'Siklus Bank Sentral Dunia: ECB, BoJ, QT/QE, dan Cadangan Emas',
+        lead: 'Pasar modern bergerak mengikuti ketersediaan likuiditas dolar global, bukan hanya berita dari satu negara.',
+        body: 'Perbedaan arah suku bunga antara The Fed, ECB (Eropa), dan Bank of Japan (Jepang) menciptakan arus carry trade bernilai ratusan miliar dolar. Saat BoJ memperketat kebijakan atau bank sentral negara berkembang terus menambah cadangan emas fisik, fondasi tren jangka menengah bergeser secara senyap.',
+        chain: ['Selisih Bunga Global', 'Arus Carry Trade', 'Akumulasi Bank Sentral', 'Tren Kuartalan Terbentuk'],
+        note: 'Makro menentukan cuaca besar (swing bias), sedangkan SMC menentukan titik masuk yang presisi.',
+      },
+      {
+        num: '05',
+        short: 'Eksekusi & Proteksi',
+        readTime: '3 mnt baca',
+        title: 'Protokol Eksekusi Saat High-Impact News dan Batas Risiko',
+        lead: 'Analisa fundamental yang paling tepat tetap bisa menghancurkan akun jika ukuran lot tidak dihitung berdasarkan volatilitas dan batas rugi.',
+        body: 'Sebelum rilis berita besar, petakan dua skenario berlawanan terlebih dahulu agar tidak panik ketika angka berbeda dari harapan. Pangkas risiko per transaksi hingga setengah dari ukuran normal, pasang stop loss keras sesuai struktur, dan gunakan kalkulator lot sebelum menekan tombol entry.',
+        chain: ['Siapkan 2 Skenario', 'Tunggu Spread Normal', 'Hitung Lot Presisi', 'Jaga Batas Rugi 1%'],
+        note: 'Bertahan hidup di hari berita besar jauh lebih penting daripada mengejar satu candle panjang.',
+      },
+    ];
+
+    const chapWrap = document.getElementById('fund-chapters');
+    const mobTabs = document.getElementById('fund-mobile-tabs');
+    const stageWrap = document.getElementById('fund-stage');
+    const progLine = document.getElementById('fund-progress-line');
+    let activeFundIdx = 0;
+
+    if (chapWrap && stageWrap) {
+      chapWrap.innerHTML = FUNDAMENTALS.map((f, i) => `
+        <button type="button" onclick="jumpFundamental(${i})" data-fidx="${i}" class="fund-chapter-btn block w-full text-left ${i === 0 ? 'is-active' : ''}">
+          <span class="block text-[11px] uppercase tracking-[0.16em] text-zinc-500 tabular">${f.num}</span>
+          <span class="mt-1 block text-[17px] font-medium tracking-[-0.015em] text-white">${escapeHtml(f.short)}</span>
+        </button>
+      `).join('');
+
+      mobTabs.innerHTML = FUNDAMENTALS.map((f, i) => `
+        <button type="button" onclick="scrollMobileFund(${i})" data-mfidx="${i}" class="shrink-0 rounded-full border px-3.5 py-1.5 text-[12px] transition ${i === 0 ? 'border-white bg-white font-medium text-black' : 'hairline bg-surface text-zinc-400'}">
+          ${f.num} ${escapeHtml(f.short)}
+        </button>
+      `).join('');
+
+      stageWrap.innerHTML = FUNDAMENTALS.map((f, i) => `
+        <article id="fund-card-${i}" data-fcard="${i}" class="fund-panel ${i === 0 ? 'is-active' : ''} flex flex-col justify-between rounded-2xl border hairline-strong bg-[#0c0c0e]/95 p-6 shadow-2xl backdrop-blur-sm md:p-8 lg:p-9">
+          <div>
+            <div class="flex items-center justify-between border-b hairline pb-4 text-[12px] text-zinc-500">
+              <span class="uppercase tracking-[0.14em] tabular">Bab ${f.num} / 05</span>
+              <span>${escapeHtml(f.readTime)}</span>
+            </div>
+
+            <h3 class="mt-6 text-[22px] font-medium leading-[1.2] tracking-[-0.028em] text-white md:text-[28px]">
+              ${escapeHtml(f.title)}
+            </h3>
+            <p class="mt-3.5 text-[15px] leading-[1.68] text-zinc-200">
+              ${escapeHtml(f.lead)}
+            </p>
+            <p class="mt-3.5 text-[14px] leading-[1.72] text-zinc-400">
+              ${escapeHtml(f.body)}
+            </p>
+
+            <!-- Chain reaction strip -->
+            <div class="mt-6 grid grid-cols-2 gap-2 border-t hairline pt-5 sm:grid-cols-4">
+              ${f.chain.map((step, sIdx) => `
+                <div class="rounded-xl border hairline bg-[#070708] px-3 py-2.5">
+                  <span class="block text-[10px] tracking-[0.12em] text-zinc-500 tabular">0${sIdx + 1}</span>
+                  <span class="mt-1 block text-[12px] font-medium leading-snug text-zinc-200">${escapeHtml(step)}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="mt-6 flex flex-col justify-between gap-3 border-t hairline pt-4 sm:flex-row sm:items-center">
+            <p class="text-[12px] leading-relaxed text-zinc-500">${escapeHtml(f.note)}</p>
+            <a href="materi.html?module=Fundamental+%26+News" class="shrink-0 text-[12px] font-medium text-white transition hover:text-zinc-300">
+              Lanjut ke video &rarr;
+            </a>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function setActiveFundamental(idx) {
+      const clamped = Math.max(0, Math.min(idx, FUNDAMENTALS.length - 1));
+      if (clamped === activeFundIdx && arguments.length > 0) return;
+      activeFundIdx = clamped;
+
+      document.querySelectorAll('.fund-chapter-btn').forEach((b, i) => {
+        b.classList.toggle('is-active', i === clamped);
+      });
+      document.querySelectorAll('[data-fcard]').forEach((c, i) => {
+        c.classList.toggle('is-active', i === clamped);
+      });
+      if (progLine) {
+        progLine.style.transform = `scaleY(${(clamped + 1) / FUNDAMENTALS.length})`;
+      }
+    }
+
+    let fundTrigger = null;
+    function jumpFundamental(idx) {
+      setActiveFundamental(idx);
+      if (fundTrigger) {
+        const p = idx / Math.max(1, FUNDAMENTALS.length - 1);
+        const y = fundTrigger.start + p * (fundTrigger.end - fundTrigger.start);
+        window.scrollTo({ top: y, behavior: 'smooth' });
+      }
+    }
+
+    function scrollMobileFund(idx) {
+      const el = document.getElementById(`fund-card-${idx}`);
+      document.querySelectorAll('[data-mfidx]').forEach((b, i) => {
+        b.className = `shrink-0 rounded-full border px-3.5 py-1.5 text-[12px] transition ${i === idx ? 'border-white bg-white font-medium text-black' : 'hairline bg-surface text-zinc-400'}`;
+      });
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    // Initialize GSAP + ScrollTrigger (Framer-style smooth scroll reveals + pinned desktop scrollytelling)
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (window.gsap && window.ScrollTrigger && !reducedMotion) {
+      gsap.registerPlugin(ScrollTrigger);
+
+      // Top hairline reading progress bar
+      const navProg = document.getElementById('nav-scroll-progress');
+      if (navProg) {
+        gsap.to(navProg, {
+          scaleX: 1,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: document.body,
+            start: 'top top',
+            end: 'bottom bottom',
+            scrub: 0.15,
+          },
+        });
+      }
+
+      // Framer-style smooth spring-like reveals on sections
+      gsap.utils.toArray('.fade-up').forEach((el) => {
+        el.classList.add('visible');
+        gsap.fromTo(
+          el,
+          { opacity: 0, y: 28, scale: 0.988 },
+          {
+            opacity: 1,
+            y: 0,
+            scale: 1,
+            duration: 0.78,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: el,
+              start: 'top 86%',
+              once: true,
+            },
+          }
+        );
+      });
+
+      const mm = gsap.matchMedia();
+      // Desktop: pinned interactive scrollytelling across all 5 macro chapters
+      mm.add('(min-width: 1024px)', () => {
+        fundTrigger = ScrollTrigger.create({
+          trigger: '#fund-pin',
+          start: 'top top',
+          end: () => `+=${FUNDAMENTALS.length * 460}`,
+          pin: true,
+          scrub: 0.35,
+          anticipatePin: 1,
+          onUpdate: (self) => {
+            if (progLine) {
+              progLine.style.transform = `scaleY(${Math.max(0.08, self.progress)})`;
+            }
+            const idx = Math.min(
+              FUNDAMENTALS.length - 1,
+              Math.floor(self.progress * FUNDAMENTALS.length)
+            );
+            setActiveFundamental(idx);
+          },
+        });
+        return () => {
+          if (fundTrigger) { fundTrigger.kill(); fundTrigger = null; }
+        };
+      });
+
+      // Mobile / Tablet: silky staggered scroll-in cards without hijacking scroll
+      mm.add('(max-width: 1023px)', () => {
+        gsap.utils.toArray('[data-fcard]').forEach((card) => {
+          gsap.fromTo(
+            card,
+            { opacity: 0, y: 26, scale: 0.985 },
+            {
+              opacity: 1,
+              y: 0,
+              scale: 1,
+              duration: 0.65,
+              ease: 'power3.out',
+              scrollTrigger: {
+                trigger: card,
+                start: 'top 88%',
+                once: true,
+              },
+            }
+          );
+        });
+      });
+    } else {
+      setActiveFundamental(0);
+    }
   </script>
 </body>
 </html>
