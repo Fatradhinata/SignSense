@@ -83,7 +83,7 @@
         </div>
       </div>
 
-      <div class="mx-auto mt-10 w-full max-w-[1440px] px-2 md:mt-12 md:px-6">
+      <div class="mx-auto mt-10 w-full px-0 md:mt-12">
         <div id="mentor-track" class="coverflow-stage"></div>
       </div>
 
@@ -311,7 +311,9 @@
   <script src="assets/kelas/indikator.js"></script>
   <script src="assets/kelas/sesi.js"></script>
   <script src="assets/kelas/mtf.js"></script>
-  <script src="assets/kelas/emas.js"></script>
+  <script src="assets/kelas/backtest.js"></script>
+  <script src="assets/kelas/intermarket.js"></script>
+  
   <script>
     renderHeader('home');
     renderFooter();
@@ -595,24 +597,27 @@
 
     function layoutCoverflow() {
       const w = window.innerWidth;
-      const isMobile = w < 768;
-      // Full-width 11-card fan: natural taper without squishing text
-      const maxSteps = isMobile ? 3 : 5;
-      const xSteps = isMobile ? [0, 122, 192, 238] : [0, 226, 398, 536, 646, 734];
-      const scales = [1, 0.88, 0.77, 0.67, 0.58, 0.5];
-      const angles = isMobile ? [0, 14, 21, 26] : [0, 13, 20, 25, 29, 32];
-      const opacities = isMobile ? [1, 0.9, 0.55, 0] : [1, 1, 0.96, 0.88, 0.72, 0.45];
+      // Cards visible per side: desktop 13 total, laptop 9, tablet 7, phone 5
+      const perSide = w >= 1400 ? 6 : w >= 1100 ? 4 : w >= 768 ? 3 : 2;
+      const rel = [0, 1, 1.72, 2.28, 2.72, 3.06, 3.32];
+      const scales = [1, 0.9, 0.8, 0.71, 0.63, 0.56, 0.5];
+      const angles = w >= 768 ? [0, 12, 18, 23, 27, 30, 32] : [0, 16, 22, 27];
+      const opacities = [1, 1, 0.97, 0.9, 0.78, 0.62, 0.45];
 
       const cards = track.querySelectorAll('.coverflow-card');
+      const cw = (cards[0] && cards[0].offsetWidth) || 320;
+      const half = Math.min(w / 2 - 16, 900);
+      const unit = Math.max(cw * 0.5, (half - cw * scales[perSide] * 0.5) / rel[perSide]);
+
       cards.forEach((card, i) => {
         const d = signedOffset(i, activeMentorIdx, total);
         const abs = Math.abs(d);
         const sign = d < 0 ? -1 : d > 0 ? 1 : 0;
-        const clamped = Math.min(abs, maxSteps);
-        const tx = sign * xSteps[clamped];
+        const clamped = Math.min(abs, perSide);
+        const tx = sign * rel[clamped] * unit;
         const sc = scales[clamped];
-        const ry = -sign * angles[clamped];
-        const op = abs > maxSteps ? 0 : opacities[clamped];
+        const ry = -sign * angles[Math.min(clamped, angles.length - 1)];
+        const op = abs > perSide ? 0 : opacities[clamped];
         const zi = 40 - abs * 6;
 
         card.style.transform = `translate(-50%, -50%) perspective(1200px) translateX(${tx}px) scale(${sc}) rotateY(${ry}deg)`;
