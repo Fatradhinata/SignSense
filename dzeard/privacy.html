@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy - DZEARD</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Geist', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'] },
+          colors: { obsidian: '#050505', surface: '#0E0E0E', elevated: '#151515' }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body class="bg-obsidian text-zinc-100 antialiased">
+  <div id="site-header"></div>
+
+  <main class="mx-auto max-w-3xl px-5 pt-28 pb-20 md:px-6 md:pt-32">
+    <p class="text-[12px] uppercase tracking-[0.18em] text-zinc-500">Legal · Diperbarui Desember 2026</p>
+    <h1 class="mt-2.5 text-[34px] font-medium tracking-[-0.03em] text-white md:text-[44px]">Privacy Policy</h1>
+    <p class="mt-4 text-[15px] leading-relaxed text-zinc-400">
+      Dokumen ini menjelaskan bagaimana Dzeard mengumpulkan, menyimpan, dan melindungi informasi yang kamu berikan saat menggunakan platform ini.
+    </p>
+
+    <div class="mt-10 space-y-8 border-t hairline pt-8 text-[15px] leading-[1.75] text-zinc-300">
+      <section>
+        <h2 class="text-[18px] font-medium text-white">1. Data yang Kami Kumpulkan</h2>
+        <p class="mt-2 text-zinc-400">Kami hanya mengumpulkan informasi dasar yang kamu kirim secara sukarela, seperti nama, alamat email, kode akun member, dan isi pesan melalui halaman Contact Us atau halaman Akses Member.</p>
+      </section>
+
+      <section>
+        <h2 class="text-[18px] font-medium text-white">2. Penyimpanan Progres Belajar</h2>
+        <p class="mt-2 text-zinc-400">Pada tahap Iterasi 1 ini, progres kelas, skor kuis, bookmark modul, serta draf formulir disimpan secara lokal di browser perangkatmu (<code class="text-zinc-200">localStorage</code>). Kamu dapat menghapus data tersebut kapan saja lewat tombol reset progres atau membersihkan data situs di browser.</p>
+      </section>
+
+      <section>
+        <h2 class="text-[18px] font-medium text-white">3. Penggunaan Informasi</h2>
+        <p class="mt-2 text-zinc-400">Informasi yang dikirim digunakan semata-mata untuk memproses akses member, membalas pertanyaan yang masuk melalui formulir kontak, dan meningkatkan kualitas materi edukasi Dzeard. Kami tidak menjual atau menyewakan data pribadimu kepada pihak ketiga.</p>
+      </section>
+
+      <section>
+        <h2 class="text-[18px] font-medium text-white">4. Layanan Pihak Ketiga</h2>
+        <p class="mt-2 text-zinc-400">Beberapa halaman menampilkan konten tertanam dari pihak ketiga seperti YouTube (video pembelajaran) dan TradingView (widget chart). Interaksi dengan layanan tersebut tunduk pada kebijakan privasi masing-masing penyedia.</p>
+      </section>
+
+      <section>
+        <h2 class="text-[18px] font-medium text-white">5. Kontak</h2>
+        <p class="mt-2 text-zinc-400">Jika memiliki pertanyaan terkait kebijakan privasi ini, silakan hubungi tim kami melalui halaman <a href="contact.html" class="text-zinc-200 underline decoration-zinc-600 underline-offset-4 hover:text-white">Contact Us</a>.</p>
+      </section>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="assets/data.js"></script>
+  <script src="assets/app.js"></script>
+  <script>
+    renderHeader('');
+    renderFooter();
+  </script>
+</body>
+</html>

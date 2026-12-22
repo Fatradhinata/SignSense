@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Terms of Service - DZEARD</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Geist', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'] },
+          colors: { obsidian: '#050505', surface: '#0E0E0E', elevated: '#151515' }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body class="bg-obsidian text-zinc-100 antialiased">
+  <div id="site-header"></div>
+
+  <main class="mx-auto max-w-3xl px-5 pt-28 pb-20 md:px-6 md:pt-32">
+    <p class="text-[12px] uppercase tracking-[0.18em] text-zinc-500">Legal · Diperbarui Desember 2026</p>
+    <h1 class="mt-2.5 text-[34px] font-medium tracking-[-0.03em] text-white md:text-[44px]">Terms of Service</h1>
+    <p class="mt-4 text-[15px] leading-relaxed text-zinc-400">
+      Dengan mengakses situs web Dzeard, kamu menyetujui syarat dan ketentuan penggunaan di bawah ini.
+    </p>
+
+    <div class="mt-10 space-y-8 border-t hairline pt-8 text-[15px] leading-[1.75] text-zinc-300">
+      <section>
+        <h2 class="text-[18px] font-medium text-white">1. Tujuan Edukasi</h2>
+        <p class="mt-2 text-zinc-400">Seluruh materi video, modul teks, kuis, artikel, dan alat bantu kalkulasi di Dzeard disusun hanya untuk tujuan edukasi literasi pasar dan manajemen risiko. Konten di platform ini bukan nasihat keuangan, ajakan bertransaksi, maupun jaminan keuntungan.</p>
+      </section>
+
+      <section>
+        <h2 class="text-[18px] font-medium text-white">2. Tanggung Jawab Pribadi</h2>
+        <p class="mt-2 text-zinc-400">Aktivitas di pasar finansial memiliki risiko kerugian. Setiap keputusan transaksi sepenuhnya menjadi tanggung jawab pribadi masing-masing pengguna.</p>
+      </section>
+
+      <section>
+        <h2 class="text-[18px] font-medium text-white">3. Hak Kekayaan Intelektual</h2>
+        <p class="mt-2 text-zinc-400">Seluruh teks kurikulum, struktur kelas, visual, dan materi pembelajaran di dalam Dzeard dilindungi hak cipta. Dilarang menggandakan, mendistribusikan ulang, atau memperjualbelikan ulang materi tanpa izin tertulis dari tim Dzeard.</p>
+      </section>
+
+      <section>
+        <h2 class="text-[18px] font-medium text-white">4. Akses Member</h2>
+        <p class="mt-2 text-zinc-400">Akses ke level lanjutan dan ruang komunitas diberikan berdasarkan status verifikasi admin. Dzeard berhak meninjau atau mencabut akses apabila ditemukan pelanggaran terhadap ketentuan penggunaan atau penyalahgunaan materi.</p>
+      </section>
+
+      <section>
+        <h2 class="text-[18px] font-medium text-white">5. Perubahan Ketentuan</h2>
+        <p class="mt-2 text-zinc-400">Syarat dan ketentuan ini dapat diperbarui sewaktu-waktu seiring pengembangan fitur platform. Versi terbaru akan selalu ditampilkan pada halaman ini.</p>
+      </section>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="assets/data.js"></script>
+  <script src="assets/app.js"></script>
+  <script>
+    renderHeader('');
+    renderFooter();
+  </script>
+</body>
+</html>

@@ -171,28 +171,110 @@ function renderFooter() {
   const el = document.getElementById('site-footer');
   if (!el) return;
   el.innerHTML = `
-    <footer class="border-t hairline py-12">
-      <div class="mx-auto flex max-w-6xl flex-col justify-between gap-6 px-5 md:flex-row md:items-center md:px-6">
-        <div>
-          <p class="text-[13px] font-semibold tracking-[0.22em] text-white">DZEARD</p>
-          <p class="mt-2 max-w-md text-[12px] leading-relaxed text-zinc-600">
-            Seluruh konten di Dzeard bersifat edukasi literasi pasar dan manajemen risiko, bukan nasihat keuangan maupun jaminan profit. Setiap keputusan transaksi menjadi tanggung jawab pribadi.
-          </p>
+    <footer class="relative overflow-hidden border-t hairline bg-[#050505] pt-14">
+      <div class="relative z-10 mx-auto max-w-6xl px-5 md:px-6">
+        <div class="flex flex-col justify-between gap-8 md:flex-row md:items-start">
+          <div>
+            <p class="text-[13px] font-semibold tracking-[0.22em] text-white">DZEARD</p>
+            <p class="mt-2.5 max-w-md text-[12px] leading-relaxed text-zinc-500">
+              Seluruh konten di Dzeard bersifat edukasi literasi pasar dan manajemen risiko, bukan nasihat keuangan maupun jaminan profit. Setiap keputusan transaksi menjadi tanggung jawab pribadi.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-x-10 gap-y-2.5 text-[12px] text-zinc-400 sm:grid-cols-3">
+            <a href="materi.html" class="transition hover:text-white">Materi</a>
+            <a href="tools.html" class="transition hover:text-white">Tools</a>
+            <a href="news.html" class="transition hover:text-white">News</a>
+            <a href="chart.html" class="transition hover:text-white">Chart</a>
+            <a href="blog.html" class="transition hover:text-white">Artikel</a>
+            <a href="contact.html" class="transition hover:text-white">Contact</a>
+            <a href="akses.html" class="transition hover:text-white">Akses Member</a>
+            <a href="privacy.html" class="transition hover:text-white">Privacy Policy</a>
+            <a href="terms.html" class="transition hover:text-white">Terms</a>
+          </div>
         </div>
-        <div class="flex flex-wrap gap-5 text-[12px] text-zinc-500">
-          <a href="materi.html" class="hover:text-zinc-300">Materi</a>
-          <a href="tools.html" class="hover:text-zinc-300">Tools</a>
-          <a href="news.html" class="hover:text-zinc-300">News</a>
-          <a href="chart.html" class="hover:text-zinc-300">Chart</a>
-          <a href="contact.html" class="hover:text-zinc-300">Contact</a>
-          <a href="blog.html" class="hover:text-zinc-300">Artikel</a>
-          <a href="akses.html" class="hover:text-zinc-300">Akses Member</a>
-          <a href="admin.html" class="hover:text-zinc-300">Admin</a>
-          <span>© 2026 Dzeard</span>
+
+        <div class="mt-10 flex flex-col justify-between gap-2 border-t hairline pt-5 text-[11px] text-zinc-600 sm:flex-row sm:items-center">
+          <span>© 2026 Dzeard. Seluruh hak cipta dilindungi.</span>
+          <a href="admin.html" class="transition hover:text-zinc-400">Admin</a>
         </div>
+      </div>
+
+      <!-- Large halftone dot DZEARD wordmark at bottom of footer -->
+      <div class="pointer-events-none relative mt-8 h-[110px] w-full overflow-hidden sm:h-[160px] md:h-[220px]">
+        <canvas id="footer-dzeard-dots" aria-hidden="true" class="block h-full w-full"></canvas>
+        <div class="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#050505] via-[#050505]/45 to-transparent"></div>
       </div>
     </footer>
   `;
+
+  mountFooterHalftone();
+}
+
+function mountFooterHalftone() {
+  const canvas = document.getElementById('footer-dzeard-dots');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  function draw() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rect = canvas.getBoundingClientRect();
+    const W = Math.max(300, Math.round(rect.width));
+    const H = Math.max(100, Math.round(rect.height));
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+
+    // Subtle background dot grid pattern matching hero texture
+    const bgStep = W < 640 ? 18 : 22;
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.045)';
+    for (let y = 8; y < H; y += bgStep) {
+      for (let x = 8; x < W; x += bgStep) {
+        ctx.beginPath();
+        ctx.arc(x, y, 0.9, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // Offscreen mask for giant bottom-cropped DZEARD serif wordmark
+    const off = document.createElement('canvas');
+    off.width = W;
+    off.height = H;
+    const octx = off.getContext('2d');
+    const fontSize = Math.min(W * 0.215, H * 1.48);
+    octx.fillStyle = '#FFFFFF';
+    octx.textAlign = 'center';
+    octx.textBaseline = 'bottom';
+    octx.font = `700 ${Math.round(fontSize)}px Georgia, "Times New Roman", serif`;
+    // Slightly cropped past the bottom edge for luxury editorial feel
+    octx.fillText('DZEARD', W / 2, H + fontSize * 0.22);
+
+    const imgData = octx.getImageData(0, 0, W, H).data;
+    const step = W < 640 ? 5 : 6;
+    for (let y = 0; y < H; y += step) {
+      for (let x = 0; x < W; x += step) {
+        const a = imgData[(y * W + x) * 4 + 3];
+        if (a > 90) {
+          const fadeY = 1 - Math.pow(y / H, 2.2) * 0.55;
+          const sheen = 0.28 + 0.45 * fadeY;
+          const r = (step * 0.34) * (0.65 + 0.35 * fadeY);
+          ctx.fillStyle = `rgba(244, 244, 245, ${sheen.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(x, y, r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+  }
+
+  draw();
+  let tmr;
+  window.addEventListener('resize', () => {
+    clearTimeout(tmr);
+    tmr = setTimeout(draw, 140);
+  });
 }
 
 // WebGL image hover color-reveal (monochrome default, smooth radial color + subtle ripple on hover)
