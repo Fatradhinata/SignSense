@@ -122,8 +122,8 @@
         </div>
 
         <div class="mt-14 text-center">
-          <a href="materi.html?module=Fundamental+%26+News" class="inline-flex items-center gap-2 rounded-full border hairline-strong bg-white/[0.04] px-6 py-2.5 text-[13px] font-medium text-white transition hover:bg-white hover:text-black">
-            Buka modul Fundamental lengkap &rarr;
+          <a href="kelas.html?id=yoga" class="inline-flex items-center gap-2 rounded-full border hairline-strong bg-white/[0.04] px-6 py-2.5 text-[13px] font-medium text-white transition hover:bg-white hover:text-black">
+            Buka kelas Fundamental lengkap &rarr;
           </a>
         </div>
       </div>
@@ -253,7 +253,7 @@
         </p>
 
         <div class="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
-          <a href="materi.html?module=SMC+%26+Teknikal" class="w-52 rounded-full border hairline-strong bg-[#0a0a0a]/90 px-6 py-3 text-[13px] font-medium text-zinc-200 backdrop-blur-md transition hover:border-white/40 hover:bg-white hover:text-black sm:w-auto">
+          <a href="kelas.html?id=dzeard" class="w-52 rounded-full border hairline-strong bg-[#0a0a0a]/90 px-6 py-3 text-[13px] font-medium text-zinc-200 backdrop-blur-md transition hover:border-white/40 hover:bg-white hover:text-black sm:w-auto">
             Mulai dari Nol
           </a>
           <a href="tools.html" class="w-52 rounded-full border hairline-strong bg-[#0a0a0a]/90 px-6 py-3 text-[13px] font-medium text-zinc-200 backdrop-blur-md transition hover:border-white/40 hover:bg-white hover:text-black sm:w-auto">
@@ -496,8 +496,10 @@
     const total = mentors.length;
     let activeMentorIdx = 0;
 
+    const kelasMap = { 'Dzeard': 'dzeard', 'Yoga': 'yoga', 'Ilham': 'ilham', 'Tim Dzeard': 'tim' };
     track.innerHTML = mentors.map((m, idx) => {
-      const targetUrl = `materi.html?module=${encodeURIComponent(m.module)}&lesson=${encodeURIComponent(m.lessonId || '')}&mentor=${encodeURIComponent(m.name)}&kelas=${encodeURIComponent(m.title)}`;
+      const kId = kelasMap[m.name] || 'dzeard';
+      const targetUrl = `kelas.html?id=${encodeURIComponent(kId)}`;
       return `
       <article data-idx="${idx}" data-url="${targetUrl}" class="coverflow-card flex cursor-pointer flex-col">
         <div class="relative aspect-[4/3] w-full overflow-hidden border-b hairline bg-obsidian">

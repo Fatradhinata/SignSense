@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kuis Level - DZEARD</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Geist', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'] },
+          colors: { obsidian: '#080808', surface: '#101010', elevated: '#161616' }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body class="bg-obsidian text-zinc-100">
+  <div id="site-header"></div>
+
+  <main class="mx-auto max-w-3xl px-5 pt-28 pb-16 md:px-6 md:pt-32 md:pb-24">
+    <div id="quiz-breadcrumb" class="flex flex-wrap items-center gap-2 text-[12px] text-zinc-500"></div>
+    <section id="quiz-stage" class="mt-6 rounded-2xl border hairline-strong bg-surface p-6 md:p-9"></section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="assets/data.js"></script>
+  <script src="assets/app.js"></script>
+  <script src="assets/kelas/dzeard.js"></script>
+  <script src="assets/kelas/yoga.js"></script>
+  <script src="assets/kelas/ilham.js"></script>
+  <script src="assets/kelas/tim.js"></script>
+  <script src="assets/kelas-core.js"></script>
+  <script>
+    renderHeader('materi');
+    renderFooter();
+
+    const params = new URLSearchParams(window.location.search);
+    const kelasId = params.get('kelas') || 'dzeard';
+    const levelId = params.get('level') || 'l1';
+    const kelas = dzGetKelas(kelasId) || dzGetAllKelas()[0];
+    const levelIndex = kelas ? kelas.levels.findIndex((l) => l.id === levelId) : -1;
+    const level = levelIndex !== -1 ? kelas.levels[levelIndex] : null;
+
+    const SECONDS_PER_Q = 20;
+    let state = {
+      phase: 'intro', // intro | active | feedback | result
+      qIndex: 0,
+      selected: null,
+      timeLeft: SECONDS_PER_Q,
+      score: 0,
+      correct: 0,
+      answers: [], // { q, opts, correctIdx, pickedIdx, why }
+      timer: null,
+    };
+
+    const stage = document.getElementById('quiz-stage');
+    const crumb = document.getElementById('quiz-breadcrumb');
+
+    function stopTimer() {
+      if (state.timer) {
+        clearInterval(state.timer);
+        state.timer = null;
+      }
+    }
+
+    function startQuiz() {
+      stopTimer();
+      state = {
+        phase: 'active',
+        qIndex: 0,
+        selected: null,
+        timeLeft: SECONDS_PER_Q,
+        score: 0,
+        correct: 0,
+        answers: [],
+        timer: null,
+      };
+      startTimer();
+      renderStage();
+    }
+
+    function startTimer() {
+      stopTimer();
+      state.timer = setInterval(() => {
+        if (state.phase !== 'active') {
+          stopTimer();
+          return;
+        }
+        state.timeLeft -= 1;
+        const el = document.getElementById('timer-text');
+        const bar = document.getElementById('timer-bar');
+        if (el) el.textContent = `${state.timeLeft} dtk`;
+        if (bar) bar.style.width = `${Math.max(0, (state.timeLeft / SECONDS_PER_Q) * 100)}%`;
+        if (state.timeLeft <= 0) {
+          stopTimer();
+          submitAnswer(-1);
+        }
+      }, 1000);
+    }
+
+    function submitAnswer(pickedIdx) {
+      if (state.phase !== 'active') return;
+      stopTimer();
+      const qObj = level.quiz.questions[state.qIndex];
+      const isRight = pickedIdx === qObj.a;
+      if (isRight) {
+        state.correct += 1;
+        // Speed-based score (600 base + up to 400 speed bonus)
+        const bonus = Math.round((Math.max(0, state.timeLeft) / SECONDS_PER_Q) * 400);
+        state.score += 600 + bonus;
+      }
+      state.selected = pickedIdx;
+      state.answers.push({
+        q: qObj.q,
+        opts: qObj.opts,
+        correctIdx: qObj.a,
+        pickedIdx,
+        why: qObj.why,
+        isRight,
+      });
+      state.phase = 'feedback';
+      renderStage();
+    }
+
+    function nextStep() {
+      if (state.qIndex + 1 < level.quiz.questions.length) {
+        state.qIndex += 1;
+        state.selected = null;
+        state.timeLeft = SECONDS_PER_Q;
+        state.phase = 'active';
+        startTimer();
+        renderStage();
+      } else {
+        const res = dzRecordQuizResult(
+          kelas.id,
+          level.id,
+          state.correct,
+          level.quiz.questions.length,
+          state.score,
+          level.quiz.passCorrect
+        );
+        state.passed = res.passed;
+        state.phase = 'result';
+        renderStage();
+      }
+    }
+
+    function renderStage() {
+      if (!kelas || !level) {
+        stage.innerHTML = `<h1 class="text-[22px] font-medium text-white">Kuis tidak ditemukan.</h1><a href="materi.html" class="mt-5 inline-flex rounded-full bg-white px-5 py-2.5 text-[13px] font-medium text-black">Kembali ke Daftar Kelas</a>`;
+        return;
+      }
+
+      document.title = `Kuis Level ${levelIndex + 1} - ${kelas.name} - DZEARD`;
+      crumb.innerHTML = `
+        <a href="materi.html" class="hover:text-white">Kelas</a>
+        <span>/</span>
+        <a href="kelas.html?id=${encodeURIComponent(kelas.id)}" class="hover:text-white">${escapeHtml(kelas.name)}</a>
+        <span>/</span>
+        <span class="text-zinc-300">Kuis Level ${levelIndex + 1}</span>
+      `;
+
+      const prog = dzLoadProgress();
+      const unlocked = dzIsQuizUnlocked(prog, kelas, levelIndex) || dzIsQuizPassed(prog, kelas.id, level.id);
+      if (!unlocked) {
+        stage.innerHTML = `
+          <p class="text-[11px] uppercase tracking-[0.16em] text-zinc-500">Terkunci</p>
+          <h1 class="mt-2 text-[26px] font-medium tracking-[-0.02em] text-white">Selesaikan seluruh modul Level ${levelIndex + 1} lebih dulu.</h1>
+          <p class="mt-3 text-[14px] text-zinc-400">Kuis tantangan akan terbuka otomatis setelah kamu menandai seluruh modul pada level ini selesai.</p>
+          <a href="kelas.html?id=${encodeURIComponent(kelas.id)}" class="mt-6 inline-flex rounded-full bg-white px-5 py-2.5 text-[13px] font-medium text-black hover:bg-zinc-200">Kembali ke Roadmap Kelas</a>
+        `;
+        return;
+      }
+
+      const qs = level.quiz.questions;
+
+      if (state.phase === 'intro') {
+        const hist = prog.quizHistory[dzQuizKey(kelas.id, level.id)];
+        stage.innerHTML = `
+          <p class="text-[11px] uppercase tracking-[0.16em] text-zinc-500">Kelas ${escapeHtml(kelas.name)} · Kuis Tantangan Level 0${levelIndex + 1}</p>
+          <h1 class="mt-2.5 text-[28px] font-medium tracking-[-0.03em] text-white md:text-[34px]">${escapeHtml(level.title)}</h1>
+          <p class="mt-3 text-[15px] leading-relaxed text-zinc-400">
+            Jawab ${qs.length} pertanyaan dengan waktu ${SECONDS_PER_Q} detik per soal. Raih minimal ${level.quiz.passCorrect} jawaban benar untuk lulus dan membuka level berikutnya.
+          </p>
+          <div class="mt-6 grid grid-cols-3 gap-3 border-y hairline py-5 text-center">
+            <div>
+              <p class="text-[11px] uppercase tracking-[0.12em] text-zinc-500">Jumlah Soal</p>
+              <p class="mt-1 text-[20px] font-medium text-white">${qs.length}</p>
+            </div>
+            <div>
+              <p class="text-[11px] uppercase tracking-[0.12em] text-zinc-500">Batas Lulus</p>
+              <p class="mt-1 text-[20px] font-medium text-white">${level.quiz.passCorrect}/${qs.length}</p>
+            </div>
+            <div>
+              <p class="text-[11px] uppercase tracking-[0.12em] text-zinc-500">Rekor Terbaik</p>
+              <p class="mt-1 text-[20px] font-medium text-white">${hist ? `${hist.bestCorrect}/${qs.length}` : '-'}</p>
+            </div>
+          </div>
+          <div class="mt-7 flex flex-wrap gap-3">
+            <button type="button" onclick="startQuiz()" class="rounded-full bg-white px-6 py-2.5 text-[13px] font-medium text-black transition hover:bg-zinc-200">Mulai Kuis</button>
+            <a href="kelas.html?id=${encodeURIComponent(kelas.id)}" class="rounded-full border hairline-strong px-6 py-2.5 text-[13px] text-zinc-300 transition hover:border-white/35 hover:text-white">Kembali</a>
+          </div>
+        `;
+        return;
+      }
+
+      if (state.phase === 'active' || state.phase === 'feedback') {
+        const qObj = qs[state.qIndex];
+        const progressPct = ((state.qIndex + (state.phase === 'feedback' ? 1 : 0)) / qs.length) * 100;
+        const labels = ['A', 'B', 'C', 'D'];
+
+        const optsHtml = qObj.opts.map((opt, idx) => {
+          let cls = 'hairline bg-obsidian text-zinc-200 hover:border-white/35 hover:bg-white/[0.03]';
+          let tag = '';
+          if (state.phase === 'feedback') {
+            if (idx === qObj.a) {
+              cls = 'border-white bg-white/[0.1] text-white';
+              tag = '<span class="text-[11px] uppercase tracking-[0.12em] text-white">Benar</span>';
+            } else if (idx === state.selected && idx !== qObj.a) {
+              cls = 'border-zinc-700 bg-obsidian text-zinc-500 line-through';
+              tag = '<span class="text-[11px] uppercase tracking-[0.12em] text-zinc-500">Pilihanmu</span>';
+            } else {
+              cls = 'hairline bg-obsidian text-zinc-600 opacity-60';
+            }
+          }
+          const action = state.phase === 'active' ? `onclick="submitAnswer(${idx})"` : 'disabled';
+          return `
+            <button type="button" ${action} class="flex w-full items-center justify-between gap-4 rounded-xl border px-4 py-3.5 text-left text-[14px] transition ${cls}">
+              <div class="flex items-start gap-3">
+                <span class="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded border hairline text-[11px] text-zinc-400">${labels[idx]}</span>
+                <span>${escapeHtml(opt)}</span>
+              </div>
+              ${tag}
+            </button>
+          `;
+        }).join('');
+
+        const fbHtml = state.phase === 'feedback' ? `
+          <div class="mt-6 rounded-xl border hairline-strong bg-obsidian p-5">
+            <p class="text-[11px] uppercase tracking-[0.14em] text-zinc-400">${state.selected === qObj.a ? 'Jawaban Tepat' : state.selected === -1 ? 'Waktu Habis' : 'Kurang Tepat'}</p>
+            <p class="mt-1.5 text-[14px] leading-relaxed text-zinc-200">${escapeHtml(qObj.why)}</p>
+          </div>
+          <div class="mt-5 flex justify-end">
+            <button type="button" onclick="nextStep()" class="rounded-full bg-white px-6 py-2.5 text-[13px] font-medium text-black transition hover:bg-zinc-200">
+              ${state.qIndex + 1 < qs.length ? 'Soal Berikutnya' : 'Lihat Hasil'}
+            </button>
+          </div>
+        ` : '';
+
+        stage.innerHTML = `
+          <div class="flex items-center justify-between text-[12px] text-zinc-400">
+            <span>Soal ${state.qIndex + 1} dari ${qs.length}</span>
+            <span id="timer-text" class="tabular-nums text-white">${state.timeLeft} dtk</span>
+          </div>
+          <div class="mt-2.5 h-1 w-full overflow-hidden rounded-full bg-white/[0.08]">
+            <div id="timer-bar" class="h-full rounded-full bg-white transition-all duration-300" style="width:${Math.max(0, (state.timeLeft / SECONDS_PER_Q) * 100)}%"></div>
+          </div>
+
+          <h2 class="mt-7 text-[21px] font-medium leading-snug tracking-[-0.02em] text-white md:text-[24px]">${escapeHtml(qObj.q)}</h2>
+
+          <div class="mt-6 space-y-2.5">${optsHtml}</div>
+          ${fbHtml}
+
+          <div class="mt-7 flex items-center justify-between border-t hairline pt-4 text-[12px] text-zinc-500">
+            <span>Skor sementara: <span class="text-zinc-200">${state.score}</span></span>
+            <span>Progres: ${Math.round(progressPct)}%</span>
+          </div>
+        `;
+        return;
+      }
+
+      if (state.phase === 'result') {
+        const nextLevel = kelas.levels[levelIndex + 1];
+        const nextHref = nextLevel
+          ? `modul.html?kelas=${encodeURIComponent(kelas.id)}&modul=${encodeURIComponent(nextLevel.modules[0].id)}`
+          : `materi.html`;
+        const nextLabel = nextLevel
+          ? `Mulai Level ${levelIndex + 2}`
+          : 'Kembali ke Daftar Kelas';
+
+        stage.innerHTML = `
+          <p class="text-[11px] uppercase tracking-[0.16em] text-zinc-500">${state.passed ? 'Lulus Evaluasi Level' : 'Belum Memenuhi Batas Lulus'}</p>
+          <h1 class="mt-2 text-[32px] font-medium tracking-[-0.03em] text-white">${state.correct}/${qs.length} Jawaban Benar</h1>
+          <p class="mt-2 text-[14px] text-zinc-400">
+            ${state.passed
+              ? (nextLevel ? `Level 0${levelIndex + 2} (${nextLevel.title}) sekarang sudah terbuka.` : `Selamat, seluruh level pada kelas ${kelas.name} telah selesai.`)
+              : `Dibutuhkan minimal ${level.quiz.passCorrect} jawaban benar untuk lulus. Ulas kembali pembahasannya lalu coba lagi.`}
+          </p>
+
+          <div class="mt-6 flex flex-wrap gap-6 border-y hairline py-4 text-[13px]">
+            <div><span class="text-zinc-500">Skor kecepatan: </span><span class="font-medium text-white">${state.score}</span></div>
+            <div><span class="text-zinc-500">Batas lulus: </span><span class="font-medium text-white">${level.quiz.passCorrect}/${qs.length}</span></div>
+          </div>
+
+          <div class="mt-6 space-y-3">
+            ${state.answers.map((ans, idx) => `
+              <div class="rounded-xl border hairline bg-obsidian p-4">
+                <div class="flex items-start justify-between gap-3">
+                  <p class="text-[13px] font-medium text-zinc-200">${idx + 1}. ${escapeHtml(ans.q)}</p>
+                  <span class="shrink-0 text-[11px] uppercase tracking-[0.12em] ${ans.isRight ? 'text-white' : 'text-zinc-500'}">${ans.isRight ? 'Benar' : 'Salah'}</span>
+                </div>
+                <p class="mt-2 text-[12px] text-zinc-400">Jawaban benar: ${escapeHtml(ans.opts[ans.correctIdx])}</p>
+                <p class="mt-1 text-[12px] leading-relaxed text-zinc-500">${escapeHtml(ans.why)}</p>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="mt-7 flex flex-wrap gap-3">
+            ${state.passed
+              ? `<a href="${nextHref}" class="rounded-full bg-white px-6 py-2.5 text-[13px] font-medium text-black hover:bg-zinc-200">${nextLabel}</a>`
+              : `<button type="button" onclick="startQuiz()" class="rounded-full bg-white px-6 py-2.5 text-[13px] font-medium text-black hover:bg-zinc-200">Ulangi Kuis</button>`
+            }
+            <a href="kelas.html?id=${encodeURIComponent(kelas.id)}" class="rounded-full border hairline-strong px-6 py-2.5 text-[13px] text-zinc-300 hover:border-white/35 hover:text-white">Lihat Roadmap Kelas</a>
+          </div>
+        `;
+      }
+    }
+
+    renderStage();
+  </script>
+</body>
+</html>

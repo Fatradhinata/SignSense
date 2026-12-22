@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Modul Belajar - DZEARD</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Geist', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'] },
+          colors: { obsidian: '#080808', surface: '#101010', elevated: '#161616' }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body class="bg-obsidian text-zinc-100">
+  <div id="site-header"></div>
+
+  <main class="mx-auto max-w-6xl px-5 pt-28 pb-16 md:px-6 md:pt-32 md:pb-24">
+    <div id="breadcrumb" class="flex flex-wrap items-center gap-2 text-[12px] text-zinc-500"></div>
+
+    <div class="mt-7 grid grid-cols-1 gap-8 lg:grid-cols-12">
+      <!-- Reader -->
+      <article class="rounded-2xl border hairline bg-surface p-6 md:p-10 lg:col-span-8">
+        <div id="reader-body"></div>
+      </article>
+
+      <!-- Sidebar Navigator -->
+      <aside class="space-y-5 lg:col-span-4">
+        <div id="level-nav" class="rounded-2xl border hairline bg-surface p-5"></div>
+        <div id="kelas-progress-side" class="rounded-2xl border hairline bg-surface p-5"></div>
+      </aside>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="assets/data.js"></script>
+  <script src="assets/app.js"></script>
+  <script src="assets/kelas/dzeard.js"></script>
+  <script src="assets/kelas/yoga.js"></script>
+  <script src="assets/kelas/ilham.js"></script>
+  <script src="assets/kelas/tim.js"></script>
+  <script src="assets/kelas-core.js"></script>
+  <script>
+    renderHeader('materi');
+    renderFooter();
+
+    const params = new URLSearchParams(window.location.search);
+    const kelasId = params.get('kelas') || 'dzeard';
+    const moduleId = params.get('modul') || '1-1';
+    const kelas = dzGetKelas(kelasId) || dzGetAllKelas()[0];
+    const found = kelas ? dzFindModule(kelas, moduleId) : null;
+
+    function renderBlocks(blocks) {
+      return (blocks || []).map((b) => {
+        if (b.t === 'h') {
+          return `<h2 class="mt-8 text-[20px] font-medium tracking-[-0.02em] text-white">${escapeHtml(b.x)}</h2>`;
+        }
+        if (b.t === 'points') {
+          const tag = b.ordered ? 'ol' : 'ul';
+          const listCls = b.ordered ? 'list-decimal' : 'list-disc';
+          const items = (b.items || []).map((it) => `<li class="pl-1">${escapeHtml(it)}</li>`).join('');
+          return `<${tag} class="mt-4 space-y-2.5 pl-5 text-[15px] leading-relaxed text-zinc-300 ${listCls}">${items}</${tag}>`;
+        }
+        if (b.t === 'note') {
+          return `
+            <div class="mt-6 rounded-xl border hairline-strong bg-obsidian p-5">
+              <p class="text-[11px] uppercase tracking-[0.14em] text-zinc-400">${escapeHtml(b.label || 'Catatan')}</p>
+              <p class="mt-2 text-[14px] leading-relaxed text-zinc-200">${escapeHtml(b.x)}</p>
+            </div>
+          `;
+        }
+        return `<p class="mt-4 text-[15px] leading-[1.75] text-zinc-300">${escapeHtml(b.x)}</p>`;
+      }).join('');
+    }
+
+    function completeAndGo(nextHref) {
+      if (!kelas || !found) return;
+      dzMarkModuleDone(kelas.id, found.level.id, found.mod.id);
+      window.location.href = nextHref;
+    }
+
+    function toggleBm() {
+      if (!kelas || !found) return;
+      const added = dzToggleBookmark(kelas.id, found.mod.id);
+      showToast(added ? 'Modul disimpan.' : 'Simpanan dihapus.');
+      renderReader();
+    }
+
+    function renderReader() {
+      if (!kelas || !found) {
+        document.getElementById('reader-body').innerHTML = `
+          <h1 class="text-[24px] font-medium text-white">Modul tidak ditemukan.</h1>
+          <a href="materi.html" class="mt-5 inline-flex rounded-full bg-white px-5 py-2.5 text-[13px] font-medium text-black">Kembali ke Daftar Kelas</a>
+        `;
+        return;
+      }
+
+      const { level, levelIndex, mod, modIndex } = found;
+      const prog = dzLoadProgress();
+      const done = dzIsModuleDone(prog, kelas.id, mod.id);
+      const bookmarked = dzIsBookmarked(prog, kelas.id, mod.id);
+      const unlocked = dzIsModuleUnlocked(prog, kelas, levelIndex, modIndex) || done;
+      const nextTarget = dzGetNextTargetInKelas(kelas, levelIndex, modIndex);
+      const stats = dzGetKelasStats(prog, kelas);
+
+      document.title = `${mod.title} - Kelas ${kelas.name} - DZEARD`;
+
+      document.getElementById('breadcrumb').innerHTML = `
+        <a href="materi.html" class="hover:text-white">Kelas</a>
+        <span>/</span>
+        <a href="kelas.html?id=${encodeURIComponent(kelas.id)}" class="hover:text-white">${escapeHtml(kelas.name)}</a>
+        <span>/</span>
+        <span class="text-zinc-300">Level ${levelIndex + 1}</span>
+      `;
+
+      if (!unlocked) {
+        document.getElementById('reader-body').innerHTML = `
+          <p class="text-[11px] uppercase tracking-[0.16em] text-zinc-500">Level ${levelIndex + 1} · Modul ${escapeHtml(mod.id)} · Terkunci</p>
+          <h1 class="mt-2.5 text-[28px] font-medium tracking-[-0.03em] text-white">${escapeHtml(mod.title)}</h1>
+          <p class="mt-3 text-[15px] leading-relaxed text-zinc-400">
+            Selesaikan modul sebelumnya dan lulus kuis level terkait untuk membuka modul ini.
+          </p>
+          <a href="kelas.html?id=${encodeURIComponent(kelas.id)}" class="mt-7 inline-flex rounded-full bg-white px-5 py-2.5 text-[13px] font-medium text-black hover:bg-zinc-200">
+            Kembali ke Roadmap Kelas
+          </a>
+        `;
+      } else {
+        document.getElementById('reader-body').innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b hairline pb-5">
+            <div class="text-[11px] uppercase tracking-[0.16em] text-zinc-500">
+              Level ${levelIndex + 1} · Modul ${escapeHtml(mod.id)} · ${escapeHtml(mod.time)}
+            </div>
+            <button type="button" onclick="toggleBm()" class="inline-flex items-center gap-1.5 rounded-full border ${bookmarked ? 'border-white/35 bg-white/[0.08] text-white' : 'hairline text-zinc-400 hover:text-white'} px-3.5 py-1.5 text-[12px] transition">
+              <span>${bookmarked ? 'Tersimpan' : 'Simpan Modul'}</span>
+            </button>
+          </div>
+
+          <h1 class="mt-6 text-[28px] font-medium leading-tight tracking-[-0.03em] text-white md:text-[36px]">${escapeHtml(mod.title)}</h1>
+          <p class="mt-3 text-[15px] leading-relaxed text-zinc-400">${escapeHtml(mod.desc)}</p>
+
+          <div class="mt-6">${renderBlocks(mod.blocks)}</div>
+
+          <div class="mt-10 flex flex-col justify-between gap-4 border-t hairline pt-6 sm:flex-row sm:items-center">
+            <div>
+              <p class="text-[11px] uppercase tracking-[0.14em] text-zinc-500">${done ? 'Modul sudah selesai' : 'Langkah selanjutnya'}</p>
+              <p class="mt-1 text-[14px] font-medium text-zinc-200">${escapeHtml(nextTarget.title)}</p>
+            </div>
+            <button type="button" onclick="completeAndGo('${nextTarget.href}')" class="inline-flex shrink-0 items-center justify-center rounded-full bg-white px-6 py-2.5 text-[13px] font-medium text-black transition hover:bg-zinc-200">
+              ${done ? escapeHtml(nextTarget.label) : 'Tandai Selesai & Lanjut'}
+            </button>
+          </div>
+        `;
+      }
+
+      // Sidebar level navigator
+      const quizUnlocked = dzIsQuizUnlocked(prog, kelas, levelIndex);
+      const quizPassed = dzIsQuizPassed(prog, kelas.id, level.id);
+      document.getElementById('level-nav').innerHTML = `
+        <p class="text-[11px] uppercase tracking-[0.16em] text-zinc-500">Level 0${levelIndex + 1} · ${escapeHtml(level.title)}</p>
+        <div class="mt-4 space-y-2">
+          ${level.modules.map((m, mi) => {
+            const mDone = dzIsModuleDone(prog, kelas.id, m.id);
+            const mCur = m.id === mod.id;
+            const mUnlocked = dzIsModuleUnlocked(prog, kelas, levelIndex, mi) || mDone;
+            const mHref = `modul.html?kelas=${encodeURIComponent(kelas.id)}&modul=${encodeURIComponent(m.id)}`;
+            if (!mUnlocked) {
+              return `<div class="rounded-xl border hairline bg-[#0B0B0B] px-3.5 py-2.5 text-[13px] text-zinc-600">${escapeHtml(m.id)} · ${escapeHtml(m.title)}</div>`;
+            }
+            return `
+              <a href="${mHref}" class="flex items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-[13px] transition ${
+                mCur ? 'border-white/35 bg-elevated text-white' : 'hairline bg-obsidian text-zinc-400 hover:border-white/20 hover:text-zinc-200'
+              }">
+                <span class="truncate">${escapeHtml(m.id)} · ${escapeHtml(m.title)}</span>
+                <span class="shrink-0 text-[11px] text-zinc-500">${mDone ? 'Selesai' : mCur ? 'Dibaca' : ''}</span>
+              </a>
+            `;
+          }).join('')}
+          ${quizUnlocked || quizPassed
+            ? `<a href="kuis.html?kelas=${encodeURIComponent(kelas.id)}&level=${encodeURIComponent(level.id)}" class="mt-2 flex items-center justify-between rounded-xl border border-white/25 bg-obsidian px-3.5 py-2.5 text-[13px] font-medium text-white hover:border-white/50">
+                <span>Kuis Level ${levelIndex + 1}</span>
+                <span class="text-[11px] text-zinc-400">${quizPassed ? 'Lulus' : 'Buka'}</span>
+              </a>`
+            : `<div class="mt-2 rounded-xl border border-dashed hairline px-3.5 py-2.5 text-[12px] text-zinc-600">Kuis Level ${levelIndex + 1} · Terkunci</div>`
+          }
+        </div>
+      `;
+
+      // Progress side
+      document.getElementById('kelas-progress-side').innerHTML = `
+        <p class="text-[11px] uppercase tracking-[0.16em] text-zinc-500">Progres Kelas ${escapeHtml(kelas.name)}</p>
+        <div class="mt-3 flex items-baseline justify-between">
+          <span class="text-[28px] font-medium tracking-[-0.03em] text-white">${stats.percent}%</span>
+          <span class="text-[12px] text-zinc-500">${stats.doneSteps}/${stats.totalSteps}</span>
+        </div>
+        <div class="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-white/[0.08]">
+          <div class="h-full rounded-full bg-white transition-all duration-500" style="width:${stats.percent}%"></div>
+        </div>
+        <a href="kelas.html?id=${encodeURIComponent(kelas.id)}" class="mt-4 inline-block text-[12px] text-zinc-400 hover:text-white">Lihat seluruh roadmap -&gt;</a>
+      `;
+    }
+
+    renderReader();
+  </script>
+</body>
+</html>

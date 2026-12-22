@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Roadmap Kelas - DZEARD</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Geist', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'] },
+          colors: { obsidian: '#080808', surface: '#101010', elevated: '#161616' }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body class="bg-obsidian text-zinc-100">
+  <div id="site-header"></div>
+
+  <main class="mx-auto max-w-6xl px-5 pt-28 pb-16 md:px-6 md:pt-32 md:pb-24">
+    <a href="materi.html" class="inline-flex items-center gap-2 text-[13px] text-zinc-400 transition hover:text-white">
+      <span>&lt;-</span>
+      <span>Kembali ke Daftar Kelas</span>
+    </a>
+
+    <div id="kelas-header" class="mt-6 border-b hairline pb-8"></div>
+
+    <div class="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12">
+      <!-- Vertical Level Timeline -->
+      <div id="levels-container" class="space-y-10 lg:col-span-8"></div>
+
+      <!-- Right Sidebar -->
+      <aside class="space-y-5 lg:col-span-4">
+        <div class="rounded-2xl border hairline bg-surface p-5">
+          <label for="search-modul" class="text-[11px] uppercase tracking-[0.16em] text-zinc-500">Cari Modul di Kelas Ini</label>
+          <input id="search-modul" type="text" placeholder="Cari judul atau topik..." class="mt-3 w-full rounded-xl border hairline bg-obsidian px-3.5 py-2.5 text-[13px] text-white placeholder-zinc-600 outline-none transition focus:border-white/35" />
+        </div>
+
+        <div id="kelas-progress-card" class="rounded-2xl border hairline bg-surface p-5"></div>
+
+        <div class="rounded-2xl border hairline bg-surface p-5">
+          <p class="text-[11px] uppercase tracking-[0.16em] text-zinc-500">Pindah Kelas</p>
+          <div id="kelas-switcher" class="mt-3 space-y-2"></div>
+        </div>
+
+        <div class="rounded-2xl border hairline bg-surface p-5">
+          <p class="text-[11px] uppercase tracking-[0.16em] text-zinc-500">Tools</p>
+          <div class="mt-3 space-y-2">
+            <a href="chart.html" class="flex items-center justify-between rounded-xl border hairline bg-obsidian px-3.5 py-2.5 text-[13px] text-zinc-300 hover:border-white/25 hover:text-white">
+              <span>Chart Live</span><span class="text-zinc-600">-&gt;</span>
+            </a>
+            <a href="news.html" class="flex items-center justify-between rounded-xl border hairline bg-obsidian px-3.5 py-2.5 text-[13px] text-zinc-300 hover:border-white/25 hover:text-white">
+              <span>Kalender News</span><span class="text-zinc-600">-&gt;</span>
+            </a>
+            <a href="tools.html" class="flex items-center justify-between rounded-xl border hairline bg-obsidian px-3.5 py-2.5 text-[13px] text-zinc-300 hover:border-white/25 hover:text-white">
+              <span>Kalkulator Lot</span><span class="text-zinc-600">-&gt;</span>
+            </a>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="assets/data.js"></script>
+  <script src="assets/app.js"></script>
+  <script src="assets/kelas/dzeard.js"></script>
+  <script src="assets/kelas/yoga.js"></script>
+  <script src="assets/kelas/ilham.js"></script>
+  <script src="assets/kelas/tim.js"></script>
+  <script src="assets/kelas-core.js"></script>
+  <script>
+    renderHeader('materi');
+    renderFooter();
+
+    const params = new URLSearchParams(window.location.search);
+    const kelasId = params.get('id') || 'dzeard';
+    const kelas = dzGetKelas(kelasId) || dzGetAllKelas()[0];
+    let searchQuery = '';
+
+    if (kelas) {
+      document.title = `Kelas ${kelas.name}: ${kelas.title} - DZEARD`;
+    }
+
+    function renderStarSvg(filled) {
+      return filled
+        ? '<svg class="h-4 w-4 text-white" viewBox="0 0 24 24" fill="currentColor"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>'
+        : '<svg class="h-4 w-4 text-zinc-600 hover:text-zinc-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>';
+    }
+
+    function handleToggleBookmark(ev, kId, mId) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      const added = dzToggleBookmark(kId, mId);
+      showToast(added ? 'Modul disimpan ke daftar tersimpan.' : 'Modul dihapus dari daftar tersimpan.');
+      renderPage();
+    }
+
+    function renderPage() {
+      if (!kelas) return;
+      const prog = dzLoadProgress();
+      const stats = dzGetKelasStats(prog, kelas);
+
+      // Header
+      document.getElementById('kelas-header').innerHTML = `
+        <div class="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+          <div class="flex items-start gap-5">
+            <img src="${escapeHtml(kelas.image)}" alt="Kelas ${escapeHtml(kelas.name)}" class="hidden h-20 w-28 shrink-0 rounded-xl border hairline object-cover grayscale sm:block" />
+            <div>
+              <p class="text-[12px] uppercase tracking-[0.16em] text-zinc-500">Kelas ${escapeHtml(kelas.name)} · ${escapeHtml(kelas.role)}</p>
+              <h1 class="mt-2 text-[30px] font-medium tracking-[-0.03em] text-white md:text-[42px]">${escapeHtml(kelas.title)}</h1>
+              <p class="mt-2.5 max-w-2xl text-[14px] leading-relaxed text-zinc-400">${escapeHtml(kelas.desc)}</p>
+            </div>
+          </div>
+          <div class="shrink-0 text-left md:text-right">
+            <p class="text-[11px] uppercase tracking-[0.14em] text-zinc-500">Total Kurikulum</p>
+            <p class="mt-1 text-[14px] font-medium text-zinc-200">${kelas.levels.length} Level · ${stats.totalModules} Modul · ${stats.totalQuizzes} Kuis</p>
+          </div>
+        </div>
+      `;
+
+      // Levels timeline
+      const q = searchQuery.trim().toLowerCase();
+      document.getElementById('levels-container').innerHTML = kelas.levels.map((level, li) => {
+        const levelUnlocked = dzIsLevelUnlocked(prog, kelas, li);
+        const quizUnlocked = dzIsQuizUnlocked(prog, kelas, li);
+        const quizPassed = dzIsQuizPassed(prog, kelas.id, level.id);
+        const quizHist = prog.quizHistory[dzQuizKey(kelas.id, level.id)];
+        const doneInLevel = level.modules.filter((m) => dzIsModuleDone(prog, kelas.id, m.id)).length;
+
+        const filteredMods = level.modules
+          .map((mod, mi) => ({ mod, mi }))
+          .filter(({ mod }) => !q || mod.title.toLowerCase().includes(q) || mod.desc.toLowerCase().includes(q));
+
+        const levelStateText = quizPassed
+          ? 'Selesai'
+          : levelUnlocked
+          ? 'Aktif'
+          : 'Terkunci';
+
+        const modRowsHtml = filteredMods.map(({ mod, mi }) => {
+          const done = dzIsModuleDone(prog, kelas.id, mod.id);
+          const unlocked = dzIsModuleUnlocked(prog, kelas, li, mi);
+          const bookmarked = dzIsBookmarked(prog, kelas.id, mod.id);
+          const href = `modul.html?kelas=${encodeURIComponent(kelas.id)}&modul=${encodeURIComponent(mod.id)}`;
+
+          const rowStatus = done ? 'Selesai' : unlocked ? 'Lanjut' : 'Terkunci';
+          const dotClass = done
+            ? 'bg-white border-white'
+            : unlocked
+            ? 'bg-obsidian border-white'
+            : 'bg-obsidian border-zinc-700';
+
+          const inner = `
+            <div class="flex items-start justify-between gap-4">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2.5 text-[11px] uppercase tracking-[0.12em] ${done || unlocked ? 'text-zinc-500' : 'text-zinc-600'}">
+                  <span>Modul ${escapeHtml(mod.id)}</span>
+                  <span>·</span>
+                  <span>${escapeHtml(mod.time)}</span>
+                </div>
+                <h3 class="mt-1.5 text-[16px] font-medium tracking-[-0.015em] ${unlocked || done ? 'text-white' : 'text-zinc-500'}">${escapeHtml(mod.title)}</h3>
+                <p class="mt-1 text-[13px] leading-relaxed ${unlocked || done ? 'text-zinc-400' : 'text-zinc-600'}">${escapeHtml(mod.desc)}</p>
+              </div>
+              <div class="flex shrink-0 items-center gap-3 pt-0.5">
+                <button type="button" aria-label="Simpan modul" onclick="handleToggleBookmark(event, '${escapeHtml(kelas.id)}', '${escapeHtml(mod.id)}')" class="p-1 transition">
+                  ${renderStarSvg(bookmarked)}
+                </button>
+                <span class="rounded-full border px-2.5 py-0.5 text-[11px] ${
+                  done
+                    ? 'border-white/30 bg-white/[0.08] text-white'
+                    : unlocked
+                    ? 'border-white/25 bg-transparent text-zinc-200'
+                    : 'border-white/10 bg-transparent text-zinc-600'
+                }">${rowStatus}</span>
+              </div>
+            </div>
+          `;
+
+          return `
+            <div class="relative pl-8">
+              <span class="absolute left-0 top-6 h-2.5 w-2.5 rounded-full border-2 ${dotClass}"></span>
+              ${unlocked || done
+                ? `<a href="${href}" class="block rounded-2xl border ${done ? 'hairline bg-surface/70' : 'hairline-strong bg-surface'} p-5 transition hover:border-white/35">${inner}</a>`
+                : `<div class="rounded-2xl border hairline bg-[#0B0B0B] p-5 opacity-70">${inner}</div>`
+              }
+            </div>
+          `;
+        }).join('');
+
+        const quizHref = `kuis.html?kelas=${encodeURIComponent(kelas.id)}&level=${encodeURIComponent(level.id)}`;
+        const quizMeta = quizPassed
+          ? `Lulus · Terbaik ${quizHist ? quizHist.bestCorrect : level.quiz.passCorrect}/${level.quiz.questions.length}`
+          : quizUnlocked
+          ? `Terbuka · Minimal ${level.quiz.passCorrect}/${level.quiz.questions.length} benar`
+          : `Selesaikan seluruh modul Level ${li + 1} terlebih dahulu`;
+
+        const quizCardHtml = (!q || 'kuis tantangan'.includes(q)) ? `
+          <div class="relative pl-8">
+            <span class="absolute left-0 top-6 h-2.5 w-2.5 rounded-full border-2 ${quizPassed ? 'bg-white border-white' : quizUnlocked ? 'bg-white/20 border-white' : 'bg-obsidian border-zinc-700'}"></span>
+            ${quizUnlocked || quizPassed
+              ? `<a href="${quizHref}" class="block rounded-2xl border ${quizPassed ? 'border-white/25 bg-elevated/70' : 'border-white/40 bg-elevated'} p-5 transition hover:border-white/65">
+                  <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+                    <div>
+                      <p class="text-[11px] uppercase tracking-[0.14em] text-zinc-400">Kuis Tantangan Level ${li + 1}</p>
+                      <h3 class="mt-1 text-[16px] font-medium text-white">${escapeHtml(level.title)}</h3>
+                      <p class="mt-1 text-[13px] text-zinc-400">${quizMeta}</p>
+                    </div>
+                    <span class="inline-flex shrink-0 items-center justify-center rounded-full ${quizPassed ? 'border border-white/25 px-4 py-2 text-[12px] text-white' : 'bg-white px-5 py-2 text-[12px] font-medium text-black'}">
+                      ${quizPassed ? 'Ulangi Kuis' : 'Mulai Kuis'}
+                    </span>
+                  </div>
+                </a>`
+              : `<div class="rounded-2xl border border-dashed hairline bg-[#0A0A0A] p-5 opacity-65">
+                  <p class="text-[11px] uppercase tracking-[0.14em] text-zinc-600">Kuis Tantangan Level ${li + 1} · Terkunci</p>
+                  <h3 class="mt-1 text-[15px] font-medium text-zinc-500">${escapeHtml(level.title)}</h3>
+                  <p class="mt-1 text-[12px] text-zinc-600">${quizMeta}</p>
+                </div>`
+            }
+          </div>
+        ` : '';
+
+        return `
+          <section class="relative">
+            <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <p class="text-[11px] uppercase tracking-[0.16em] ${levelUnlocked ? 'text-zinc-400' : 'text-zinc-600'}">Level 0${li + 1} · ${levelStateText}</p>
+                <h2 class="mt-1 text-[22px] font-medium tracking-[-0.02em] ${levelUnlocked ? 'text-white' : 'text-zinc-500'}">${escapeHtml(level.title)}</h2>
+                <p class="mt-1 text-[13px] ${levelUnlocked ? 'text-zinc-400' : 'text-zinc-600'}">${escapeHtml(level.desc)}</p>
+              </div>
+              <span class="text-[12px] text-zinc-500">${doneInLevel}/${level.modules.length} modul</span>
+            </div>
+
+            <div class="relative space-y-3.5 before:absolute before:bottom-6 before:left-[4px] before:top-6 before:w-px before:bg-white/[0.12]">
+              ${modRowsHtml}
+              ${quizCardHtml}
+            </div>
+          </section>
+        `;
+      }).join('');
+
+      // Progress card
+      document.getElementById('kelas-progress-card').innerHTML = `
+        <p class="text-[11px] uppercase tracking-[0.16em] text-zinc-500">Progres Kelas</p>
+        <div class="mt-3 flex items-baseline justify-between">
+          <span class="text-[32px] font-medium tracking-[-0.03em] text-white">${stats.percent}%</span>
+          <span class="text-[12px] text-zinc-500">${stats.doneSteps}/${stats.totalSteps} tahap</span>
+        </div>
+        <div class="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-white/[0.08]">
+          <div class="h-full rounded-full bg-white transition-all duration-500" style="width:${stats.percent}%"></div>
+        </div>
+        <p class="mt-3 text-[12px] text-zinc-500">${stats.doneModules}/${stats.totalModules} modul selesai · ${stats.passedQuizzes}/${stats.totalQuizzes} kuis lulus</p>
+      `;
+
+      // Switcher
+      document.getElementById('kelas-switcher').innerHTML = dzGetAllKelas().map((k) => {
+        const s = dzGetKelasStats(prog, k);
+        const active = k.id === kelas.id;
+        return `
+          <a href="kelas.html?id=${encodeURIComponent(k.id)}" class="flex items-center justify-between rounded-xl border px-3.5 py-2.5 text-[13px] transition ${
+            active ? 'border-white/35 bg-elevated text-white' : 'hairline bg-obsidian text-zinc-400 hover:border-white/20 hover:text-zinc-200'
+          }">
+            <span>${escapeHtml(k.name)}</span>
+            <span class="text-[11px] text-zinc-500">${s.percent}%</span>
+          </a>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('search-modul').addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      renderPage();
+    });
+
+    renderPage();
+  </script>
+</body>
+</html>
