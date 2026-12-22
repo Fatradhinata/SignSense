@@ -449,5 +449,4 @@ body.is-scrolled .silk-hero-canvas {
 
 .tk-word {
   display: inline-block;
-  will-change: transform, opacity, filter;
 }

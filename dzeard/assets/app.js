@@ -136,9 +136,9 @@ function mountSilkWebGL(canvas, opts) {
   function resize() {
     // Low internal resolution + CSS blur = buttery 60fps silk with tiny GPU load
     const rect = canvas.getBoundingClientRect();
-    const scale = 0.42;
-    canvas.width = Math.max(120, Math.round(rect.width * scale));
-    canvas.height = Math.max(48, Math.round(rect.height * scale));
+    const scale = 0.34;
+    canvas.width = Math.max(96, Math.round(rect.width * scale));
+    canvas.height = Math.max(36, Math.round(rect.height * scale));
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.uniform2f(uRes, canvas.width, canvas.height);
   }
@@ -361,15 +361,48 @@ function mountImageHoverColorWebGL(canvas, imgSrc, containerEl) {
   let curMouse = { x: 0.5, y: 0.5 };
   let targetHover = 0;
   let curHover = 0;
+  let rafId = null;
+
+  function drawFrame(now) {
+    if (!loaded) return;
+    gl.uniform2f(uMouse, curMouse.x, curMouse.y);
+    gl.uniform1f(uHover, curHover);
+    gl.uniform1f(uTime, now * 0.001);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  }
 
   function resize() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    // Cap internal resolution for smooth mobile GPU performance
+    const scale = window.innerWidth < 768 ? 0.65 : 0.85;
     const rect = canvas.getBoundingClientRect();
-    canvas.width = Math.max(200, Math.round(rect.width * dpr));
-    canvas.height = Math.max(120, Math.round(rect.height * dpr));
+    canvas.width = Math.max(180, Math.round(rect.width * scale));
+    canvas.height = Math.max(100, Math.round(rect.height * scale));
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.uniform2f(uRes, canvas.width, canvas.height);
     gl.uniform2f(uImgRes, imgW, imgH);
+    drawFrame(performance.now());
+  }
+
+  function startLoop() {
+    if (rafId !== null) return;
+    rafId = window.requestAnimationFrame(tick);
+  }
+
+  function tick(now) {
+    curMouse.x += (targetMouse.x - curMouse.x) * 0.14;
+    curMouse.y += (targetMouse.y - curMouse.y) * 0.14;
+    curHover += (targetHover - curHover) * 0.1;
+    drawFrame(now);
+
+    // Stop rendering completely once pointer left and fade finished (0% idle GPU load!)
+    const stillMoving = Math.abs(targetMouse.x - curMouse.x) > 0.001 || Math.abs(targetMouse.y - curMouse.y) > 0.001;
+    if (targetHover === 0 && curHover < 0.004 && !stillMoving) {
+      curHover = 0;
+      drawFrame(now);
+      rafId = null;
+      return;
+    }
+    rafId = window.requestAnimationFrame(tick);
   }
 
   const img = new Image();
@@ -394,38 +427,26 @@ function mountImageHoverColorWebGL(canvas, imgSrc, containerEl) {
   host.addEventListener('pointerenter', (e) => {
     targetHover = 1;
     updatePointer(e.clientX, e.clientY);
+    startLoop();
   });
   host.addEventListener('pointermove', (e) => {
     targetHover = 1;
     updatePointer(e.clientX, e.clientY);
+    startLoop();
   });
   host.addEventListener('pointerleave', () => {
     targetHover = 0;
+    startLoop();
   });
 
   resize();
   let tmr;
   window.addEventListener('resize', () => {
     clearTimeout(tmr);
-    tmr = setTimeout(resize, 120);
+    tmr = setTimeout(resize, 160);
   });
 
-  let rafId = null;
-  function tick(now) {
-    curMouse.x += (targetMouse.x - curMouse.x) * 0.1;
-    curMouse.y += (targetMouse.y - curMouse.y) * 0.1;
-    curHover += (targetHover - curHover) * 0.08;
-    if (loaded) {
-      gl.uniform2f(uMouse, curMouse.x, curMouse.y);
-      gl.uniform1f(uHover, curHover);
-      gl.uniform1f(uTime, now * 0.001);
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-    }
-    rafId = window.requestAnimationFrame(tick);
-  }
-  rafId = window.requestAnimationFrame(tick);
-
-  return { stop: () => { if (rafId) cancelAnimationFrame(rafId); } };
+  return { stop: () => { if (rafId !== null) { cancelAnimationFrame(rafId); rafId = null; } } };
 }
 
 function initFadeUp() {
