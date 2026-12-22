@@ -253,7 +253,7 @@
         </p>
 
         <div class="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
-          <a href="kelas.html?id=dzeard" class="w-52 rounded-full border hairline-strong bg-[#0a0a0a]/90 px-6 py-3 text-[13px] font-medium text-zinc-200 backdrop-blur-md transition hover:border-white/40 hover:bg-white hover:text-black sm:w-auto">
+          <a href="kelas.html?id=dasar" class="w-52 rounded-full border hairline-strong bg-[#0a0a0a]/90 px-6 py-3 text-[13px] font-medium text-zinc-200 backdrop-blur-md transition hover:border-white/40 hover:bg-white hover:text-black sm:w-auto">
             Mulai dari Nol
           </a>
           <a href="tools.html" class="w-52 rounded-full border hairline-strong bg-[#0a0a0a]/90 px-6 py-3 text-[13px] font-medium text-zinc-200 backdrop-blur-md transition hover:border-white/40 hover:bg-white hover:text-black sm:w-auto">
@@ -302,6 +302,16 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
   <script src="assets/data.js"></script>
   <script src="assets/app.js"></script>
+  <script src="assets/kelas/dasar.js"></script>
+  <script src="assets/kelas/dzeard.js"></script>
+  <script src="assets/kelas/yoga.js"></script>
+  <script src="assets/kelas/ilham.js"></script>
+  <script src="assets/kelas/tim.js"></script>
+  <script src="assets/kelas/priceaction.js"></script>
+  <script src="assets/kelas/indikator.js"></script>
+  <script src="assets/kelas/sesi.js"></script>
+  <script src="assets/kelas/mtf.js"></script>
+  <script src="assets/kelas/emas.js"></script>
   <script>
     renderHeader('home');
     renderFooter();
@@ -526,7 +536,15 @@
     const track = document.getElementById('mentor-track');
     const dotsWrap = document.getElementById('mentor-dots');
     const unlocked = isMemberUnlocked(store);
-    const mentors = store.mentors || [];
+    const mentors = (window.DZ_KELAS || []).map((k, i) => ({
+      kelasId: k.id,
+      name: k.name,
+      title: k.title,
+      initials: String(i).padStart(2, '0'),
+      sessions: `${k.levels.length} Level`,
+      members: k.members || 0,
+      image: k.image,
+    }));
     const total = mentors.length;
     let activeMentorIdx = 0;
 

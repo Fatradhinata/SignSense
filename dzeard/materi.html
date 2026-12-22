@@ -86,10 +86,16 @@
 
   <script src="assets/data.js"></script>
   <script src="assets/app.js"></script>
+  <script src="assets/kelas/dasar.js"></script>
   <script src="assets/kelas/dzeard.js"></script>
   <script src="assets/kelas/yoga.js"></script>
   <script src="assets/kelas/ilham.js"></script>
   <script src="assets/kelas/tim.js"></script>
+  <script src="assets/kelas/priceaction.js"></script>
+  <script src="assets/kelas/indikator.js"></script>
+  <script src="assets/kelas/sesi.js"></script>
+  <script src="assets/kelas/mtf.js"></script>
+  <script src="assets/kelas/emas.js"></script>
   <script src="assets/kelas-core.js"></script>
   <script>
     renderHeader('materi');
@@ -166,7 +172,7 @@
               <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent"></div>
               <div class="absolute bottom-3 left-4 right-4 flex items-end justify-between">
                 <div>
-                  <p class="text-[11px] uppercase tracking-[0.14em] text-zinc-300">Kelas 0${idx + 1}</p>
+                  <p class="text-[11px] uppercase tracking-[0.14em] text-zinc-300">Kelas ${String(idx + 1).padStart(2, '0')}</p>
                   <p class="text-[18px] font-medium tracking-[-0.02em] text-white">${escapeHtml(k.name)}</p>
                 </div>
                 <span class="text-[11px] uppercase tracking-[0.12em] ${statusClass}">${statusLabel}</span>
