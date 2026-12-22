@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin CMS & Unlock — DZEARD</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Geist', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'] },
+          colors: { obsidian: '#080808', surface: '#101010', elevated: '#161616' }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body class="bg-obsidian text-zinc-100">
+  <div id="site-header"></div>
+
+  <main class="mx-auto max-w-6xl px-5 py-16 md:px-6 md:py-20">
+    <div class="flex flex-col justify-between gap-5 border-b hairline pb-8 md:flex-row md:items-end">
+      <div>
+        <p class="text-[12px] uppercase tracking-[0.18em] text-zinc-500">Admin Dashboard · Level 0</p>
+        <h1 class="mt-2.5 text-[34px] font-medium tracking-[-0.03em] text-white md:text-[44px]">CMS &amp; Member Unlock.</h1>
+        <p class="mt-2 max-w-xl text-[14px] text-zinc-400">Kelola verifikasi deposit member, artikel blog SEO/GEO, dan daftar video materi tanpa perlu menyentuh kode.</p>
+      </div>
+      <button onclick="doReset()" class="w-fit rounded-full border hairline px-4 py-2 text-[12px] text-zinc-400 hover:border-white/30 hover:text-white">Reset Data Demo</button>
+    </div>
+
+    <!-- Stats -->
+    <div id="admin-stats" class="mt-8 grid grid-cols-2 gap-3 md:grid-cols-4"></div>
+
+    <!-- Tabs -->
+    <div class="mt-8 flex gap-2 overflow-x-auto pb-2 no-scrollbar">
+      <button onclick="switchAdmin('members')" data-t="members" class="adm-tab shrink-0 rounded-full border border-white bg-white px-4 py-2 text-[13px] font-medium text-black">Verifikasi Member</button>
+      <button onclick="switchAdmin('articles')" data-t="articles" class="adm-tab shrink-0 rounded-full border hairline bg-surface px-4 py-2 text-[13px] text-zinc-400 hover:text-white">CMS Blog &amp; News</button>
+      <button onclick="switchAdmin('lessons')" data-t="lessons" class="adm-tab shrink-0 rounded-full border hairline bg-surface px-4 py-2 text-[13px] text-zinc-400 hover:text-white">CMS Materi Video</button>
+      <button onclick="switchAdmin('config')" data-t="config" class="adm-tab shrink-0 rounded-full border hairline bg-surface px-4 py-2 text-[13px] text-zinc-400 hover:text-white">Pengaturan Link</button>
+    </div>
+
+    <div id="admin-body" class="mt-6"></div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="assets/data.js"></script>
+  <script src="assets/app.js"></script>
+  <script>
+    renderHeader('admin');
+    renderFooter();
+
+    let activeTab = 'members';
+
+    function renderStats() {
+      const s = loadStore();
+      const pending = s.members.filter((m) => m.status === 'PENDING').length;
+      const unlocked = s.members.filter((m) => m.status === 'UNLOCKED').length;
+      document.getElementById('admin-stats').innerHTML = `
+        <div class="rounded-2xl border hairline bg-surface p-5"><p class="text-[11px] uppercase tracking-[0.12em] text-zinc-500">Menunggu Unlock</p><p class="mt-2 text-[28px] font-medium text-white tabular">${pending}</p></div>
+        <div class="rounded-2xl border hairline bg-surface p-5"><p class="text-[11px] uppercase tracking-[0.12em] text-zinc-500">Member Unlocked</p><p class="mt-2 text-[28px] font-medium text-white tabular">${unlocked}</p></div>
+        <div class="rounded-2xl border hairline bg-surface p-5"><p class="text-[11px] uppercase tracking-[0.12em] text-zinc-500">Artikel Blog</p><p class="mt-2 text-[28px] font-medium text-white tabular">${s.articles.length}</p></div>
+        <div class="rounded-2xl border hairline bg-surface p-5"><p class="text-[11px] uppercase tracking-[0.12em] text-zinc-500">Materi Video</p><p class="mt-2 text-[28px] font-medium text-white tabular">${s.lessons.length}</p></div>
+      `;
+    }
+
+    function switchAdmin(t) {
+      activeTab = t;
+      document.querySelectorAll('.adm-tab').forEach((b) => {
+        if (b.dataset.t === t) b.className = 'adm-tab shrink-0 rounded-full border border-white bg-white px-4 py-2 text-[13px] font-medium text-black';
+        else b.className = 'adm-tab shrink-0 rounded-full border hairline bg-surface px-4 py-2 text-[13px] text-zinc-400 hover:text-white';
+      });
+      renderBody();
+    }
+
+    function renderBody() {
+      renderStats();
+      const s = loadStore();
+      const el = document.getElementById('admin-body');
+
+      if (activeTab === 'members') {
+        el.innerHTML = `
+          <div class="overflow-hidden rounded-2xl border hairline bg-surface">
+            <div class="overflow-x-auto">
+              <table class="w-full min-w-[640px] text-left text-[13px]">
+                <thead class="border-b hairline text-[11px] uppercase tracking-[0.12em] text-zinc-500">
+                  <tr>
+                    <th class="px-5 py-3.5">Member</th>
+                    <th class="px-5 py-3.5">Broker UID</th>
+                    <th class="px-5 py-3.5">Deposit</th>
+                    <th class="px-5 py-3.5">Status</th>
+                    <th class="px-5 py-3.5 text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-white/[0.06]">
+                  ${s.members.map((m) => `
+                    <tr>
+                      <td class="px-5 py-4"><p class="font-medium text-white">${escapeHtml(m.name)}</p><p class="text-[12px] text-zinc-500">${escapeHtml(m.email)}</p></td>
+                      <td class="px-5 py-4 text-zinc-300 tabular">${escapeHtml(m.brokerUid)}</td>
+                      <td class="px-5 py-4 text-zinc-300 tabular">$${escapeHtml(m.depositUsd)}</td>
+                      <td class="px-5 py-4">
+                        <span class="rounded-full border px-2.5 py-1 text-[11px] ${m.status === 'UNLOCKED' ? 'border-white/30 bg-white text-black font-medium' : 'hairline bg-elevated text-zinc-400'}">${escapeHtml(m.status)}</span>
+                      </td>
+                      <td class="px-5 py-4 text-right">
+                        <div class="inline-flex gap-2">
+                          <button onclick="toggleMember('${escapeHtml(m.id)}')" class="rounded-full ${m.status === 'UNLOCKED' ? 'border hairline px-3 py-1.5 text-zinc-300 hover:text-white' : 'bg-white px-3.5 py-1.5 font-medium text-black hover:bg-zinc-200'} text-[12px]">
+                            ${m.status === 'UNLOCKED' ? 'Kunci Ulang' : 'Unlock'}
+                          </button>
+                          <button onclick="deleteMember('${escapeHtml(m.id)}')" class="rounded-full border hairline px-3 py-1.5 text-[12px] text-zinc-500 hover:text-white">Hapus</button>
+                        </div>
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>`;
+        return;
+      }
+
+      if (activeTab === 'articles') {
+        el.innerHTML = `
+          <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+            <form onsubmit="addArticle(event)" class="rounded-2xl border hairline bg-surface p-6 lg:col-span-5">
+              <h2 class="text-[18px] font-medium text-white">Tambah Artikel Baru</h2>
+              <div class="mt-4 space-y-3">
+                <input id="a-title" required placeholder="Judul artikel..." class="w-full rounded-xl border hairline bg-obsidian px-3.5 py-2.5 text-[13px] text-white outline-none focus:border-white/40" />
+                <div class="grid grid-cols-2 gap-3">
+                  <select id="a-cat" class="rounded-xl border hairline bg-obsidian px-3 py-2.5 text-[13px] text-white outline-none">
+                    <option>Fundamental</option><option>Makro</option><option>SMC</option><option>Manajemen Risiko</option>
+                  </select>
+                  <input id="a-time" value="4 menit baca" placeholder="Durasi baca" class="rounded-xl border hairline bg-obsidian px-3.5 py-2.5 text-[13px] text-white outline-none" />
+                </div>
+                <textarea id="a-sum" required rows="2" placeholder="Ringkasan singkat (SEO description)..." class="w-full rounded-xl border hairline bg-obsidian px-3.5 py-2.5 text-[13px] text-white outline-none focus:border-white/40"></textarea>
+                <textarea id="a-body" required rows="4" placeholder="Isi lengkap artikel (pisahkan paragraf dengan baris kosong)..." class="w-full rounded-xl border hairline bg-obsidian px-3.5 py-2.5 text-[13px] text-white outline-none focus:border-white/40"></textarea>
+              </div>
+              <button type="submit" class="mt-4 w-full rounded-full bg-white py-2.5 text-[13px] font-medium text-black hover:bg-zinc-200">Terbitkan ke Blog</button>
+            </form>
+
+            <div class="space-y-3 lg:col-span-7">
+              ${s.articles.map((a) => `
+                <div class="flex items-start justify-between gap-4 rounded-2xl border hairline bg-surface p-5">
+                  <div>
+                    <p class="text-[11px] uppercase tracking-[0.12em] text-zinc-500">${escapeHtml(a.category)} · ${escapeHtml(a.publishedAt)}</p>
+                    <p class="mt-1 text-[15px] font-medium text-white">${escapeHtml(a.title)}</p>
+                  </div>
+                  <button onclick="delArticle('${escapeHtml(a.id)}')" class="shrink-0 rounded-full border hairline px-3 py-1 text-[12px] text-zinc-500 hover:text-white">Hapus</button>
+                </div>
+              `).join('')}
+            </div>
+          </div>`;
+        return;
+      }
+
+      if (activeTab === 'lessons') {
+        el.innerHTML = `
+          <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+            <form onsubmit="addLesson(event)" class="rounded-2xl border hairline bg-surface p-6 lg:col-span-5">
+              <h2 class="text-[18px] font-medium text-white">Tambah Materi Video</h2>
+              <div class="mt-4 space-y-3">
+                <select id="l-mod" class="w-full rounded-xl border hairline bg-obsidian px-3 py-2.5 text-[13px] text-white outline-none">
+                  <option>SMC &amp; Teknikal</option><option>Fundamental &amp; News</option><option>Risk &amp; Psikologi</option>
+                </select>
+                <input id="l-title" required placeholder="Judul materi..." class="w-full rounded-xl border hairline bg-obsidian px-3.5 py-2.5 text-[13px] text-white outline-none" />
+                <div class="grid grid-cols-2 gap-3">
+                  <input id="l-dur" value="10:00" placeholder="Durasi" class="rounded-xl border hairline bg-obsidian px-3.5 py-2.5 text-[13px] text-white outline-none" />
+                  <input id="l-url" placeholder="Link YouTube Embed" value="https://www.youtube.com/embed/dQw4w9WgXcQ" class="rounded-xl border hairline bg-obsidian px-3.5 py-2.5 text-[13px] text-white outline-none" />
+                </div>
+                <textarea id="l-sum" required rows="2" placeholder="Deskripsi singkat..." class="w-full rounded-xl border hairline bg-obsidian px-3.5 py-2.5 text-[13px] text-white outline-none"></textarea>
+                <textarea id="l-notes" rows="3" placeholder="Ringkasan teks / checklist..." class="w-full rounded-xl border hairline bg-obsidian px-3.5 py-2.5 text-[13px] text-white outline-none"></textarea>
+              </div>
+              <button type="submit" class="mt-4 w-full rounded-full bg-white py-2.5 text-[13px] font-medium text-black hover:bg-zinc-200">Simpan Materi</button>
+            </form>
+
+            <div class="space-y-3 lg:col-span-7">
+              ${s.lessons.map((l) => `
+                <div class="flex items-start justify-between gap-4 rounded-2xl border hairline bg-surface p-5">
+                  <div>
+                    <p class="text-[11px] uppercase tracking-[0.12em] text-zinc-500">${escapeHtml(l.order)} · ${escapeHtml(l.module)} · ${escapeHtml(l.duration)}</p>
+                    <p class="mt-1 text-[15px] font-medium text-white">${escapeHtml(l.title)}</p>
+                  </div>
+                  <button onclick="delLesson('${escapeHtml(l.id)}')" class="shrink-0 rounded-full border hairline px-3 py-1 text-[12px] text-zinc-500 hover:text-white">Hapus</button>
+                </div>
+              `).join('')}
+            </div>
+          </div>`;
+        return;
+      }
+
+      if (activeTab === 'config') {
+        el.innerHTML = `
+          <form onsubmit="saveConfig(event)" class="max-w-xl rounded-2xl border hairline bg-surface p-6">
+            <h2 class="text-[18px] font-medium text-white">Pengaturan Referral &amp; VIP</h2>
+            <div class="mt-5 space-y-4">
+              <div>
+                <label class="mb-1.5 block text-[11px] uppercase tracking-[0.12em] text-zinc-500">Link Referral Broker</label>
+                <input id="cfg-ref" value="${escapeHtml(s.config.referralUrl)}" class="w-full rounded-xl border hairline bg-obsidian px-4 py-2.5 text-[13px] text-white outline-none" />
+              </div>
+              <div>
+                <label class="mb-1.5 block text-[11px] uppercase tracking-[0.12em] text-zinc-500">Link Grup VIP Telegram</label>
+                <input id="cfg-vip" value="${escapeHtml(s.config.vipTelegramUrl)}" class="w-full rounded-xl border hairline bg-obsidian px-4 py-2.5 text-[13px] text-white outline-none" />
+              </div>
+              <div>
+                <label class="mb-1.5 block text-[11px] uppercase tracking-[0.12em] text-zinc-500">Minimal Deposit (USD)</label>
+                <input id="cfg-min" type="number" value="${escapeHtml(s.config.minDeposit)}" class="w-full rounded-xl border hairline bg-obsidian px-4 py-2.5 text-[13px] text-white outline-none tabular" />
+              </div>
+            </div>
+            <button type="submit" class="mt-6 rounded-full bg-white px-6 py-2.5 text-[13px] font-medium text-black hover:bg-zinc-200">Simpan Pengaturan</button>
+          </form>`;
+      }
+    }
+
+    function toggleMember(id) {
+      const s = loadStore();
+      const m = s.members.find((x) => x.id === id);
+      if (!m) return;
+      m.status = m.status === 'UNLOCKED' ? 'PENDING' : 'UNLOCKED';
+      saveStore(s);
+      showToast(`${m.name}: ${m.status}`);
+      renderHeader('admin');
+      renderBody();
+    }
+
+    function deleteMember(id) {
+      const s = loadStore();
+      s.members = s.members.filter((x) => x.id !== id);
+      saveStore(s);
+      renderBody();
+    }
+
+    function addArticle(e) {
+      e.preventDefault();
+      const s = loadStore();
+      s.articles.unshift({
+        id: 'art-' + Date.now(),
+        slug: document.getElementById('a-title').value.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+        category: document.getElementById('a-cat').value,
+        title: document.getElementById('a-title').value.trim(),
+        readTime: document.getElementById('a-time').value.trim() || '4 menit baca',
+        publishedAt: 'Baru saja',
+        summary: document.getElementById('a-sum').value.trim(),
+        content: document.getElementById('a-body').value.trim().split(/\n\s*\n/),
+      });
+      saveStore(s);
+      showToast('Artikel berhasil diterbitkan!');
+      renderBody();
+    }
+
+    function delArticle(id) {
+      const s = loadStore();
+      s.articles = s.articles.filter((x) => x.id !== id);
+      saveStore(s);
+      renderBody();
+    }
+
+    function addLesson(e) {
+      e.preventDefault();
+      const s = loadStore();
+      const ord = String(s.lessons.length + 1).padStart(2, '0');
+      s.lessons.push({
+        id: 'les-' + Date.now(),
+        module: document.getElementById('l-mod').value,
+        order: ord,
+        title: document.getElementById('l-title').value.trim(),
+        duration: document.getElementById('l-dur').value.trim() || '10:00',
+        videoUrl: document.getElementById('l-url').value.trim(),
+        summary: document.getElementById('l-sum').value.trim(),
+        notes: document.getElementById('l-notes').value.trim(),
+      });
+      saveStore(s);
+      showToast('Materi video ditambahkan!');
+      renderBody();
+    }
+
+    function delLesson(id) {
+      const s = loadStore();
+      s.lessons = s.lessons.filter((x) => x.id !== id);
+      saveStore(s);
+      renderBody();
+    }
+
+    function saveConfig(e) {
+      e.preventDefault();
+      const s = loadStore();
+      s.config.referralUrl = document.getElementById('cfg-ref').value.trim();
+      s.config.vipTelegramUrl = document.getElementById('cfg-vip').value.trim();
+      s.config.minDeposit = parseFloat(document.getElementById('cfg-min').value) || 10;
+      saveStore(s);
+      showToast('Pengaturan link disimpan.');
+    }
+
+    function doReset() {
+      resetStore();
+      showToast('Data demo dikembalikan ke awal.');
+      renderHeader('admin');
+      renderBody();
+    }
+
+    renderBody();
+  </script>
+</body>
+</html>

@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Akses Member — DZEARD</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Geist', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'] },
+          colors: { obsidian: '#080808', surface: '#101010', elevated: '#161616' }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body class="bg-obsidian text-zinc-100">
+  <div id="site-header"></div>
+
+  <main class="mx-auto max-w-5xl px-5 py-16 md:px-6 md:py-20">
+    <div class="border-b hairline pb-8">
+      <p class="text-[12px] uppercase tracking-[0.18em] text-zinc-500">Keanggotaan Dzeard</p>
+      <h1 class="mt-2.5 text-[34px] font-medium tracking-[-0.03em] text-white md:text-[46px]">Portal Akses &amp; Verifikasi.</h1>
+      <p class="mt-2.5 max-w-xl text-[15px] text-zinc-400">Daftar dan kirim UID broker setelah deposit minimal $10. Tim admin akan mengaktifkan akses penuh akunmu.</p>
+    </div>
+
+    <div id="member-area" class="mt-10"></div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="assets/data.js"></script>
+  <script src="assets/app.js"></script>
+  <script>
+    renderHeader('akses');
+    renderFooter();
+
+    function renderArea() {
+      const store = loadStore();
+      const member = getCurrentMember(store);
+      const area = document.getElementById('member-area');
+
+      if (member) {
+        const isOk = member.status === 'UNLOCKED';
+        area.innerHTML = `
+          <div class="grid grid-cols-1 gap-6 md:grid-cols-12">
+            <div class="rounded-2xl border hairline-strong bg-surface p-7 md:col-span-7">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] uppercase tracking-[0.14em] text-zinc-500">Status Keanggotaan</span>
+                <span class="inline-flex items-center gap-2 rounded-full border px-3 py-1 text-[12px] ${isOk ? 'border-white/30 bg-white text-black font-medium' : 'hairline bg-elevated text-zinc-300'}">
+                  ${isOk ? 'UNLOCKED · Akses Penuh' : 'PENDING · Verifikasi Admin'}
+                </span>
+              </div>
+              <h2 class="mt-5 text-[26px] font-medium tracking-[-0.02em] text-white">${escapeHtml(member.name)}</h2>
+              <p class="mt-1 text-[14px] text-zinc-400">${escapeHtml(member.email)}</p>
+
+              <div class="mt-6 space-y-2.5 border-t hairline pt-5 text-[14px]">
+                <div class="flex justify-between"><span class="text-zinc-500">Broker UID</span><span class="font-medium text-white tabular">${escapeHtml(member.brokerUid)}</span></div>
+                <div class="flex justify-between"><span class="text-zinc-500">Deposit Dilaporkan</span><span class="font-medium text-white tabular">$${escapeHtml(member.depositUsd)}</span></div>
+                <div class="flex justify-between"><span class="text-zinc-500">Tanggal Pengajuan</span><span class="text-zinc-300 tabular">${escapeHtml(member.submittedAt)}</span></div>
+              </div>
+
+              <div class="mt-7 flex flex-wrap gap-3">
+                <a href="materi.html" class="rounded-full bg-white px-5 py-2.5 text-[13px] font-medium text-black hover:bg-zinc-200">${isOk ? 'Buka Materi Video →' : 'Lihat Pratinjau Materi'}</a>
+                ${isOk ? `<a href="${escapeHtml(store.config.vipTelegramUrl)}" target="_blank" rel="noopener" class="rounded-full border hairline-strong px-5 py-2.5 text-[13px] text-zinc-200 hover:bg-white/[0.06]">Masuk Grup VIP</a>` : `<a href="admin.html" class="rounded-full border hairline-strong px-5 py-2.5 text-[13px] text-zinc-200 hover:bg-white/[0.06]">Uji Unlock di Admin</a>`}
+                <button onclick="logout()" class="rounded-full border hairline px-4 py-2.5 text-[13px] text-zinc-500 hover:text-white">Keluar</button>
+              </div>
+            </div>
+
+            <div class="rounded-2xl border hairline bg-elevated p-7 md:col-span-5">
+              <p class="text-[11px] uppercase tracking-[0.14em] text-zinc-500">Catatan Demo Iterasi 1</p>
+              <p class="mt-3 text-[14px] leading-relaxed text-zinc-400">Status akun ini tersimpan langsung di <span class="text-white">localStorage</span> browser sehingga seluruh alur <strong class="text-white">Daftar → Pending → Admin Unlock → Materi Terbuka</strong> bisa dites nyata dari HP tanpa menunggu backend live.</p>
+            </div>
+          </div>`;
+        return;
+      }
+
+      area.innerHTML = `
+        <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          <form onsubmit="submitRequest(event)" class="rounded-2xl border hairline-strong bg-surface p-7 lg:col-span-7">
+            <h2 class="text-[20px] font-medium tracking-[-0.02em] text-white">Ajukan Verifikasi Member Baru</h2>
+            <p class="mt-1.5 text-[13px] text-zinc-400">Sudah daftar &amp; deposit min. <span class="text-white tabular">$${store.config.minDeposit}</span> di broker? Isi data berikut untuk antrean unlock admin.</p>
+
+            <div class="mt-6 space-y-4">
+              <div>
+                <label class="mb-1.5 block text-[11px] uppercase tracking-[0.14em] text-zinc-500">Nama Lengkap</label>
+                <input id="f-name" required placeholder="Contoh: Dimas Saputra" class="w-full rounded-xl border hairline bg-obsidian px-4 py-3 text-[14px] text-white outline-none focus:border-white/40" />
+              </div>
+              <div>
+                <label class="mb-1.5 block text-[11px] uppercase tracking-[0.14em] text-zinc-500">Email</label>
+                <input id="f-email" type="email" required placeholder="nama@email.com" class="w-full rounded-xl border hairline bg-obsidian px-4 py-3 text-[14px] text-white outline-none focus:border-white/40" />
+              </div>
+              <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <label class="mb-1.5 block text-[11px] uppercase tracking-[0.14em] text-zinc-500">UID / No. Akun Broker</label>
+                  <input id="f-uid" required placeholder="Contoh: 9283710" class="w-full rounded-xl border hairline bg-obsidian px-4 py-3 text-[14px] text-white outline-none focus:border-white/40 tabular" />
+                </div>
+                <div>
+                  <label class="mb-1.5 block text-[11px] uppercase tracking-[0.14em] text-zinc-500">Nominal Deposit (USD)</label>
+                  <input id="f-dep" type="number" min="10" value="10" required class="w-full rounded-xl border hairline bg-obsidian px-4 py-3 text-[14px] text-white outline-none focus:border-white/40 tabular" />
+                </div>
+              </div>
+            </div>
+
+            <button type="submit" class="mt-7 w-full rounded-full bg-white py-3 text-[14px] font-medium text-black transition hover:bg-zinc-200">Kirim Pengajuan Unlock</button>
+          </form>
+
+          <div class="space-y-4 lg:col-span-5">
+            <div class="rounded-2xl border hairline bg-surface p-6">
+              <p class="text-[11px] uppercase tracking-[0.14em] text-zinc-500">Belum Daftar Broker?</p>
+              <p class="mt-2 text-[14px] leading-relaxed text-zinc-400">Daftar &amp; selesaikan KYC lewat tautan resmi Dzeard terlebih dahulu, lalu kembali ke halaman ini untuk konfirmasi UID.</p>
+              <a href="${escapeHtml(store.config.referralUrl)}" target="_blank" rel="noopener" class="mt-4 inline-flex w-full items-center justify-center rounded-full border hairline-strong py-2.5 text-[13px] text-white hover:bg-white/[0.06]">Buka Link Referral Broker ↗</a>
+            </div>
+
+            <div class="rounded-2xl border hairline bg-elevated p-6">
+              <p class="text-[11px] uppercase tracking-[0.14em] text-zinc-500">Uji Cepat Akun Demo</p>
+              <p class="mt-2 text-[13px] text-zinc-400">Langsung masuk sebagai salah satu member seed untuk mengetes tampilan terkunci vs terbuka:</p>
+              <div class="mt-4 flex flex-col gap-2">
+                <button onclick="quickLogin('raka@example.com')" class="rounded-xl border hairline-strong bg-white px-4 py-2.5 text-left text-[13px] font-medium text-black">Masuk sebagai Raka (UNLOCKED)</button>
+                <button onclick="quickLogin('nadia@example.com')" class="rounded-xl border hairline bg-obsidian px-4 py-2.5 text-left text-[13px] text-zinc-300 hover:border-white/25">Masuk sebagai Nadia (PENDING)</button>
+              </div>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function submitRequest(e) {
+      e.preventDefault();
+      const store = loadStore();
+      const name = document.getElementById('f-name').value.trim();
+      const email = document.getElementById('f-email').value.trim().toLowerCase();
+      const brokerUid = document.getElementById('f-uid').value.trim();
+      const depositUsd = Math.max(10, parseFloat(document.getElementById('f-dep').value) || 10);
+
+      let existing = store.members.find((m) => m.email.toLowerCase() === email);
+      if (existing) {
+        existing.name = name;
+        existing.brokerUid = brokerUid;
+        existing.depositUsd = depositUsd;
+        existing.status = 'PENDING';
+      } else {
+        store.members.unshift({
+          id: 'm-' + Date.now(),
+          name,
+          email,
+          brokerUid,
+          depositUsd,
+          status: 'PENDING',
+          submittedAt: new Date().toISOString().slice(0, 10),
+        });
+      }
+      store.session.loggedInEmail = email;
+      saveStore(store);
+      showToast('Pengajuan terkirim! Cek status di Admin.');
+      renderHeader('akses');
+      renderArea();
+    }
+
+    function quickLogin(email) {
+      const store = loadStore();
+      store.session.loggedInEmail = email;
+      saveStore(store);
+      renderHeader('akses');
+      renderArea();
+      showToast('Berhasil masuk ke akun demo.');
+    }
+
+    function logout() {
+      const store = loadStore();
+      store.session.loggedInEmail = null;
+      saveStore(store);
+      renderHeader('akses');
+      renderArea();
+    }
+
+    renderArea();
+  </script>
+</body>
+</html>

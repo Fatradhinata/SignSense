@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Blog & News Makro — DZEARD</title>
+  <meta name="description" content="Artikel edukasi trading, pembacaan NFP, CPI, yield obligasi AS, SMC, dan manajemen risiko dari Dzeard." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Geist', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'] },
+          colors: { obsidian: '#080808', surface: '#101010', elevated: '#161616' }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body class="bg-obsidian text-zinc-100">
+  <div id="site-header"></div>
+
+  <main class="mx-auto max-w-6xl px-5 py-16 md:px-6 md:py-20">
+    <div class="flex flex-col justify-between gap-6 border-b hairline pb-10 md:flex-row md:items-end">
+      <div>
+        <p class="text-[12px] uppercase tracking-[0.18em] text-zinc-500">Blog Edukasi &amp; News · SEO + GEO</p>
+        <h1 class="mt-2.5 text-[36px] font-medium tracking-[-0.03em] text-white md:text-[48px]">Riset &amp; Literasi Pasar.</h1>
+        <p class="mt-3 max-w-xl text-[15px] text-zinc-400">Artikel terbuka untuk publik mengenai berita makroekonomi, struktur SMC, dan manajemen risiko. Dikelola langsung dari CMS Admin Dzeard.</p>
+      </div>
+      <div class="w-full md:w-72">
+        <input id="blog-search" type="text" placeholder="Cari artikel (NFP, CPI, lot...)" oninput="renderList()" class="w-full rounded-full border hairline bg-surface px-4 py-2.5 text-[13px] text-white placeholder-zinc-500 outline-none focus:border-white/35" />
+      </div>
+    </div>
+
+    <div id="blog-cats" class="mt-6 flex gap-2 overflow-x-auto pb-2 no-scrollbar"></div>
+    <div id="blog-list" class="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2"></div>
+
+    <!-- Inline Funnel CTA -->
+    <div class="mt-16 flex flex-col items-start justify-between gap-6 rounded-2xl border hairline-strong bg-elevated p-8 md:flex-row md:items-center">
+      <div>
+        <p class="text-[11px] uppercase tracking-[0.16em] text-zinc-500">Akses Portal Penuh</p>
+        <h2 class="mt-1.5 text-[24px] font-medium tracking-[-0.02em] text-white">Ingin lanjut ke modul video &amp; grup diskusi?</h2>
+        <p class="mt-1 text-[14px] text-zinc-400">Daftar &amp; verifikasi akun broker (deposit min. $10) untuk membuka seluruh materi SMC &amp; Makro.</p>
+      </div>
+      <a href="akses.html" class="shrink-0 rounded-full bg-white px-6 py-3 text-[13px] font-medium text-black transition hover:bg-zinc-200">Buka Akses Member</a>
+    </div>
+  </main>
+
+  <!-- Reader Modal -->
+  <div id="reader-modal" onclick="if(event.target.id==='reader-modal') closeReader()" class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
+    <div class="modal-card flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border hairline-strong bg-surface shadow-2xl">
+      <div class="flex items-center justify-between border-b hairline px-6 py-4">
+        <span id="reader-meta" class="text-[12px] uppercase tracking-[0.12em] text-zinc-500"></span>
+        <button onclick="closeReader()" class="rounded-full p-1.5 text-zinc-400 hover:bg-white/[0.06] hover:text-white">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="overflow-y-auto px-6 py-7">
+        <h2 id="reader-title" class="text-[26px] font-medium leading-tight tracking-[-0.03em] text-white md:text-[32px]"></h2>
+        <p id="reader-summary" class="mt-3 text-[15px] leading-relaxed text-zinc-400"></p>
+        <div id="reader-body" class="prose-dark mt-7 border-t hairline pt-6"></div>
+        <div class="mt-8 rounded-xl border hairline bg-elevated p-5">
+          <p class="text-[13px] font-medium text-white">Sumber: Dzeard Research &amp; Education</p>
+          <p class="mt-1 text-[13px] text-zinc-400">Terapkan perhitungan risiko terlebih dahulu di <a href="tools.html" class="underline text-zinc-200">Kalkulator Lot</a> atau buka akses modul lengkap di <a href="akses.html" class="underline text-zinc-200">Portal Member</a>.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="site-footer"></div>
+
+  <script src="assets/data.js"></script>
+  <script src="assets/app.js"></script>
+  <script>
+    renderHeader('blog');
+    renderFooter();
+
+    const store = loadStore();
+    let activeCat = 'Semua';
+
+    function getCategories() {
+      const set = new Set(['Semua']);
+      store.articles.forEach((a) => set.add(a.category));
+      return Array.from(set);
+    }
+
+    function renderCats() {
+      document.getElementById('blog-cats').innerHTML = getCategories().map((c) => `
+        <button onclick="setCat('${escapeHtml(c)}')" class="shrink-0 rounded-full border px-4 py-1.5 text-[12px] transition ${
+          c === activeCat ? 'border-white bg-white font-medium text-black' : 'hairline bg-surface text-zinc-400 hover:border-white/25 hover:text-white'
+        }">${escapeHtml(c)}</button>
+      `).join('');
+    }
+
+    function setCat(c) {
+      activeCat = c;
+      renderCats();
+      renderList();
+    }
+
+    function renderList() {
+      const q = (document.getElementById('blog-search').value || '').trim().toLowerCase();
+      const filtered = store.articles.filter((a) => {
+        const matchCat = activeCat === 'Semua' || a.category === activeCat;
+        const matchQ = !q || a.title.toLowerCase().includes(q) || a.summary.toLowerCase().includes(q) || a.category.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+      const el = document.getElementById('blog-list');
+      if (!filtered.length) {
+        el.innerHTML = `<div class="col-span-full rounded-2xl border hairline bg-surface p-10 text-center text-[14px] text-zinc-500">Tidak ada artikel yang cocok.</div>`;
+        return;
+      }
+      el.innerHTML = filtered.map((a) => `
+        <article onclick="openReader('${escapeHtml(a.id)}')" class="group cursor-pointer rounded-2xl border hairline bg-surface p-6 transition hover:border-white/25 hover:bg-elevated">
+          <div class="flex items-center gap-2.5 text-[11px] uppercase tracking-[0.12em] text-zinc-500">
+            <span>${escapeHtml(a.category)}</span>
+            <span>·</span>
+            <span>${escapeHtml(a.readTime)}</span>
+          </div>
+          <h2 class="mt-3 text-[20px] font-medium leading-snug tracking-[-0.02em] text-white group-hover:text-zinc-200">${escapeHtml(a.title)}</h2>
+          <p class="mt-2.5 text-[14px] leading-relaxed text-zinc-400">${escapeHtml(a.summary)}</p>
+          <div class="mt-6 flex items-center justify-between border-t hairline pt-4 text-[12px] text-zinc-500">
+            <span>${escapeHtml(a.publishedAt)}</span>
+            <span class="text-zinc-300 group-hover:translate-x-0.5 transition">Baca lengkap →</span>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function openReader(id) {
+      const a = store.articles.find((x) => x.id === id);
+      if (!a) return;
+      document.getElementById('reader-meta').textContent = `${a.category} · ${a.readTime} · ${a.publishedAt}`;
+      document.getElementById('reader-title').textContent = a.title;
+      document.getElementById('reader-summary').textContent = a.summary;
+      const bodyParts = Array.isArray(a.content) ? a.content : String(a.content || '').split('\n\n');
+      document.getElementById('reader-body').innerHTML = bodyParts.map((p) => {
+        if (p.includes('\n• ')) {
+          const items = p.split('\n').map((line) => `<li>${escapeHtml(line.replace(/^•\s*/, ''))}</li>`).join('');
+          return `<ul>${items}</ul>`;
+        }
+        return `<p>${escapeHtml(p).replace(/\n/g, '<br/>')}</p>`;
+      }).join('');
+      document.getElementById('reader-modal').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeReader() {
+      document.getElementById('reader-modal').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    renderCats();
+    renderList();
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('id')) openReader(params.get('id'));
+  </script>
+</body>
+</html>
