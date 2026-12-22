@@ -266,28 +266,32 @@
       </div>
     </section>
 
-    <!-- CONTACT US BANNER (11 Silhouettes + WebGL Hover Color Reveal) -->
-    <section id="contact-banner" class="relative w-full overflow-hidden border-b hairline bg-black" style="aspect-ratio: 16 / 9; max-height: 620px; min-height: 360px;">
-      <img src="assets/images/contact-silhouettes.jpg" alt="Tim Dzeard" class="absolute inset-0 h-full w-full object-cover grayscale opacity-85" />
-      <canvas id="landing-contact-canvas" aria-hidden="true" class="absolute inset-0 h-full w-full"></canvas>
-      <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050505]/92 via-[#050505]/30 to-[#050505]/65"></div>
+    <!-- CONTACT US BANNER (Wrapped, 11 Silhouettes + WebGL Hover Color Reveal) -->
+    <section class="border-b hairline py-16 md:py-24">
+      <div class="mx-auto max-w-6xl px-5 md:px-6">
+        <div id="contact-banner" class="relative w-full overflow-hidden rounded-2xl border hairline bg-black" style="aspect-ratio: 16 / 9; max-height: 540px; min-height: 320px;">
+          <img src="assets/images/contact-silhouettes.jpg" alt="Tim Dzeard" class="absolute inset-0 h-full w-full object-cover grayscale opacity-85" />
+          <canvas id="landing-contact-canvas" aria-hidden="true" class="absolute inset-0 h-full w-full"></canvas>
+          <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050505]/92 via-[#050505]/30 to-[#050505]/65"></div>
 
-      <div class="relative z-10 mx-auto flex h-full max-w-6xl flex-col items-center justify-between px-5 py-12 text-center md:px-6 md:py-16">
-        <p class="text-[12px] uppercase tracking-[0.2em] text-zinc-300">Contact Us</p>
-        <div>
-          <h2 class="mx-auto max-w-2xl text-[32px] font-medium leading-[1.1] tracking-[-0.03em] text-white md:text-[50px]">
-            Punya pertanyaan seputar kelas atau komunitas?
-          </h2>
-          <p class="mx-auto mt-3 max-w-md text-[14px] text-zinc-300 md:text-[15px]">
-            Hubungi tim Dzeard langsung lewat formulir resmi.
-          </p>
-          <div class="mt-7">
-            <a href="contact.html" class="inline-flex items-center justify-center rounded-full bg-white px-7 py-3 text-[13px] font-medium text-black transition hover:bg-zinc-200">
-              Hubungi Kami
-            </a>
+          <div class="relative z-10 flex h-full flex-col items-center justify-between px-6 py-10 text-center md:px-10 md:py-14">
+            <p class="text-[12px] uppercase tracking-[0.2em] text-zinc-300">Contact Us</p>
+            <div>
+              <h2 class="mx-auto max-w-2xl text-[28px] font-medium leading-[1.12] tracking-[-0.03em] text-white md:text-[46px]">
+                Punya pertanyaan seputar kelas atau komunitas?
+              </h2>
+              <p class="mx-auto mt-3 max-w-md text-[14px] text-zinc-300 md:text-[15px]">
+                Hubungi tim Dzeard langsung lewat formulir resmi.
+              </p>
+              <div class="mt-6">
+                <a href="contact.html" class="inline-flex items-center justify-center rounded-full bg-white px-7 py-3 text-[13px] font-medium text-black transition hover:bg-zinc-200">
+                  Hubungi Kami
+                </a>
+              </div>
+            </div>
+            <p class="text-[11px] uppercase tracking-[0.16em] text-zinc-400">Dzeard · 11 Tim &amp; Mentor</p>
           </div>
         </div>
-        <p class="text-[11px] uppercase tracking-[0.16em] text-zinc-400">Dzeard · 11 Tim &amp; Mentor</p>
       </div>
     </section>
   </main>

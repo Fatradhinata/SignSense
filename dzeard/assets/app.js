@@ -200,10 +200,11 @@ function renderFooter() {
         </div>
       </div>
 
-      <!-- Large halftone dot DZEARD wordmark at bottom of footer -->
-      <div class="pointer-events-none relative mt-8 h-[110px] w-full overflow-hidden sm:h-[160px] md:h-[220px]">
-        <canvas id="footer-dzeard-dots" aria-hidden="true" class="block h-full w-full"></canvas>
-        <div class="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#050505] via-[#050505]/45 to-transparent"></div>
+      <!-- Random halftone dot pattern + large clean DZEARD wordmark -->
+      <div class="pointer-events-none relative mt-10 flex h-[130px] w-full items-end justify-center overflow-hidden sm:h-[180px] md:h-[230px]">
+        <canvas id="footer-dzeard-dots" aria-hidden="true" class="absolute inset-0 block h-full w-full"></canvas>
+        <p class="relative z-10 select-none text-center font-semibold leading-[0.76] tracking-[0.06em] text-white/[0.11]" style="font-size: clamp(64px, 16.5vw, 230px);">DZEARD</p>
+        <div class="absolute inset-x-0 bottom-0 z-20 h-14 bg-gradient-to-t from-[#050505] via-[#050505]/45 to-transparent"></div>
       </div>
     </footer>
   `;
@@ -221,51 +222,31 @@ function mountFooterHalftone() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const rect = canvas.getBoundingClientRect();
     const W = Math.max(300, Math.round(rect.width));
-    const H = Math.max(100, Math.round(rect.height));
+    const H = Math.max(120, Math.round(rect.height));
     canvas.width = W * dpr;
     canvas.height = H * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
 
-    // Subtle background dot grid pattern matching hero texture
-    const bgStep = W < 640 ? 18 : 22;
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.045)';
-    for (let y = 8; y < H; y += bgStep) {
-      for (let x = 8; x < W; x += bgStep) {
-        ctx.beginPath();
-        ctx.arc(x, y, 0.9, 0, Math.PI * 2);
-        ctx.fill();
-      }
+    // Random scattered dot / micro-dust pattern matching the hero atmosphere
+    let seed = 4219;
+    function rand() {
+      seed = (seed * 16807) % 2147483647;
+      return (seed - 1) / 2147483646;
     }
 
-    // Offscreen mask for giant bottom-cropped DZEARD serif wordmark
-    const off = document.createElement('canvas');
-    off.width = W;
-    off.height = H;
-    const octx = off.getContext('2d');
-    const fontSize = Math.min(W * 0.215, H * 1.48);
-    octx.fillStyle = '#FFFFFF';
-    octx.textAlign = 'center';
-    octx.textBaseline = 'bottom';
-    octx.font = `700 ${Math.round(fontSize)}px Georgia, "Times New Roman", serif`;
-    // Slightly cropped past the bottom edge for luxury editorial feel
-    octx.fillText('DZEARD', W / 2, H + fontSize * 0.22);
-
-    const imgData = octx.getImageData(0, 0, W, H).data;
-    const step = W < 640 ? 5 : 6;
-    for (let y = 0; y < H; y += step) {
-      for (let x = 0; x < W; x += step) {
-        const a = imgData[(y * W + x) * 4 + 3];
-        if (a > 90) {
-          const fadeY = 1 - Math.pow(y / H, 2.2) * 0.55;
-          const sheen = 0.28 + 0.45 * fadeY;
-          const r = (step * 0.34) * (0.65 + 0.35 * fadeY);
-          ctx.fillStyle = `rgba(244, 244, 245, ${sheen.toFixed(3)})`;
-          ctx.beginPath();
-          ctx.arc(x, y, r, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
+    const count = Math.round((W * H) / 420);
+    for (let i = 0; i < count; i++) {
+      const x = rand() * W;
+      const y = rand() * H;
+      const r = 0.6 + rand() * 1.45;
+      // Slightly denser & brighter in lower-middle area, fading softly toward top edge
+      const fadeY = Math.pow(y / H, 0.9);
+      const alpha = (0.06 + rand() * 0.28) * (0.25 + fadeY * 0.75);
+      ctx.fillStyle = `rgba(244, 244, 245, ${alpha.toFixed(3)})`;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
     }
   }
 
