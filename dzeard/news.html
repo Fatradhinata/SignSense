@@ -211,11 +211,16 @@
     function setImpact(v) { filterImpact = v; visibleDays = DAYS_PER_BATCH; renderFilterButtons(); renderCalendar(); }
     function setCcy(v) { filterCcy = v; visibleDays = DAYS_PER_BATCH; renderFilterButtons(); renderCalendar(); }
 
-    // Clean flat typography only (zero badge, zero pill, zero dot)
+    // Clean 3-bar signal indicator (no badge, no pill, no border)
     function impactCell(level) {
-      if (level === 'High') return `<span class="font-medium text-[#EF4444]">High</span>`;
-      if (level === 'Medium') return `<span class="font-medium text-[#F97316]">Medium</span>`;
-      return `<span class="font-medium text-[#EAB308]">Low</span>`;
+      const n = level === 'High' ? 3 : level === 'Medium' ? 2 : 1;
+      const color = level === 'High' ? 'bg-[#EF4444]' : level === 'Medium' ? 'bg-[#F97316]' : 'bg-[#EAB308]';
+      const bars = [1, 2, 3].map((i) => {
+        const active = i <= n;
+        const h = i === 1 ? 'h-2' : i === 2 ? 'h-3' : 'h-4';
+        return `<span class="inline-block w-1 rounded-sm ${h} ${active ? color : 'bg-zinc-800'}"></span>`;
+      }).join('');
+      return `<div class="inline-flex items-end gap-0.5" title="${escapeHtml(level)} Impact">${bars}<span class="ml-2 text-[12px] text-zinc-400">${escapeHtml(level)}</span></div>`;
     }
 
     function actualCell(ev) {
