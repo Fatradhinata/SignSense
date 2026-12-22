@@ -309,12 +309,12 @@ function mountImageHoverColorWebGL(canvas, imgSrc, containerEl) {
       float lum = dot(col, vec3(0.299, 0.587, 0.114));
       vec3 mono = vec3(pow(lum, 1.08) * 0.96);
 
-      // Enhanced rich color inside hover area
-      vec3 vivid = mix(vec3(lum), col, 1.38) * 1.08;
+      // Enhanced rich bright color inside hover area
+      vec3 vivid = mix(vec3(lum), col, 1.55) * 1.42;
       vec3 finalCol = mix(mono, vivid, reveal);
 
-      // Subtle atmospheric sheen around reveal rim
-      finalCol += vec3(0.06, 0.05, 0.04) * reveal * (1.0 - smoothstep(0.0, 0.35, dist));
+      // Subtle atmospheric sheen around reveal spotlight
+      finalCol += vec3(0.11, 0.095, 0.08) * reveal * (1.0 - smoothstep(0.0, 0.42, dist));
 
       gl_FragColor = vec4(finalCol, 1.0);
     }

@@ -269,11 +269,11 @@
     <!-- CONTACT US BANNER (Wrapped, 11 Silhouettes + WebGL Hover Color Reveal) -->
     <section class="border-b hairline py-16 md:py-24">
       <div class="mx-auto max-w-6xl px-5 md:px-6">
-        <div id="contact-banner" class="relative w-full overflow-hidden rounded-2xl border hairline bg-black" style="aspect-ratio: 16 / 9; max-height: 540px; min-height: 320px;">
+        <div id="contact-banner" class="group relative w-full overflow-hidden rounded-2xl border hairline bg-black" style="aspect-ratio: 16 / 9; max-height: 540px; min-height: 320px;">
           <img src="assets/images/contact-silhouettes.jpg" alt="Tim Dzeard" class="absolute inset-0 h-full w-full object-cover grayscale opacity-85" />
           <canvas id="landing-contact-canvas" aria-hidden="true" class="absolute inset-0 h-full w-full"></canvas>
-          <div class="pointer-events-none absolute inset-0 z-[5] bg-black/55"></div>
-          <div class="pointer-events-none absolute inset-0 z-[6] bg-gradient-to-t from-[#050505]/95 via-[#050505]/35 to-[#050505]/80"></div>
+          <div class="pointer-events-none absolute inset-0 z-[5] bg-black/55 transition-opacity duration-500 group-hover:opacity-15"></div>
+          <div class="pointer-events-none absolute inset-0 z-[6] bg-gradient-to-t from-[#050505]/90 via-[#050505]/25 to-[#050505]/70 transition-opacity duration-500 group-hover:opacity-55"></div>
 
           <div class="relative z-10 flex h-full flex-col items-center justify-between px-6 py-10 text-center md:px-10 md:py-14">
             <p class="text-[12px] uppercase tracking-[0.2em] text-zinc-300">Contact Us</p>
