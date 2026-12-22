@@ -169,13 +169,13 @@
             ? 'bg-obsidian border-white'
             : 'bg-obsidian border-zinc-700';
 
-          const statusPill = done
-            ? '<span class="rounded-full border border-[#22C55E]/35 bg-[#22C55E]/[0.06] px-2.5 py-0.5 text-[11px] text-[#22C55E]">Selesai</span>'
+          const statusText = done
+            ? '<span class="text-[11px] uppercase tracking-[0.12em] text-[#22C55E]">Selesai</span>'
             : isMemberLocked
-            ? `<span class="inline-flex items-center gap-1.5 rounded-full border border-[#EAB308]/35 bg-[#EAB308]/[0.05] px-2.5 py-0.5 text-[11px] text-[#EAB308]">${lockIconSvg}Member</span>`
+            ? `<span class="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.12em] text-[#EAB308]">${lockIconSvg}Member</span>`
             : unlocked
-            ? '<span class="rounded-full border border-white/25 bg-transparent px-2.5 py-0.5 text-[11px] text-zinc-200">Lanjut</span>'
-            : '<span class="rounded-full border border-dashed border-zinc-700 px-2.5 py-0.5 text-[11px] text-zinc-500">Belum terbuka</span>';
+            ? '<span class="text-[11px] uppercase tracking-[0.12em] text-zinc-200">Lanjut</span>'
+            : '<span class="text-[11px] uppercase tracking-[0.12em] text-zinc-600">Belum terbuka</span>';
 
           const inner = `
             <div class="flex items-start justify-between gap-4">
@@ -192,7 +192,7 @@
               </div>
               <div class="flex shrink-0 items-center gap-3 pt-0.5">
                 ${isMemberLocked ? '' : `<button type="button" aria-label="Simpan modul" onclick="handleToggleBookmark(event, '${escapeHtml(kelas.id)}', '${escapeHtml(mod.id)}')" class="p-1 transition">${renderStarSvg(bookmarked)}</button>`}
-                ${statusPill}
+                ${statusText}
               </div>
             </div>
           `;

@@ -104,10 +104,10 @@
       const next = dzGetNextAction(prog);
       const kelasList = dzGetAllKelas();
 
-      // Member status pill
+      // Member status (plain text, no badge / no left dot)
       document.getElementById('member-pill').innerHTML = unlocked
-        ? `<div class="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/[0.05] px-4 py-2 text-[12px] text-white"><span class="h-1.5 w-1.5 rounded-full bg-[#22C55E]"></span>Member Aktif (${escapeHtml(member.name)})</div>`
-        : `<a href="akses.html" class="inline-flex items-center gap-2 rounded-full border hairline-strong bg-elevated px-4 py-2 text-[12px] text-zinc-300 transition hover:border-white/35 hover:text-white"><span class="h-1.5 w-1.5 rounded-full bg-[#EAB308]"></span>Akses Semua Materi -&gt;</a>`;
+        ? `<p class="text-[12px] text-[#22C55E]">Member Aktif · <span class="text-zinc-300">${escapeHtml(member.name)}</span></p>`
+        : `<a href="akses.html" class="inline-flex items-center rounded-full border hairline-strong px-4 py-2 text-[12px] text-zinc-200 transition hover:border-white/40 hover:text-white">Akses Semua Materi</a>`;
 
       // Summary Row
       const nextHtml = next ? `
@@ -154,10 +154,10 @@
         const s = dzGetKelasStats(prog, k);
         const statusLabel = s.mastered ? 'Selesai' : s.doneSteps > 0 ? 'Berjalan' : 'Mulai';
         const statusClass = s.mastered
-          ? 'text-[#22C55E] border-[#22C55E]/35 bg-[#22C55E]/[0.06]'
+          ? 'text-[#22C55E]'
           : s.doneSteps > 0
-          ? 'text-zinc-200 border-white/20 bg-white/[0.04]'
-          : 'text-zinc-500 border-white/10 bg-transparent';
+          ? 'text-zinc-200'
+          : 'text-zinc-400';
 
         return `
           <a href="kelas.html?id=${encodeURIComponent(k.id)}" class="group flex flex-col overflow-hidden rounded-2xl border hairline bg-surface transition hover:border-white/30">
@@ -169,7 +169,7 @@
                   <p class="text-[11px] uppercase tracking-[0.14em] text-zinc-300">Kelas 0${idx + 1}</p>
                   <p class="text-[18px] font-medium tracking-[-0.02em] text-white">${escapeHtml(k.name)}</p>
                 </div>
-                <span class="rounded-full border px-2.5 py-0.5 text-[11px] ${statusClass}">${statusLabel}</span>
+                <span class="text-[11px] uppercase tracking-[0.12em] ${statusClass}">${statusLabel}</span>
               </div>
             </div>
             <div class="flex flex-1 flex-col justify-between p-5">
