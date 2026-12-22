@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DZEARD — Edukasi Pasar, SMC & Makroekonomi</title>
+  <title>DZEARD: Edukasi Pasar, SMC & Makroekonomi</title>
   <meta name="description" content="Platform edukasi trading terstruktur Dzeard. Pelajari SMC, fundamental makroekonomi, kalkulator lot XAUUSD, dan latihan analisa pasar." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -15,7 +15,7 @@
       theme: {
         extend: {
           fontFamily: { sans: ['Geist', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'] },
-          colors: { obsidian: '#080808', surface: '#101010', elevated: '#161616' }
+          colors: { obsidian: '#050505', surface: '#0D0D0D', elevated: '#141414' }
         }
       }
     };
@@ -26,119 +26,111 @@
   <div id="site-header"></div>
 
   <main>
-    <!-- HERO -->
-    <section class="relative overflow-hidden border-b hairline">
-      <div class="grid-bg pointer-events-none absolute inset-0 opacity-60"></div>
-      <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(255,255,255,0.06),transparent_62%)]"></div>
-
-      <div class="relative mx-auto max-w-6xl px-5 pb-20 pt-20 md:px-6 md:pb-28 md:pt-28">
-        <div class="max-w-3xl">
-          <p class="mb-6 inline-flex items-center gap-2 rounded-full border hairline bg-white/[0.03] px-3.5 py-1 text-[12px] tracking-wide text-zinc-400">
-            <span class="h-1.5 w-1.5 rounded-full bg-zinc-200"></span>
-            Kurikulum SMC, Makro &amp; Manajemen Risiko
-          </p>
-
-          <h1 class="text-[40px] font-medium leading-[1.06] tracking-[-0.04em] text-white sm:text-[56px] md:text-[72px]">
-            Pahami struktur pasar.<br />
-            <span class="text-zinc-500">Bukan ikut sinyal.</span>
+    <!-- WEALTH CLUB STYLE HERO SHELL + DOT-MATRIX DZEARD WORDMARK -->
+    <section class="mx-auto max-w-6xl px-4 pt-3 pb-6 md:px-6 md:pt-5">
+      <div class="wc-hero-shell px-5 pt-16 pb-0 text-center sm:px-10 md:pt-24">
+        <div class="relative z-10 mx-auto max-w-3xl">
+          <h1 class="text-[32px] font-medium leading-[1.12] tracking-[-0.035em] text-white sm:text-[46px] md:text-[58px]">
+            Dzeard adalah ruang belajar bagi trader yang serius memahami struktur pasar.
           </h1>
 
-          <p class="mt-6 max-w-xl text-[15px] leading-relaxed text-zinc-400 md:text-[17px]">
-            Ruang belajar trading terstruktur dari Dzeard. Kuasai pembacaan berita ekonomi, manajemen lot yang terukur, dan analisa teknikal berbasis logika — dalam satu platform yang tenang dan bebas kebisingan.
+          <p class="mx-auto mt-6 max-w-xl text-[15px] leading-[1.68] text-zinc-400 md:text-[16px]">
+            Pelajari pembacaan berita makro, struktur SMC, dan manajemen risiko yang terukur tanpa ikut sinyal instan.
           </p>
 
-          <div class="mt-9 flex flex-wrap items-center gap-3">
-            <a href="akses.html" class="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-[14px] font-medium text-black transition hover:bg-zinc-200 active:scale-[0.98]">
-              Ajukan Akses Member
-              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-            </a>
-            <a href="tools.html" class="inline-flex items-center gap-2 rounded-full border hairline-strong bg-white/[0.02] px-6 py-3 text-[14px] font-medium text-zinc-200 transition hover:bg-white/[0.06]">
-              Kalkulator &amp; Kuis
+          <div class="mt-9 flex justify-center">
+            <a href="akses.html" class="wc-btn-frame">
+              <span class="wc-btn-inner">Gabung Sekarang</span>
             </a>
           </div>
         </div>
 
-        <div class="mt-16 grid grid-cols-1 gap-px overflow-hidden rounded-2xl border hairline bg-white/[0.07] sm:grid-cols-3 md:mt-20">
-          <div class="bg-surface px-6 py-5">
-            <p class="text-[11px] uppercase tracking-[0.16em] text-zinc-500">Format Materi</p>
-            <p class="mt-1.5 text-[18px] font-medium tracking-[-0.02em] text-white">Video + Ringkasan Teks</p>
-            <p id="stat-lessons" class="mt-1 text-[13px] text-zinc-500">Terstruktur per modul</p>
-          </div>
-          <div class="bg-surface px-6 py-5">
-            <p class="text-[11px] uppercase tracking-[0.16em] text-zinc-500">Syarat Verifikasi</p>
-            <p class="mt-1.5 text-[18px] font-medium tracking-[-0.02em] text-white tabular">Deposit Min. $10</p>
-            <p class="mt-1 text-[13px] text-zinc-500">Diverifikasi manual oleh admin</p>
-          </div>
-          <div class="bg-surface px-6 py-5">
-            <p class="text-[11px] uppercase tracking-[0.16em] text-zinc-500">Akses Terbuka</p>
-            <p class="mt-1.5 text-[18px] font-medium tracking-[-0.02em] text-white">Kalkulator, Kuis &amp; Blog</p>
-            <p class="mt-1 text-[13px] text-zinc-500">Gratis tanpa login</p>
-          </div>
+        <!-- DOT-MATRIX HALFTONE WORDMARK: DZEARD (Desktop & Mobile) -->
+        <div class="relative mx-auto mt-10 w-full max-w-5xl select-none md:mt-14">
+          <canvas id="dzeard-dots" aria-label="DZEARD" class="block h-[150px] w-full sm:h-[210px] md:h-[270px]"></canvas>
         </div>
+      </div>
+
+      <!-- Thin stem + dot connector matching Wealth Club -->
+      <div class="flex flex-col items-center">
+        <div class="h-12 w-px bg-gradient-to-b from-white/50 to-white/90 md:h-16"></div>
+        <div class="h-2 w-2 rounded-full bg-white"></div>
       </div>
     </section>
 
-    <!-- ALUR AKSES -->
+    <!-- TERNAK KLIP STYLE: PEEKING SWIPEABLE CAROUSEL (KELAS UNDER-IB BARON) -->
+    <section id="kelas" class="overflow-hidden border-b hairline py-16 md:py-24">
+      <div class="mx-auto max-w-6xl px-5 md:px-6">
+        <div class="fade-up flex flex-col justify-between gap-4 md:flex-row md:items-end">
+          <div class="max-w-xl">
+            <h2 class="text-[28px] font-medium leading-[1.18] tracking-[-0.03em] text-white md:text-[38px]">
+              Kelas dan materi.
+              <span class="text-zinc-500">Dibawakan langsung oleh tim mentor Dzeard.</span>
+            </h2>
+          </div>
+          <div class="hidden items-center gap-2 md:flex">
+            <button onclick="scrollMentor(-1)" aria-label="Sebelumnya" class="flex h-10 w-10 items-center justify-center rounded-full border hairline text-zinc-300 transition hover:border-white/30 hover:text-white">
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+            <button onclick="scrollMentor(1)" aria-label="Berikutnya" class="flex h-10 w-10 items-center justify-center rounded-full border hairline text-zinc-300 transition hover:border-white/30 hover:text-white">
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="mentor-track" class="mentor-track no-scrollbar mt-10"></div>
+
+      <div id="mentor-dots" class="mt-3 flex justify-center gap-2"></div>
+    </section>
+
+    <!-- ALUR KEANGGOTAAN -->
     <section class="border-b hairline py-20 md:py-24">
       <div class="mx-auto max-w-6xl px-5 md:px-6">
         <div class="fade-up flex flex-col justify-between gap-5 md:flex-row md:items-end">
           <div>
-            <p class="text-[12px] uppercase tracking-[0.18em] text-zinc-500">Alur Keanggotaan</p>
-            <h2 class="mt-2.5 text-[30px] font-medium tracking-[-0.03em] text-white md:text-[40px]">
+            <h2 class="text-[28px] font-medium tracking-[-0.03em] text-white md:text-[38px]">
               Tiga langkah membuka portal penuh.
             </h2>
+            <p class="mt-2.5 max-w-md text-[14px] leading-relaxed text-zinc-400">
+              Seluruh video materi dan grup diskusi dibuka satu pintu setelah status akun dikonfirmasi tim admin.
+            </p>
           </div>
-          <a href="akses.html" class="text-[13px] text-zinc-300 hover:text-white">Lihat status &amp; ajukan →</a>
+          <a href="akses.html" class="text-[13px] text-zinc-300 hover:text-white">Ajukan akses &rarr;</a>
         </div>
 
         <div class="fade-up mt-12 grid grid-cols-1 gap-4 md:grid-cols-3">
           <div class="rounded-2xl border hairline bg-surface p-7">
-            <span class="text-[12px] font-medium tracking-[0.16em] text-zinc-500 tabular">01</span>
+            <span class="text-[12px] tracking-[0.14em] text-zinc-500 tabular">01</span>
             <h3 class="mt-6 text-[19px] font-medium tracking-[-0.02em] text-white">Daftar &amp; KYC Broker</h3>
             <p class="mt-2 text-[14px] leading-relaxed text-zinc-400">Buat akun melalui tautan referral resmi Dzeard dan selesaikan verifikasi identitas di broker.</p>
           </div>
           <div class="rounded-2xl border hairline bg-surface p-7">
-            <span class="text-[12px] font-medium tracking-[0.16em] text-zinc-500 tabular">02</span>
+            <span class="text-[12px] tracking-[0.14em] text-zinc-500 tabular">02</span>
             <h3 class="mt-6 text-[19px] font-medium tracking-[-0.02em] text-white">Deposit Minimal $10</h3>
             <p class="mt-2 text-[14px] leading-relaxed text-zinc-400">Dana sepenuhnya tetap di akun trading pribadimu sebagai syarat aktivasi akses belajar.</p>
           </div>
           <div class="rounded-2xl border hairline-strong bg-elevated p-7">
-            <span class="text-[12px] font-medium tracking-[0.16em] text-zinc-300 tabular">03</span>
+            <span class="text-[12px] tracking-[0.14em] text-zinc-300 tabular">03</span>
             <h3 class="mt-6 text-[19px] font-medium tracking-[-0.02em] text-white">Admin Verify &amp; Unlock</h3>
-            <p class="mt-2 text-[14px] leading-relaxed text-zinc-400">Admin memvalidasi UID broker di dashboard, lalu membuka seluruh video materi &amp; grup VIP.</p>
+            <p class="mt-2 text-[14px] leading-relaxed text-zinc-400">Admin memvalidasi UID broker di dashboard, lalu membuka seluruh video materi dan grup VIP.</p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- KURIKULUM -->
-    <section class="border-b hairline py-20 md:py-24">
-      <div class="mx-auto max-w-6xl px-5 md:px-6">
-        <div class="fade-up flex flex-col justify-between gap-5 md:flex-row md:items-end">
-          <div>
-            <p class="text-[12px] uppercase tracking-[0.18em] text-zinc-500">Kurikulum Inti</p>
-            <h2 class="mt-2.5 text-[30px] font-medium tracking-[-0.03em] text-white md:text-[40px]">Portal Materi Dzeard.</h2>
-          </div>
-          <a href="materi.html" class="text-[13px] text-zinc-300 hover:text-white">Buka semua modul →</a>
-        </div>
-
-        <div id="home-modules" class="fade-up mt-12 grid grid-cols-1 gap-4 md:grid-cols-3"></div>
-      </div>
-    </section>
-
-    <!-- QUICK LOT CALCULATOR TEASER -->
+    <!-- KALKULATOR LOT SINGKAT -->
     <section class="border-b hairline py-20 md:py-24">
       <div class="mx-auto max-w-6xl px-5 md:px-6">
         <div class="fade-up grid grid-cols-1 gap-6 lg:grid-cols-12">
           <div class="flex flex-col justify-center lg:col-span-5">
-            <p class="text-[12px] uppercase tracking-[0.18em] text-zinc-500">Tools Gratis</p>
-            <h2 class="mt-2.5 text-[30px] font-medium tracking-[-0.03em] text-white md:text-[38px]">
-              Hitung lot presisi dalam hitungan detik.
+            <h2 class="text-[28px] font-medium tracking-[-0.03em] text-white md:text-[38px]">
+              Hitung lot presisi sebelum entry.
             </h2>
             <p class="mt-3 text-[14px] leading-relaxed text-zinc-400">
-              Mendukung XAUUSD 2 desimal &amp; 3 desimal, pair major, kalkulasi target Risk:Reward, serta latihan kuis teknikal SMC dan fundamental NFP.
+              Mendukung XAUUSD 2 desimal dan 3 desimal, pair major, kalkulasi target Risk:Reward, serta latihan kuis teknikal SMC dan fundamental NFP.
             </p>
-            <div class="mt-6 flex gap-3">
+            <div class="mt-6 flex flex-wrap gap-3">
               <a href="tools.html" class="rounded-full bg-white px-5 py-2.5 text-[13px] font-medium text-black transition hover:bg-zinc-200">Buka Tools Lengkap</a>
               <a href="tools.html#quiz" class="rounded-full border hairline-strong px-5 py-2.5 text-[13px] text-zinc-200 transition hover:bg-white/[0.06]">Coba Kuis</a>
             </div>
@@ -174,49 +166,63 @@
       </div>
     </section>
 
-    <!-- BLOG PREVIEW -->
+    <!-- BLOG & NEWS -->
     <section class="border-b hairline py-20 md:py-24">
       <div class="mx-auto max-w-6xl px-5 md:px-6">
         <div class="fade-up flex flex-col justify-between gap-5 md:flex-row md:items-end">
           <div>
-            <p class="text-[12px] uppercase tracking-[0.18em] text-zinc-500">Riset &amp; Artikel</p>
-            <h2 class="mt-2.5 text-[30px] font-medium tracking-[-0.03em] text-white md:text-[40px]">Edukasi News &amp; Makro.</h2>
+            <h2 class="text-[28px] font-medium tracking-[-0.03em] text-white md:text-[38px]">Edukasi News &amp; Makro.</h2>
           </div>
-          <a href="blog.html" class="text-[13px] text-zinc-300 hover:text-white">Semua artikel →</a>
+          <a href="blog.html" class="text-[13px] text-zinc-300 hover:text-white">Semua artikel &rarr;</a>
         </div>
-        <div id="home-articles" class="fade-up mt-12 divide-y divide-white/[0.08] border-y hairline"></div>
+        <div id="home-articles" class="fade-up mt-10 divide-y divide-white/[0.08] border-y hairline"></div>
       </div>
     </section>
 
-    <!-- TEASER LOCKED -->
+    <!-- TERNAK KLIP STYLE: FAQ DENGAN TAB TIDAK AKTIF BLUR -->
+    <section id="faq" class="border-b hairline py-20 md:py-24">
+      <div class="mx-auto max-w-6xl px-5 md:px-6">
+        <div class="fade-up grid grid-cols-1 gap-12 lg:grid-cols-12">
+          <div class="lg:col-span-5">
+            <h2 class="text-[28px] font-medium tracking-[-0.03em] text-white md:text-[36px]">FAQ</h2>
+            <div id="faq-tabs" class="mt-8 space-y-1"></div>
+            <div class="mt-10">
+              <p class="text-[13px] text-zinc-500">Masih ada pertanyaan?</p>
+              <a href="akses.html" class="mt-3 inline-flex items-center gap-2 rounded-full border hairline-strong px-5 py-2.5 text-[13px] text-white transition hover:bg-white/[0.06]">
+                Tanya tim admin &rarr;
+              </a>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7">
+            <div id="faq-list" class="divide-y divide-white/[0.1] border-t hairline"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TEASER EKOSISTEM (LOCKED) -->
     <section id="ekosistem" class="border-b hairline py-20 md:py-24">
       <div class="mx-auto max-w-6xl px-5 md:px-6">
         <div class="fade-up">
-          <p class="text-[12px] uppercase tracking-[0.18em] text-zinc-500">Segera Hadir</p>
-          <h2 class="mt-2.5 text-[30px] font-medium tracking-[-0.03em] text-white md:text-[40px]">Ekspansi Ekosistem Dzeard.</h2>
+          <h2 class="text-[28px] font-medium tracking-[-0.03em] text-white md:text-[38px]">Tahap berikutnya.</h2>
         </div>
 
-        <div class="fade-up mt-12 grid grid-cols-1 gap-4 md:grid-cols-2">
-          <div class="rounded-2xl border hairline bg-surface/50 p-7 opacity-65">
+        <div class="fade-up mt-10 grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div class="rounded-2xl border hairline bg-surface/60 p-7 opacity-65">
             <div class="flex items-center justify-between">
-              <span class="text-[11px] uppercase tracking-[0.16em] text-zinc-500">Level 1 · Coming Soon</span>
-              <span class="inline-flex items-center gap-1.5 rounded-full border hairline px-3 py-1 text-[11px] text-zinc-400">
-                <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                Terkunci
-              </span>
+              <span class="text-[12px] text-zinc-500">Segera hadir</span>
+              <svg class="h-4 w-4 text-zinc-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
             </div>
-            <h3 class="mt-7 text-[23px] font-medium tracking-[-0.02em] text-zinc-200">Funded Account Program</h3>
-            <p class="mt-2 max-w-md text-[14px] leading-relaxed text-zinc-500">Panduan evaluasi prop firm, aturan drawdown, dan akses challenge modal terstruktur untuk member aktif.</p>
+            <h3 class="mt-6 text-[23px] font-medium tracking-[-0.02em] text-zinc-200">Funded Account Program</h3>
+            <p class="mt-2 max-w-md text-[14px] leading-relaxed text-zinc-500">Panduan evaluasi prop firm, aturan drawdown, dan jalur akses challenge modal terstruktur untuk member aktif.</p>
           </div>
-          <div class="rounded-2xl border hairline bg-surface/50 p-7 opacity-65">
+          <div class="rounded-2xl border hairline bg-surface/60 p-7 opacity-65">
             <div class="flex items-center justify-between">
-              <span class="text-[11px] uppercase tracking-[0.16em] text-zinc-500">Level 2 · Coming Soon</span>
-              <span class="inline-flex items-center gap-1.5 rounded-full border hairline px-3 py-1 text-[11px] text-zinc-400">
-                <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                Terkunci
-              </span>
+              <span class="text-[12px] text-zinc-500">Segera hadir</span>
+              <svg class="h-4 w-4 text-zinc-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
             </div>
-            <h3 class="mt-7 text-[23px] font-medium tracking-[-0.02em] text-zinc-200">Turnamen Trading</h3>
+            <h3 class="mt-6 text-[23px] font-medium tracking-[-0.02em] text-zinc-200">Turnamen Trading</h3>
             <p class="mt-2 max-w-md text-[14px] leading-relaxed text-zinc-500">Kompetisi disiplin risiko berjenjang untuk menguji konsistensi analisa dan manajemen modal member Dzeard.</p>
           </div>
         </div>
@@ -227,8 +233,10 @@
       <div class="mx-auto max-w-3xl px-5 text-center md:px-6">
         <h2 class="text-[32px] font-medium tracking-[-0.03em] text-white md:text-[46px]">Belajar membaca pasar dengan tenang.</h2>
         <p class="mx-auto mt-4 max-w-lg text-[15px] leading-relaxed text-zinc-400">Tanpa teriakan sinyal. Tanpa janji keuntungan instan. Fokus pada struktur, data, dan perlindungan modal.</p>
-        <div class="mt-8 flex justify-center">
-          <a href="akses.html" class="rounded-full bg-white px-7 py-3 text-[14px] font-medium text-black transition hover:bg-zinc-200">Mulai Pengajuan Akses</a>
+        <div class="mt-9 flex justify-center">
+          <a href="akses.html" class="wc-btn-frame">
+            <span class="wc-btn-inner">Mulai Pengajuan Akses</span>
+          </a>
         </div>
       </div>
     </section>
@@ -241,57 +249,171 @@
   <script>
     renderHeader('home');
     renderFooter();
-
     const store = loadStore();
-    document.getElementById('stat-lessons').textContent = `${store.lessons.length} materi · Terus diperbarui`;
 
-    const grouped = {};
-    store.lessons.forEach((l) => {
-      if (!grouped[l.module]) grouped[l.module] = [];
-      grouped[l.module].push(l);
+    // 1. HALFTONE DOT-MATRIX "DZEARD" WORDMARK (Wealth Club style)
+    function drawDotMatrixWordmark() {
+      const canvas = document.getElementById('dzeard-dots');
+      if (!canvas) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = canvas.getBoundingClientRect();
+      const W = Math.max(300, Math.round(rect.width));
+      const H = Math.max(140, Math.round(rect.height));
+      canvas.width = W * dpr;
+      canvas.height = H * dpr;
+
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+
+      // Offscreen mask rasterizing bold "DZEARD"
+      const mask = document.createElement('canvas');
+      mask.width = W;
+      mask.height = H;
+      const mctx = mask.getContext('2d');
+      const isMobile = W < 600;
+      const fontSize = isMobile
+        ? Math.min(H * 0.68, W * 0.215)
+        : Math.min(H * 0.86, W * 0.215);
+
+      mctx.fillStyle = '#ffffff';
+      mctx.font = `700 ${fontSize}px Geist, "Segoe UI", Arial, sans-serif`;
+      mctx.textAlign = 'center';
+      mctx.textBaseline = 'top';
+      // Slight horizontal stretch/tracking feel
+      mctx.fillText('DZEARD', W / 2, isMobile ? H * 0.08 : H * 0.04);
+
+      const img = mctx.getImageData(0, 0, W, H).data;
+      const step = isMobile ? 6 : 8;
+
+      // Deterministic pseudo-random helper so dots look crisp & stable
+      let seed = 42;
+      const rand = () => {
+        seed = (seed * 1664525 + 1013904223) % 4294967296;
+        return seed / 4294967296;
+      };
+
+      for (let y = 0; y < H; y += step) {
+        const yNorm = y / H; // 0 top -> 1 bottom
+        for (let x = 0; x < W; x += step) {
+          const alpha = img[(y * W + x) * 4 + 3];
+          if (alpha > 110) {
+            // Top area dense crisp dots, bottom area tapers & fades like Wealth Club W
+            const fade = Math.max(0.08, 1 - Math.pow(yNorm, 1.38) * 0.92);
+            if (yNorm > 0.55 && rand() > fade * 1.18) continue;
+            const r = (step * 0.36) * (0.42 + fade * 0.62);
+            ctx.fillStyle = `rgba(255,255,255,${(0.18 + fade * 0.8).toFixed(3)})`;
+            ctx.beginPath();
+            ctx.arc(x + step * 0.5, y + step * 0.5, r, 0, Math.PI * 2);
+            ctx.fill();
+          } else if (yNorm > 0.32 && rand() < 0.0085 * yNorm) {
+            // Fine floating dust particles dissolving below letters
+            const r = 0.6 + rand() * 1.15;
+            ctx.fillStyle = `rgba(255,255,255,${(0.1 + rand() * 0.38 * (1 - yNorm * 0.35)).toFixed(3)})`;
+            ctx.beginPath();
+            ctx.arc(x + rand() * step, y + rand() * step, r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+    }
+
+    drawDotMatrixWordmark();
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(drawDotMatrixWordmark);
+    }
+    let resizeTimer;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(drawDotMatrixWordmark, 120);
     });
-    const modDesc = {
-      'SMC & Teknikal': 'Struktur pasar, liquidity sweep, order block, dan pemetaan bias harian secara bersih.',
-      'Fundamental & News': 'Membaca rilis NFP, CPI, suku bunga The Fed, dan korelasi DXY serta XAUUSD.',
-      'Risk & Psikologi': 'Aturan batas rugi harian, position sizing berbasis persen modal, dan disiplin evaluasi.',
-    };
+
+    // 2. TERNAK KLIP STYLE PEEKING MENTOR CAROUSEL
+    const track = document.getElementById('mentor-track');
+    const dotsWrap = document.getElementById('mentor-dots');
     const unlocked = isMemberUnlocked(store);
-    document.getElementById('home-modules').innerHTML = Object.keys(grouped).slice(0, 3).map((mod, idx) => `
-      <a href="materi.html?module=${encodeURIComponent(mod)}" class="group rounded-2xl border hairline bg-surface p-7 transition hover:border-white/25 hover:bg-elevated">
-        <div class="flex items-center justify-between">
-          <span class="text-[11px] uppercase tracking-[0.16em] text-zinc-500">Modul 0${idx + 1}</span>
-          <span class="flex h-8 w-8 items-center justify-center rounded-full border hairline bg-white/[0.03] text-zinc-400 group-hover:text-white">
-            ${unlocked
-              ? '<svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m5 12 5 5L20 7"/></svg>'
-              : '<svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>'
-            }
-          </span>
-        </div>
-        <h3 class="mt-7 text-[21px] font-medium tracking-[-0.02em] text-white">${escapeHtml(mod)}</h3>
-        <p class="mt-2 text-[14px] leading-relaxed text-zinc-400">${escapeHtml(modDesc[mod] || 'Kumpulan materi video dan ringkasan teks.')}</p>
-        <div class="mt-7 flex items-center justify-between border-t hairline pt-4 text-[12px] text-zinc-500">
-          <span>${grouped[mod].length} Video + Teks</span>
-          <span class="text-zinc-300">${unlocked ? 'Buka →' : 'Detail →'}</span>
-        </div>
-      </a>
-    `).join('');
+    const mentors = store.mentors || [];
 
-    document.getElementById('home-articles').innerHTML = store.articles.slice(0, 3).map((a) => `
-      <a href="blog.html?id=${encodeURIComponent(a.id)}" class="group flex flex-col justify-between gap-3 py-6 transition hover:bg-white/[0.015] md:flex-row md:items-center md:px-4">
-        <div class="max-w-2xl">
-          <div class="flex items-center gap-2.5 text-[12px] text-zinc-500">
-            <span class="uppercase tracking-[0.12em]">${escapeHtml(a.category)}</span>
-            <span>·</span>
-            <span>${escapeHtml(a.readTime)}</span>
-            <span>·</span>
-            <span>${escapeHtml(a.publishedAt)}</span>
+    track.innerHTML = mentors.map((m, idx) => `
+      <article class="mentor-card ${idx === 0 ? 'is-active' : ''} flex flex-col overflow-hidden rounded-3xl border hairline bg-surface">
+        <!-- Photo Cover Placeholder (ready for real Baron/Yoga/Ilham/etc. class photo) -->
+        <div class="relative flex aspect-[4/3] w-full flex-col justify-between overflow-hidden border-b hairline bg-[linear-gradient(155deg,#1d1d1f_0%,#0c0c0d_62%,#070708_100%)] p-5">
+          <div class="flex items-center justify-between text-[11px] uppercase tracking-[0.14em] text-zinc-500">
+            <span>Kelas 0${idx + 1}</span>
+            <span>${escapeHtml(m.sessions)}</span>
           </div>
-          <h3 class="mt-1.5 text-[19px] font-medium tracking-[-0.02em] text-white group-hover:text-zinc-300">${escapeHtml(a.title)}</h3>
+          <div class="flex items-end justify-between">
+            <div>
+              <p class="text-[11px] uppercase tracking-[0.12em] text-zinc-400">${escapeHtml(m.role)}</p>
+              <p class="mt-0.5 text-[28px] font-medium tracking-[-0.03em] text-white">${escapeHtml(m.name)}</p>
+            </div>
+            <div class="flex h-12 w-12 items-center justify-center rounded-full border hairline-strong bg-white/[0.04] text-[13px] font-medium tracking-wide text-zinc-200">
+              ${escapeHtml(m.initials)}
+            </div>
+          </div>
         </div>
-        <span class="text-[13px] text-zinc-500 transition group-hover:translate-x-1 group-hover:text-white">Baca →</span>
-      </a>
+
+        <div class="flex flex-1 flex-col justify-between p-5">
+          <div>
+            <p class="text-[12px] text-zinc-500">${escapeHtml(m.module)}</p>
+            <h3 class="mt-1 text-[19px] font-medium leading-snug tracking-[-0.02em] text-white">${escapeHtml(m.title)}</h3>
+            <p class="mt-1.5 text-[12px] text-zinc-500">${escapeHtml(m.note)}</p>
+          </div>
+
+          <div class="mt-6 flex items-center justify-between border-t hairline pt-4">
+            <span class="text-[12px] text-zinc-400 tabular">${escapeHtml(m.members)} member</span>
+            <a href="materi.html?module=${encodeURIComponent(m.module)}" class="inline-flex items-center gap-1.5 rounded-full border hairline-strong bg-white/[0.04] px-4 py-1.5 text-[12px] font-medium text-white transition hover:bg-white hover:text-black">
+              ${unlocked ? 'Buka' : 'Masuk'}
+            </a>
+          </div>
+        </div>
+      </article>
     `).join('');
 
+    dotsWrap.innerHTML = mentors.map((_, idx) => `
+      <button onclick="focusMentor(${idx})" aria-label="Slide ${idx + 1}" class="mentor-dot h-1.5 rounded-full transition-all ${idx === 0 ? 'w-6 bg-white' : 'w-1.5 bg-zinc-700'}"></button>
+    `).join('');
+
+    let activeMentorIdx = 0;
+    function updateActiveCard() {
+      const cards = Array.from(track.querySelectorAll('.mentor-card'));
+      const center = track.scrollLeft + track.offsetWidth / 2;
+      let closest = 0;
+      let minDist = Infinity;
+      cards.forEach((c, i) => {
+        const cCenter = c.offsetLeft + c.offsetWidth / 2;
+        const d = Math.abs(cCenter - center);
+        if (d < minDist) { minDist = d; closest = i; }
+      });
+      activeMentorIdx = closest;
+      cards.forEach((c, i) => c.classList.toggle('is-active', i === closest));
+      dotsWrap.querySelectorAll('.mentor-dot').forEach((d, i) => {
+        d.className = `mentor-dot h-1.5 rounded-full transition-all ${i === closest ? 'w-6 bg-white' : 'w-1.5 bg-zinc-700'}`;
+      });
+    }
+
+    function focusMentor(idx) {
+      const cards = track.querySelectorAll('.mentor-card');
+      const target = cards[Math.max(0, Math.min(idx, cards.length - 1))];
+      if (!target) return;
+      const left = target.offsetLeft - (track.offsetWidth - target.offsetWidth) / 2;
+      track.scrollTo({ left, behavior: 'smooth' });
+    }
+
+    function scrollMentor(dir) {
+      focusMentor(activeMentorIdx + dir);
+    }
+
+    track.addEventListener('scroll', () => {
+      window.requestAnimationFrame(updateActiveCard);
+    });
+    // Start centered on second card (Yoga) on desktop so left & right peek nicely, or first (Baron)
+    window.addEventListener('load', () => {
+      focusMentor(0);
+      updateActiveCard();
+    });
+
+    // 3. QUICK CALCULATOR
     function quickCalc() {
       const bal = Math.max(0, parseFloat(document.getElementById('q-bal').value) || 0);
       const risk = Math.max(0, parseFloat(document.getElementById('q-risk').value) || 0);
@@ -302,6 +424,62 @@
       document.getElementById('q-usd').textContent = '$' + riskUsd.toFixed(2);
     }
     quickCalc();
+
+    // 4. BLOG LIST PREVIEW
+    document.getElementById('home-articles').innerHTML = store.articles.slice(0, 3).map((a) => `
+      <a href="blog.html?id=${encodeURIComponent(a.id)}" class="group flex flex-col justify-between gap-3 py-6 transition hover:bg-white/[0.015] md:flex-row md:items-center md:px-4">
+        <div class="max-w-2xl">
+          <p class="text-[12px] text-zinc-500">${escapeHtml(a.category)} / ${escapeHtml(a.readTime)} / ${escapeHtml(a.publishedAt)}</p>
+          <h3 class="mt-1.5 text-[19px] font-medium tracking-[-0.02em] text-white group-hover:text-zinc-300">${escapeHtml(a.title)}</h3>
+        </div>
+        <span class="text-[13px] text-zinc-500 transition group-hover:translate-x-1 group-hover:text-white">Baca &rarr;</span>
+      </a>
+    `).join('');
+
+    // 5. TERNAK KLIP STYLE FAQ WITH BLURRED INACTIVE TABS
+    const faqGroups = [
+      { key: 'umum', label: 'Umum' },
+      { key: 'akses', label: 'Akses & Deposit' },
+      { key: 'materi', label: 'Materi & Tools' },
+    ];
+    let activeFaqKey = 'umum';
+    let openFaqIdx = 0;
+
+    function renderFaq() {
+      document.getElementById('faq-tabs').innerHTML = faqGroups.map((g) => `
+        <button onclick="setFaqGroup('${g.key}')" class="faq-tab-btn ${g.key === activeFaqKey ? 'is-active' : 'is-inactive'}">
+          ${g.label}
+        </button>
+      `).join('');
+
+      const items = (store.faqs && store.faqs[activeFaqKey]) || [];
+      document.getElementById('faq-list').innerHTML = items.map((item, i) => `
+        <div class="faq-item ${i === openFaqIdx ? 'open' : ''}">
+          <button onclick="toggleFaq(${i})" class="flex w-full items-center justify-between gap-6 py-6 text-left">
+            <span class="text-[17px] font-medium leading-snug tracking-[-0.015em] text-white md:text-[18px]">${escapeHtml(item.q)}</span>
+            <svg class="faq-icon h-5 w-5 shrink-0 text-zinc-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 5v14M5 12h14"/></svg>
+          </button>
+          <div class="faq-answer">
+            <div class="faq-answer-inner">
+              <p class="pb-6 text-[14px] leading-relaxed text-zinc-400">${escapeHtml(item.a)}</p>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function setFaqGroup(k) {
+      activeFaqKey = k;
+      openFaqIdx = 0;
+      renderFaq();
+    }
+
+    function toggleFaq(i) {
+      openFaqIdx = openFaqIdx === i ? -1 : i;
+      renderFaq();
+    }
+
+    renderFaq();
     initFadeUp();
   </script>
 </body>

@@ -1,4 +1,4 @@
-// Shared UI chrome (navbar, mobile menu, fade-up observer, toast) for Dzeard
+// Shared UI chrome (Wealth Club floating pill navbar + clean footer) for Dzeard
 function renderHeader(activePage) {
   const store = loadStore();
   const member = getCurrentMember(store);
@@ -6,71 +6,50 @@ function renderHeader(activePage) {
   const navItems = [
     { href: 'materi.html', label: 'Materi', key: 'materi' },
     { href: 'tools.html', label: 'Tools', key: 'tools' },
-    { href: 'blog.html', label: 'Blog & News', key: 'blog' },
-    { href: 'index.html#ekosistem', label: 'Funded', key: 'funded', locked: true },
-    { href: 'index.html#ekosistem', label: 'Turnamen', key: 'turnamen', locked: true },
+    { href: 'blog.html', label: 'Blog', key: 'blog' },
+    { href: 'admin.html', label: 'Admin', key: 'admin' },
   ];
 
   const desktopLinks = navItems.map((item) => {
     const isActive = activePage === item.key;
-    const base = item.locked
-      ? 'flex items-center gap-1.5 text-zinc-500 transition hover:text-zinc-300'
-      : isActive
-      ? 'text-white font-medium'
-      : 'text-zinc-400 transition hover:text-white';
-    const lockSvg = item.locked
-      ? '<svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>'
-      : '';
-    return `<a href="${item.href}" class="${base}"><span>${item.label}</span>${lockSvg}</a>`;
+    return `<a href="${item.href}" class="transition ${isActive ? 'text-white font-medium' : 'text-zinc-400 hover:text-white'}">${item.label}</a>`;
   }).join('');
 
   const mobileLinks = navItems.map((item) => {
-    const lockSvg = item.locked ? ' · Segera' : '';
-    const color = item.locked ? 'text-zinc-500' : (activePage === item.key ? 'text-white font-medium' : 'text-zinc-300');
-    return `<a href="${item.href}" class="block border-b hairline py-3.5 text-[15px] ${color}">${item.label}${lockSvg}</a>`;
+    const color = activePage === item.key ? 'text-white font-medium' : 'text-zinc-300';
+    return `<a href="${item.href}" class="block border-b hairline py-3.5 text-[15px] ${color}">${item.label}</a>`;
   }).join('');
-
-  const rightCta = member
-    ? `<a href="akses.html" class="hidden sm:inline-flex items-center gap-2 rounded-full border hairline-strong bg-white/[0.04] px-4 py-1.5 text-[12px] text-zinc-200 transition hover:bg-white/[0.08]">
-        <span class="h-1.5 w-1.5 rounded-full ${member.status === 'UNLOCKED' ? 'bg-white' : 'bg-zinc-500'}"></span>
-        <span>${member.status === 'UNLOCKED' ? 'Verified' : 'Pending'}</span>
-      </a>`
-    : `<a href="akses.html" class="hidden sm:inline-flex px-3.5 py-2 text-[13px] font-medium text-zinc-300 transition hover:text-white">Masuk</a>`;
 
   const el = document.getElementById('site-header');
   if (!el) return;
   el.innerHTML = `
-    <header class="sticky top-0 z-40 border-b hairline bg-[#080808]/85 backdrop-blur-xl">
-      <div class="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 md:px-6">
-        <a href="index.html" class="flex items-center gap-2.5 text-[15px] font-semibold tracking-[0.22em] text-white">
-          <span class="flex h-6 w-6 items-center justify-center border hairline-strong bg-white text-[11px] font-bold tracking-normal text-black">D</span>
-          <span>DZEARD</span>
+    <header class="sticky top-0 z-40 px-4 pt-3.5 pb-2">
+      <div class="mx-auto flex h-12 max-w-fit items-center gap-4 rounded-2xl border hairline-strong bg-[#0a0a0a]/85 px-4 shadow-2xl backdrop-blur-xl sm:gap-6 sm:px-5">
+        <a href="index.html" class="flex items-center gap-2 text-[14px] font-semibold tracking-[0.2em] text-white">
+          <span class="font-semibold">D</span>
+          <span class="hidden sm:inline">DZEARD</span>
         </a>
 
-        <nav class="hidden items-center gap-7 text-[13px] md:flex">
+        <button id="mobile-menu-btn" aria-label="Menu" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-zinc-300 hover:bg-white/[0.06] md:hidden">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+
+        <nav class="hidden items-center gap-5 text-[13px] md:flex">
           ${desktopLinks}
         </nav>
 
-        <div class="flex items-center gap-2.5">
-          <a href="admin.html" class="hidden lg:inline-flex px-2.5 py-1.5 text-[12px] text-zinc-500 transition hover:text-zinc-200">Admin</a>
-          ${rightCta}
-          <a href="akses.html" class="rounded-full bg-white px-4 py-2 text-[13px] font-medium text-black transition hover:bg-zinc-200 active:scale-[0.98]">
-            ${member ? 'Akun' : 'Buka Akses'}
+        <div class="flex items-center gap-3 pl-1 sm:pl-2">
+          <a href="akses.html" class="text-[13px] text-zinc-300 transition hover:text-white">${member ? (member.status === 'UNLOCKED' ? 'Verified' : 'Pending') : 'Masuk'}</a>
+          <a href="akses.html" class="rounded-xl border border-white/25 bg-black px-3.5 py-1.5 text-[13px] font-medium text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06)] transition hover:border-white/50 hover:bg-white hover:text-black">
+            ${member ? 'Akun' : 'Gabung'}
           </a>
-          <button id="mobile-menu-btn" aria-label="Menu" class="ml-1 inline-flex h-9 w-9 items-center justify-center rounded-full border hairline text-zinc-300 md:hidden">
-            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-          </button>
         </div>
       </div>
 
-      <div id="mobile-menu" class="hidden border-t hairline bg-[#0a0a0a] px-5 pb-5 pt-1 md:hidden">
+      <div id="mobile-menu" class="mx-auto mt-2 hidden max-w-xs rounded-2xl border hairline-strong bg-[#0b0b0b]/95 px-5 pb-4 pt-1 backdrop-blur-xl md:hidden">
         ${mobileLinks}
-        <a href="admin.html" class="block border-b hairline py-3.5 text-[15px] text-zinc-400">Admin CMS &amp; Unlock</a>
-        <div class="mt-4 flex gap-2.5">
-          <a href="akses.html" class="w-full rounded-full bg-white py-2.5 text-center text-[13px] font-medium text-black">
-            ${member ? 'Status Keanggotaan' : 'Daftar / Buka Akses'}
-          </a>
-        </div>
+        <a href="index.html#ekosistem" class="block border-b hairline py-3.5 text-[15px] text-zinc-500">Funded (Segera)</a>
+        <a href="index.html#ekosistem" class="block py-3.5 text-[15px] text-zinc-500">Turnamen (Segera)</a>
       </div>
     </header>
   `;

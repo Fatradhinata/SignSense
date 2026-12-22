@@ -1,13 +1,13 @@
 :root {
   color-scheme: dark;
-  --bg: #080808;
-  --surface: #101010;
-  --elevated: #161616;
-  --line: rgba(255, 255, 255, 0.09);
-  --line-strong: rgba(255, 255, 255, 0.18);
-  --text: #F4F4F5;
-  --muted: #A1A1AA;
-  --subtle: #71717A;
+  --bg: #050505;
+  --surface: #0D0D0D;
+  --elevated: #141414;
+  --line: rgba(255, 255, 255, 0.1);
+  --line-strong: rgba(255, 255, 255, 0.2);
+  --text: #F5F5F5;
+  --muted: #9E9E9E;
+  --subtle: #666666;
 }
 
 * {
@@ -22,13 +22,6 @@ html, body {
   font-family: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
-}
-
-.grid-bg {
-  background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-  background-size: 72px 72px;
 }
 
 .hairline {
@@ -91,14 +84,6 @@ input[type="number"] {
   font-size: 15px;
 }
 
-.prose-dark h4 {
-  margin: 1.5rem 0 0.6rem;
-  color: #FFFFFF;
-  font-size: 17px;
-  font-weight: 500;
-  letter-spacing: -0.015em;
-}
-
 .prose-dark ul {
   margin: 0 0 1.1rem;
   padding-left: 1.2rem;
@@ -117,4 +102,120 @@ input[type="number"] {
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+/* Wealth Club framed dark button */
+.wc-btn-frame {
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.04);
+  padding: 3px;
+  border-radius: 14px;
+  display: inline-flex;
+  transition: border-color 0.2s ease, transform 0.15s ease;
+}
+.wc-btn-frame:hover {
+  border-color: rgba(255, 255, 255, 0.32);
+}
+.wc-btn-frame:active {
+  transform: scale(0.98);
+}
+.wc-btn-inner {
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: #0b0b0b;
+  color: #ffffff;
+  border-radius: 10px;
+  padding: 11px 28px;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+/* Wealth Club hero card shell */
+.wc-hero-shell {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 26px;
+  background: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.045) 0%, #090909 58%, #040404 100%);
+  overflow: hidden;
+  position: relative;
+}
+
+/* Ternak Klip style peeking center carousel */
+.mentor-track {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding: 0 50%;
+  padding: 8px calc(50% - min(39vw, 170px)) 16px;
+  -webkit-overflow-scrolling: touch;
+}
+@media (min-width: 768px) {
+  .mentor-track {
+    gap: 22px;
+    padding: 8px calc(50% - 175px) 20px;
+  }
+}
+.mentor-card {
+  flex: 0 0 min(78vw, 340px);
+  scroll-snap-align: center;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease, border-color 0.25s ease;
+  opacity: 0.5;
+  transform: scale(0.93);
+}
+@media (min-width: 768px) {
+  .mentor-card {
+    flex: 0 0 350px;
+  }
+}
+.mentor-card.is-active {
+  opacity: 1;
+  transform: scale(1);
+  border-color: rgba(255, 255, 255, 0.26);
+}
+
+/* Ternak Klip style FAQ blur tabs */
+.faq-tab-btn {
+  display: block;
+  text-align: left;
+  font-size: clamp(28px, 5vw, 40px);
+  line-height: 1.22;
+  letter-spacing: -0.03em;
+  font-weight: 500;
+  color: #ffffff;
+  background: transparent;
+  border: 0;
+  padding: 2px 0;
+  cursor: pointer;
+  transition: filter 0.28s ease, opacity 0.28s ease, color 0.28s ease;
+}
+.faq-tab-btn.is-inactive {
+  filter: blur(2.6px);
+  opacity: 0.38;
+}
+.faq-tab-btn.is-inactive:hover {
+  filter: blur(0.6px);
+  opacity: 0.72;
+}
+.faq-tab-btn.is-active {
+  filter: blur(0);
+  opacity: 1;
+}
+
+/* Smooth accordion */
+.faq-answer {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.faq-item.open .faq-answer {
+  grid-template-rows: 1fr;
+}
+.faq-answer-inner {
+  overflow: hidden;
+}
+.faq-icon {
+  transition: transform 0.22s ease;
+}
+.faq-item.open .faq-icon {
+  transform: rotate(45deg);
 }

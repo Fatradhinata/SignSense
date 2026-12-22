@@ -1,5 +1,5 @@
-// Dzeard Level 0 Data Store (Iterasi 1 — localStorage backed, ready for Prisma/PostgreSQL)
-const DZEARD_STORE_KEY = 'dzeard_store_v1';
+// Dzeard Level 0 Data Store (Iterasi 1 - localStorage backed, ready for Prisma/PostgreSQL)
+const DZEARD_STORE_KEY = 'dzeard_store_v2';
 
 const DEFAULT_SVG_CHARTS = {
   sweep_bull: `
@@ -71,6 +71,92 @@ const SEED_DATA = {
   session: {
     loggedInEmail: null,
   },
+  mentors: [
+    {
+      id: 'cls-baron',
+      name: 'Baron',
+      role: 'Founder Dzeard',
+      title: 'Kelas SMC dan Struktur Pasar',
+      module: 'SMC & Teknikal',
+      sessions: '12 Video',
+      members: 142,
+      initials: 'BR',
+      note: 'Siap diganti foto kelas asli Baron.',
+    },
+    {
+      id: 'cls-yoga',
+      name: 'Yoga',
+      role: 'Mentor Under-IB',
+      title: 'Fundamental dan Pembacaan News',
+      module: 'Fundamental & News',
+      sessions: '8 Video',
+      members: 84,
+      initials: 'YG',
+      note: 'Siap diganti foto kelas asli Yoga.',
+    },
+    {
+      id: 'cls-ilham',
+      name: 'Ilham',
+      role: 'Mentor Under-IB',
+      title: 'Manajemen Risiko dan Kalkulasi Lot',
+      module: 'Risk & Psikologi',
+      sessions: '6 Video',
+      members: 63,
+      initials: 'IL',
+      note: 'Siap diganti foto kelas asli Ilham.',
+    },
+    {
+      id: 'cls-mentor4',
+      name: 'Mentor 04',
+      role: 'Slot Under-IB',
+      title: 'Psikologi Eksekusi dan Jurnal Trade',
+      module: 'Risk & Psikologi',
+      sessions: '5 Video',
+      members: 39,
+      initials: '04',
+      note: 'Slot kelas tim under-IB berikutnya.',
+    },
+  ],
+  faqs: {
+    umum: [
+      {
+        q: 'Apa itu Dzeard dan apa bedanya dengan grup sinyal biasa?',
+        a: 'Dzeard adalah platform edukasi trading terstruktur yang fokus pada struktur pasar (SMC), fundamental makroekonomi, dan manajemen risiko. Fokus utamanya bukan melempar sinyal instan, melainkan melatih member membaca pasar secara mandiri.',
+      },
+      {
+        q: 'Apakah kalkulator lot dan artikel blog bisa diakses gratis?',
+        a: 'Ya. Halaman Blog & News, Kalkulator Lot XAUUSD (2 vs 3 desimal), dan Kuis Analisa terbuka gratis tanpa perlu login.',
+      },
+      {
+        q: 'Apakah website ini aman dari serangan siber atau penyusupan judol?',
+        a: 'Arsitektur produksi Dzeard memakai Next.js, database terisolasi, dan Cloudflare WAF (bukan WordPress atau plugin PHP lawas). Seluruh akses admin dibatasi autentikasi ketat dan proteksi bot.',
+      },
+    ],
+    akses: [
+      {
+        q: 'Bagaimana cara membuka seluruh materi video dan grup VIP?',
+        a: 'Daftar lewat tautan referral broker resmi Dzeard, selesaikan KYC, lakukan deposit minimal $10 di akun pribadimu, lalu kirim UID broker di halaman Akses. Admin memvalidasi manual lalu membuka seluruh akses akun.',
+      },
+      {
+        q: 'Apakah deposit $10 tersebut dibayarkan ke Dzeard?',
+        a: 'Tidak. Dana sepenuhnya tetap berada di akun trading pribadimu. Deposit minimal $10 hanya menjadi syarat aktivasi keanggotaan belajar.',
+      },
+      {
+        q: 'Berapa lama proses verifikasi unlock oleh admin?',
+        a: 'Proses pengecekan dilakukan manual melalui dashboard broker pada jam operasional tim admin.',
+      },
+    ],
+    materi: [
+      {
+        q: 'Format materi apa saja yang tersedia di dalam portal?',
+        a: 'Setiap kelas berisi kombinasi video pembelajaran dan ringkasan teks terstruktur, mulai dari SMC & Struktur Pasar, Fundamental NFP/CPI/The Fed, hingga Manajemen Risiko.',
+      },
+      {
+        q: 'Kapan program Funded dan Turnamen Trading dibuka?',
+        a: 'Menu Funded dan Turnamen saat ini berstatus segera hadir sebagai tahap pengembangan berikutnya setelah fondasi Level 0 berjalan stabil.',
+      },
+    ],
+  },
   members: [
     {
       id: 'm-1',
@@ -104,7 +190,7 @@ const SEED_DATA = {
         'Non-Farm Payrolls (NFP) adalah salah satu data ketenagakerjaan paling berpengaruh di Amerika Serikat. Setiap kali dirilis, likuiditas di pair USD dan XAUUSD sering menyempit sementara sehingga muncul pergerakan tajam dua arah dalam hitungan detik.',
         'Kesalahan paling umum pemula adalah hanya melihat angka utama (Actual vs Forecast) lalu langsung menekan Buy atau Sell di detik ke-1. Padahal pasar institusi membaca tiga komponen sekaligus: angka NFP utama, revisi bulan sebelumnya, tingkat pengangguran, dan pertumbuhan upah (Average Hourly Earnings).',
         'Aturan praktis Dzeard saat rilis berita berdampak tinggi:',
-        '• Catat skenario sebelum rilis (bullish USD vs bearish USD), jangan menebak di tengah candle pertama.\n• Tunggu struktur harga kembali rapi setelah 5–15 menit pertama ketika spread kembali normal.\n• Turunkan risiko per transaksi minimal setengah dari risiko harian normal bila tetap ingin berpartisipasi.'
+        '• Catat skenario sebelum rilis (bullish USD vs bearish USD), jangan menebak di tengah candle pertama.\n• Tunggu struktur harga kembali rapi setelah 5-15 menit pertama ketika spread kembali normal.\n• Turunkan risiko per transaksi minimal setengah dari risiko harian normal bila tetap ingin berpartisipasi.'
       ],
     },
     {
@@ -146,7 +232,7 @@ const SEED_DATA = {
       content: [
         'Area equal highs dan equal lows sering menjadi tempat berkumpulnya order stop loss retail. Dalam pendekatan Smart Money Concept (SMC), pergerakan menembus level tersebut lalu berbalik cepat disebut liquidity sweep.',
         'Sweep saja belum cukup untuk langsung entry. Konfirmasi paling penting adalah penutupan candle impulsif yang mematahkan struktur minor sebelumnya (Market Structure Shift / MSS), lalu menunggu harga kembali ke area diskon seperti FVG atau order block.',
-        'Selalu kombinasikan pembacaan struktur dengan batas kerugian tetap (1%–2% per transaksi) agar satu analisa yang meleset tidak merusak keseimbangan akun.'
+        'Selalu kombinasikan pembacaan struktur dengan batas kerugian tetap (1%-2% per transaksi) agar satu analisa yang meleset tidak merusak keseimbangan akun.'
       ],
     },
   ],
@@ -179,7 +265,7 @@ const SEED_DATA = {
       duration: '16:40',
       videoUrl: 'https://www.youtube.com/embed/dQw4w9WgXcQ',
       summary: 'Alur persiapan 30 menit sebelum berita besar AS dirilis dan cara menghindari pelebaran spread ekstrem.',
-      notes: '1. Fokus hanya pada berita berdampak tinggi (USD).\n2. Bandingkan Actual, Forecast, dan Revisi bulan lalu.\n3. Tunggu 5–15 menit pasca rilis jika volatilitas masih liar.'
+      notes: '1. Fokus hanya pada berita berdampak tinggi (USD).\n2. Bandingkan Actual, Forecast, dan Revisi bulan lalu.\n3. Tunggu 5-15 menit pasca rilis jika volatilitas masih liar.'
     },
     {
       id: 'les-4',
@@ -199,13 +285,13 @@ const SEED_DATA = {
       duration: '11:30',
       videoUrl: 'https://www.youtube.com/embed/dQw4w9WgXcQ',
       summary: 'Mengunci risiko maksimal per posisi dan menghentikan sesi trading otomatis saat menyentuh batas rugi harian.',
-      notes: '1. Risiko ideal pemula: 0.5%–1% per transaksi.\n2. Maksimal 2 transaksi loss beruntun dalam 1 hari.\n3. Selalu hitung lot dari jarak SL, bukan dari feeling.'
+      notes: '1. Risiko ideal pemula: 0.5%-1% per transaksi.\n2. Maksimal 2 transaksi loss beruntun dalam 1 hari.\n3. Selalu hitung lot dari jarak SL, bukan dari feeling.'
     },
   ],
   quizzes: [
     {
       id: 'q-1',
-      type: 'Teknikal · SMC',
+      type: 'Teknikal: SMC',
       chartKey: 'sweep_bull',
       question: 'Harga menyapu liquidity bawah (equal lows), lalu menutup candle impulsif naik menembus minor high (BOS). Bias paling logis?',
       options: ['Buy (tunggu retracement)', 'Sell (kejar breakdown)'],
@@ -214,7 +300,7 @@ const SEED_DATA = {
     },
     {
       id: 'q-2',
-      type: 'Teknikal · SMC',
+      type: 'Teknikal: SMC',
       chartKey: 'sweep_bear',
       question: 'Terjadi spike panjang di atas equal highs lalu langsung kembali turun dan mematahkan minor low (MSS). Apa skenario utamanya?',
       options: ['Buy (expect breakout lanjut)', 'Sell (retest area atas)'],
@@ -223,7 +309,7 @@ const SEED_DATA = {
     },
     {
       id: 'q-3',
-      type: 'Teknikal · SMC',
+      type: 'Teknikal: SMC',
       chartKey: 'fvg_retest',
       question: 'Setelah rally impulsif meninggalkan Fair Value Gap (FVG) bersih, harga mulai melandai turun masuk ke dalam area tersebut.',
       options: ['Pantau konfirmasi Buy di FVG', 'Panic Sell sebelum tutup gap'],
@@ -232,30 +318,30 @@ const SEED_DATA = {
     },
     {
       id: 'q-4',
-      type: 'Fundamental · NFP',
+      type: 'Fundamental: NFP',
       meta: { title: 'US Non-Farm Payrolls (NFP)', currency: 'USD', actual: '265K', forecast: '175K', previous: '160K' },
       question: 'Data NFP AS dirilis jauh di atas ekspektasi pasar. Efek awal yang paling umum terhadap USD dan Emas (XAUUSD)?',
-      options: ['USD menguat · Emas cenderung tertekan', 'USD melemah · Emas otomatis naik'],
+      options: ['USD menguat, emas cenderung tertekan', 'USD melemah, emas otomatis naik'],
       correctIndex: 0,
       explanation: 'Pasar tenaga kerja yang solid mengurangi urgensi pemangkasan suku bunga The Fed, sehingga cenderung mendorong yield & USD naik serta memberi tekanan awal pada XAUUSD.'
     },
     {
       id: 'q-5',
-      type: 'Fundamental · CPI',
+      type: 'Fundamental: CPI',
       meta: { title: 'US Core CPI (YoY)', currency: 'USD', actual: '2.6%', forecast: '3.0%', previous: '3.1%' },
       question: 'Core CPI AS dirilis lebih rendah dari forecast pasar. Respon awal yang paling sering muncul di pasar?',
-      options: ['Ekspektasi rate cut naik · Emas mendapat dukungan', 'USD menguat tajam tanpa alasan'],
+      options: ['Ekspektasi rate cut naik, emas mendapat dukungan', 'USD menguat tajam tanpa alasan'],
       correctIndex: 0,
       explanation: 'Inflasi yang melandai membuka ruang bagi The Fed untuk lebih dovish. Yield obligasi dan DXY biasanya melemah, memberi dukungan pada XAUUSD.'
     },
     {
       id: 'q-6',
-      type: 'Fundamental · Risk',
+      type: 'Fundamental: Risk',
       meta: { title: 'Aturan Ukuran Posisi', currency: 'RISK', actual: '2.0%', forecast: '$1,000', previous: '1.00 lot?' },
       question: 'Modal $1,000 dengan risiko maksimal 2% ($20). Jika SL XAUUSD 2 desimal berjarak 200 pips ($200/lot), ukuran lot paling tepat?',
       options: ['0.01 lot', '0.10 lot'],
       correctIndex: 0,
-      explanation: 'Rumus: Risk ($) ÷ (SL pips × nilai pip per lot) = $20 ÷ (200 × $10) = 0.01 lot. Menggunakan 0.10 lot berarti merisikokan $200 (20% modal!).'
+      explanation: 'Rumus: Risk ($) / (SL pips x nilai pip per lot) = $20 / (200 x $10) = 0.01 lot. Menggunakan 0.10 lot berarti merisikokan $200 (20% modal).'
     },
   ]
 };
