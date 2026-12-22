@@ -23,8 +23,8 @@ function renderHeader(activePage) {
   const el = document.getElementById('site-header');
   if (!el) return;
   el.innerHTML = `
-    <header class="sticky top-0 z-40 px-4 pt-3.5 pb-2">
-      <div class="nav-pill-shell mx-auto flex h-12 max-w-fit items-center gap-4 rounded-2xl border hairline-strong bg-[#0a0a0a]/88 px-4 shadow-2xl backdrop-blur-xl sm:gap-6 sm:px-5">
+    <header class="fixed inset-x-0 top-0 z-50 px-4 pt-3.5 pb-2 pointer-events-none">
+      <div class="nav-pill-shell pointer-events-auto mx-auto flex h-12 max-w-fit items-center gap-4 rounded-2xl border hairline-strong bg-[#0a0a0a]/88 px-4 shadow-2xl backdrop-blur-xl sm:gap-6 sm:px-5">
         <canvas id="nav-silk-canvas" aria-hidden="true" class="silk-nav-canvas"></canvas>
         <a href="index.html" class="relative z-10 flex items-center gap-2 text-[14px] font-semibold tracking-[0.2em] text-white">
           <span class="font-semibold">D</span>
@@ -47,7 +47,7 @@ function renderHeader(activePage) {
         </div>
       </div>
 
-      <div id="mobile-menu" class="mx-auto mt-2 hidden max-w-xs rounded-2xl border hairline-strong bg-[#0b0b0b]/95 px-5 pb-4 pt-1 backdrop-blur-xl md:hidden">
+      <div id="mobile-menu" class="pointer-events-auto mx-auto mt-2 hidden max-w-xs rounded-2xl border hairline-strong bg-[#0b0b0b]/95 px-5 pb-4 pt-1 backdrop-blur-xl md:hidden">
         ${mobileLinks}
         <a href="index.html#ekosistem" class="block border-b hairline py-3.5 text-[15px] text-zinc-500">Funded (Segera)</a>
         <a href="index.html#ekosistem" class="block py-3.5 text-[15px] text-zinc-500">Turnamen (Segera)</a>
