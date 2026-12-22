@@ -104,39 +104,107 @@ input[type="number"] {
   scrollbar-width: none;
 }
 
-/* Wealth Club framed dark button */
+/* Wealth Club shiny rotating white border button */
+@keyframes wc-border-spin {
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
 .wc-btn-frame {
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: rgba(255, 255, 255, 0.04);
-  padding: 3px;
-  border-radius: 14px;
+  position: relative;
   display: inline-flex;
-  transition: border-color 0.2s ease, transform 0.15s ease;
+  padding: 1.5px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.14);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  transition: transform 0.16s ease, box-shadow 0.25s ease;
+}
+.wc-btn-frame::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 240%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%) rotate(0deg);
+  background: conic-gradient(
+    from 0deg,
+    rgba(255, 255, 255, 0.06) 0deg,
+    rgba(255, 255, 255, 0.06) 240deg,
+    rgba(255, 255, 255, 0.95) 295deg,
+    rgba(255, 255, 255, 0.25) 330deg,
+    rgba(255, 255, 255, 0.06) 360deg
+  );
+  animation: wc-border-spin 3.4s linear infinite;
+  pointer-events: none;
 }
 .wc-btn-frame:hover {
-  border-color: rgba(255, 255, 255, 0.32);
+  box-shadow: 0 10px 36px rgba(255, 255, 255, 0.08), 0 0 0 1px rgba(255, 255, 255, 0.18);
 }
 .wc-btn-frame:active {
   transform: scale(0.98);
 }
 .wc-btn-inner {
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  background: #0b0b0b;
-  color: #ffffff;
-  border-radius: 10px;
-  padding: 11px 28px;
+  position: relative;
+  z-index: 1;
+  border-radius: 12.5px;
+  padding: 12px 30px;
   font-size: 14px;
   font-weight: 500;
   letter-spacing: -0.01em;
+  color: #ffffff;
+  background: linear-gradient(180deg, #1b1b1d 0%, #09090a 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
 }
 
-/* Wealth Club hero card shell */
+/* Wealth Club hero card shell with blurred WebGL silk backdrop */
 .wc-hero-shell {
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 26px;
-  background: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.045) 0%, #090909 58%, #040404 100%);
+  background: #060607;
   overflow: hidden;
   position: relative;
+}
+
+.silk-hero-canvas {
+  position: absolute;
+  inset: -10%;
+  width: 120%;
+  height: 120%;
+  filter: blur(22px) contrast(1.06);
+  opacity: 0.92;
+  transition: opacity 0.6s ease;
+  pointer-events: none;
+}
+
+/* Navbar WebGL silk strip (appears cleanly once scrolled past hero) */
+.nav-pill-shell {
+  position: relative;
+  overflow: hidden;
+}
+.silk-nav-canvas {
+  position: absolute;
+  inset: -25%;
+  width: 150%;
+  height: 150%;
+  filter: blur(12px) contrast(1.1);
+  opacity: 0;
+  transition: opacity 0.5s ease;
+  pointer-events: none;
+}
+body.is-scrolled .silk-nav-canvas {
+  opacity: 0.72;
+}
+body.is-scrolled .silk-hero-canvas {
+  opacity: 0.22;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wc-btn-frame::before {
+    animation: none;
+  }
 }
 
 /* Ternak Klip style 3D Coverflow stacked perspective carousel */

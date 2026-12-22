@@ -24,23 +24,24 @@ function renderHeader(activePage) {
   if (!el) return;
   el.innerHTML = `
     <header class="sticky top-0 z-40 px-4 pt-3.5 pb-2">
-      <div class="mx-auto flex h-12 max-w-fit items-center gap-4 rounded-2xl border hairline-strong bg-[#0a0a0a]/85 px-4 shadow-2xl backdrop-blur-xl sm:gap-6 sm:px-5">
-        <a href="index.html" class="flex items-center gap-2 text-[14px] font-semibold tracking-[0.2em] text-white">
+      <div class="nav-pill-shell mx-auto flex h-12 max-w-fit items-center gap-4 rounded-2xl border hairline-strong bg-[#0a0a0a]/88 px-4 shadow-2xl backdrop-blur-xl sm:gap-6 sm:px-5">
+        <canvas id="nav-silk-canvas" aria-hidden="true" class="silk-nav-canvas"></canvas>
+        <a href="index.html" class="relative z-10 flex items-center gap-2 text-[14px] font-semibold tracking-[0.2em] text-white">
           <span class="font-semibold">D</span>
           <span class="hidden sm:inline">DZEARD</span>
         </a>
 
-        <button id="mobile-menu-btn" aria-label="Menu" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-zinc-300 hover:bg-white/[0.06] md:hidden">
+        <button id="mobile-menu-btn" aria-label="Menu" class="relative z-10 inline-flex h-8 w-8 items-center justify-center rounded-lg text-zinc-300 hover:bg-white/[0.06] md:hidden">
           <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
         </button>
 
-        <nav class="hidden items-center gap-5 text-[13px] md:flex">
+        <nav class="relative z-10 hidden items-center gap-5 text-[13px] md:flex">
           ${desktopLinks}
         </nav>
 
-        <div class="flex items-center gap-3 pl-1 sm:pl-2">
+        <div class="relative z-10 flex items-center gap-3 pl-1 sm:pl-2">
           <a href="akses.html" class="text-[13px] text-zinc-300 transition hover:text-white">${member ? (member.status === 'UNLOCKED' ? 'Verified' : 'Pending') : 'Masuk'}</a>
-          <a href="akses.html" class="rounded-xl border border-white/25 bg-black px-3.5 py-1.5 text-[13px] font-medium text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06)] transition hover:border-white/50 hover:bg-white hover:text-black">
+          <a href="akses.html" class="rounded-xl border border-white/25 bg-black/80 px-3.5 py-1.5 text-[13px] font-medium text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06)] transition hover:border-white/50 hover:bg-white hover:text-black">
             ${member ? 'Akun' : 'Gabung'}
           </a>
         </div>
@@ -59,6 +60,111 @@ function renderHeader(activePage) {
   if (btn && menu) {
     btn.addEventListener('click', () => menu.classList.toggle('hidden'));
   }
+
+  // Mount ultra-light WebGL silk inside navbar (visible when scrolled or on inner pages)
+  const navCanvas = document.getElementById('nav-silk-canvas');
+  if (navCanvas) {
+    if (activePage !== 'home') document.body.classList.add('is-scrolled');
+    mountSilkWebGL(navCanvas, { isActive: () => document.body.classList.contains('is-scrolled') });
+  }
+}
+
+// Ultra-lightweight WebGL monochrome silk cloth shader (zero Three.js, GPU accelerated, ~60fps low CPU)
+function mountSilkWebGL(canvas, opts) {
+  const gl = canvas.getContext('webgl', { alpha: true, antialias: false, depth: false, stencil: false, powerPreference: 'low-power' });
+  if (!gl) return null;
+
+  const vsSrc = `
+    attribute vec2 aPos;
+    void main() { gl_Position = vec4(aPos, 0.0, 1.0); }
+  `;
+  const fsSrc = `
+    precision mediump float;
+    uniform vec2 uRes;
+    uniform float uTime;
+
+    void main() {
+      vec2 uv = gl_FragCoord.xy / uRes;
+      vec2 p = uv * 2.0 - 1.0;
+      p.x *= uRes.x / max(uRes.y, 1.0);
+
+      float t = uTime * 0.22;
+      // Domain-warped layered sine folds creating smooth silk cloth sweeps
+      float w1 = sin(p.x * 1.35 + p.y * 0.9 + t * 1.1) * 0.45;
+      float w2 = cos(p.y * 1.8 - p.x * 0.7 - t * 0.85) * 0.35;
+      float warp = sin((p.x + w1) * 2.1 - (p.y + w2) * 1.65 + t * 0.7);
+      float fold = sin(warp * 2.4 + p.x * 1.1 - t * 0.55);
+
+      // Specular silk ridge highlight in obsidian -> graphite -> soft silver
+      float sheen = smoothstep(-0.35, 0.95, fold);
+      float ridge = pow(max(0.0, sheen), 2.4);
+      float edgeFade = smoothstep(1.9, 0.15, length(uv * 2.0 - 1.0));
+
+      float lum = 0.02 + sheen * 0.14 + ridge * 0.24;
+      lum *= (0.55 + edgeFade * 0.45);
+      // Slight cool-silver tint on bright ridges for luxury satin feel
+      vec3 col = vec3(lum * 0.98, lum * 0.99, lum * 1.03);
+      gl_FragColor = vec4(col, 1.0);
+    }
+  `;
+
+  function compile(type, src) {
+    const sh = gl.createShader(type);
+    gl.shaderSource(sh, src);
+    gl.compileShader(sh);
+    return sh;
+  }
+
+  const prog = gl.createProgram();
+  gl.attachShader(prog, compile(gl.VERTEX_SHADER, vsSrc));
+  gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fsSrc));
+  gl.linkProgram(prog);
+  gl.useProgram(prog);
+
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+  const aPos = gl.getAttribLocation(prog, 'aPos');
+  gl.enableVertexAttribArray(aPos);
+  gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+
+  const uRes = gl.getUniformLocation(prog, 'uRes');
+  const uTime = gl.getUniformLocation(prog, 'uTime');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isActive = (opts && opts.isActive) ? opts.isActive : () => true;
+
+  function resize() {
+    // Low internal resolution + CSS blur = buttery 60fps silk with tiny GPU load
+    const rect = canvas.getBoundingClientRect();
+    const scale = 0.42;
+    canvas.width = Math.max(120, Math.round(rect.width * scale));
+    canvas.height = Math.max(48, Math.round(rect.height * scale));
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.uniform2f(uRes, canvas.width, canvas.height);
+  }
+
+  resize();
+  gl.uniform1f(uTime, 1.2);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+  let rafId = null;
+  function tick(now) {
+    if (isActive()) {
+      gl.uniform1f(uTime, now * 0.001);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    }
+    rafId = window.requestAnimationFrame(tick);
+  }
+
+  if (!reduced) rafId = window.requestAnimationFrame(tick);
+
+  let tmr;
+  window.addEventListener('resize', () => {
+    clearTimeout(tmr);
+    tmr = setTimeout(() => { resize(); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }, 120);
+  });
+
+  return { stop: () => { if (rafId) cancelAnimationFrame(rafId); } };
 }
 
 function renderFooter() {
