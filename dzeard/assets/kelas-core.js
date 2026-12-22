@@ -161,6 +161,26 @@ function dzRecordQuizResult(kelasId, levelId, correct, total, score, passCorrect
   return { passed, history: nextHist, prog };
 }
 
+function dzIsLevelMemberRequired(levelIndex) {
+  return levelIndex > 0;
+}
+
+function dzIsMemberAccessOk() {
+  try {
+    if (typeof loadStore === 'function' && typeof isMemberUnlocked === 'function') {
+      return isMemberUnlocked(loadStore());
+    }
+  } catch (e) {}
+  return false;
+}
+
+function dzGetLevelLockReason(prog, kelas, levelIndex, memberUnlocked) {
+  const hasMember = typeof memberUnlocked === 'boolean' ? memberUnlocked : dzIsMemberAccessOk();
+  if (dzIsLevelMemberRequired(levelIndex) && !hasMember) return 'member';
+  if (!dzIsLevelUnlocked(prog, kelas, levelIndex)) return 'prereq';
+  return null;
+}
+
 function dzIsLevelUnlocked(prog, kelas, levelIndex) {
   if (levelIndex === 0) return true;
   const prevLevel = kelas.levels[levelIndex - 1];

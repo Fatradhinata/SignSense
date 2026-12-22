@@ -128,10 +128,13 @@
       `;
 
       // Levels timeline
+      const memberOk = dzIsMemberAccessOk();
       const q = searchQuery.trim().toLowerCase();
       document.getElementById('levels-container').innerHTML = kelas.levels.map((level, li) => {
-        const levelUnlocked = dzIsLevelUnlocked(prog, kelas, li);
-        const quizUnlocked = dzIsQuizUnlocked(prog, kelas, li);
+        const lockReason = dzGetLevelLockReason(prog, kelas, li, memberOk); // null | 'member' | 'prereq'
+        const levelUnlocked = lockReason === null;
+        const isMemberLocked = lockReason === 'member';
+        const quizUnlocked = !lockReason && dzIsQuizUnlocked(prog, kelas, li);
         const quizPassed = dzIsQuizPassed(prog, kelas.id, level.id);
         const quizHist = prog.quizHistory[dzQuizKey(kelas.id, level.id)];
         const doneInLevel = level.modules.filter((m) => dzIsModuleDone(prog, kelas.id, m.id)).length;
@@ -141,77 +144,102 @@
           .filter(({ mod }) => !q || mod.title.toLowerCase().includes(q) || mod.desc.toLowerCase().includes(q));
 
         const levelStateText = quizPassed
-          ? 'Selesai'
+          ? '<span class="text-[#22C55E]">Selesai</span>'
+          : isMemberLocked
+          ? '<span class="text-[#EAB308]">Khusus Member</span>'
           : levelUnlocked
-          ? 'Aktif'
-          : 'Terkunci';
+          ? 'Gratis · Aktif'
+          : 'Belum terbuka';
+
+        const lockIconSvg = '<svg class="h-3.5 w-3.5 text-[#EAB308]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
 
         const modRowsHtml = filteredMods.map(({ mod, mi }) => {
           const done = dzIsModuleDone(prog, kelas.id, mod.id);
-          const unlocked = dzIsModuleUnlocked(prog, kelas, li, mi);
+          const unlocked = !lockReason && dzIsModuleUnlocked(prog, kelas, li, mi);
           const bookmarked = dzIsBookmarked(prog, kelas.id, mod.id);
-          const href = `modul.html?kelas=${encodeURIComponent(kelas.id)}&modul=${encodeURIComponent(mod.id)}`;
+          const href = isMemberLocked
+            ? 'akses.html'
+            : `modul.html?kelas=${encodeURIComponent(kelas.id)}&modul=${encodeURIComponent(mod.id)}`;
 
-          const rowStatus = done ? 'Selesai' : unlocked ? 'Lanjut' : 'Terkunci';
           const dotClass = done
-            ? 'bg-white border-white'
+            ? 'bg-[#22C55E] border-[#22C55E]'
+            : isMemberLocked
+            ? 'bg-obsidian border-[#EAB308]'
             : unlocked
             ? 'bg-obsidian border-white'
             : 'bg-obsidian border-zinc-700';
 
+          const statusPill = done
+            ? '<span class="rounded-full border border-[#22C55E]/35 bg-[#22C55E]/[0.06] px-2.5 py-0.5 text-[11px] text-[#22C55E]">Selesai</span>'
+            : isMemberLocked
+            ? `<span class="inline-flex items-center gap-1.5 rounded-full border border-[#EAB308]/35 bg-[#EAB308]/[0.05] px-2.5 py-0.5 text-[11px] text-[#EAB308]">${lockIconSvg}Member</span>`
+            : unlocked
+            ? '<span class="rounded-full border border-white/25 bg-transparent px-2.5 py-0.5 text-[11px] text-zinc-200">Lanjut</span>'
+            : '<span class="rounded-full border border-dashed border-zinc-700 px-2.5 py-0.5 text-[11px] text-zinc-500">Belum terbuka</span>';
+
           const inner = `
             <div class="flex items-start justify-between gap-4">
               <div class="min-w-0 flex-1">
-                <div class="flex items-center gap-2.5 text-[11px] uppercase tracking-[0.12em] ${done || unlocked ? 'text-zinc-500' : 'text-zinc-600'}">
+                <div class="flex items-center gap-2.5 text-[11px] uppercase tracking-[0.12em] ${done || unlocked || isMemberLocked ? 'text-zinc-500' : 'text-zinc-600'}">
                   <span>Modul ${escapeHtml(mod.id)}</span>
                   <span>·</span>
                   <span>${escapeHtml(mod.time)}</span>
                   ${mod.videoId ? `<span>·</span><span>Video</span>` : ''}
                 </div>
-                <h3 class="mt-1.5 text-[16px] font-medium tracking-[-0.015em] ${unlocked || done ? 'text-white' : 'text-zinc-500'}">${escapeHtml(mod.title)}</h3>
-                <p class="mt-1 text-[13px] leading-relaxed ${unlocked || done ? 'text-zinc-400' : 'text-zinc-600'}">${escapeHtml(mod.desc)}</p>
+                <h3 class="mt-1.5 text-[16px] font-medium tracking-[-0.015em] ${unlocked || done || isMemberLocked ? 'text-white' : 'text-zinc-500'}">${escapeHtml(mod.title)}</h3>
+                <p class="mt-1 text-[13px] leading-relaxed ${unlocked || done ? 'text-zinc-400' : isMemberLocked ? 'text-zinc-400/80' : 'text-zinc-600'}">${escapeHtml(mod.desc)}</p>
+                ${!done && !unlocked && !isMemberLocked ? `<p class="mt-2 text-[11px] text-zinc-600">Selesaikan modul sebelumnya untuk membuka.</p>` : ''}
               </div>
               <div class="flex shrink-0 items-center gap-3 pt-0.5">
-                <button type="button" aria-label="Simpan modul" onclick="handleToggleBookmark(event, '${escapeHtml(kelas.id)}', '${escapeHtml(mod.id)}')" class="p-1 transition">
-                  ${renderStarSvg(bookmarked)}
-                </button>
-                <span class="rounded-full border px-2.5 py-0.5 text-[11px] ${
-                  done
-                    ? 'border-white/30 bg-white/[0.08] text-white'
-                    : unlocked
-                    ? 'border-white/25 bg-transparent text-zinc-200'
-                    : 'border-white/10 bg-transparent text-zinc-600'
-                }">${rowStatus}</span>
+                ${isMemberLocked ? '' : `<button type="button" aria-label="Simpan modul" onclick="handleToggleBookmark(event, '${escapeHtml(kelas.id)}', '${escapeHtml(mod.id)}')" class="p-1 transition">${renderStarSvg(bookmarked)}</button>`}
+                ${statusPill}
               </div>
             </div>
           `;
 
+          if (unlocked || done) {
+            return `
+              <div class="relative pl-8">
+                <span class="absolute left-0 top-6 h-2.5 w-2.5 rounded-full border-2 ${dotClass}"></span>
+                <a href="${href}" class="block rounded-2xl border ${done ? 'hairline bg-surface/70' : 'hairline-strong bg-surface'} p-5 transition hover:border-white/35">${inner}</a>
+              </div>
+            `;
+          }
+          if (isMemberLocked) {
+            return `
+              <div class="relative pl-8">
+                <span class="absolute left-0 top-6 h-2.5 w-2.5 rounded-full border-2 ${dotClass}"></span>
+                <a href="${href}" class="block rounded-2xl border border-white/15 bg-surface/90 p-5 transition hover:border-[#EAB308]/45">${inner}</a>
+              </div>
+            `;
+          }
           return `
             <div class="relative pl-8">
               <span class="absolute left-0 top-6 h-2.5 w-2.5 rounded-full border-2 ${dotClass}"></span>
-              ${unlocked || done
-                ? `<a href="${href}" class="block rounded-2xl border ${done ? 'hairline bg-surface/70' : 'hairline-strong bg-surface'} p-5 transition hover:border-white/35">${inner}</a>`
-                : `<div class="rounded-2xl border hairline bg-[#0B0B0B] p-5 opacity-70">${inner}</div>`
-              }
+              <div class="rounded-2xl border border-dashed hairline bg-[#0B0B0B] p-5 opacity-65">${inner}</div>
             </div>
           `;
         }).join('');
 
-        const quizHref = `kuis.html?kelas=${encodeURIComponent(kelas.id)}&level=${encodeURIComponent(level.id)}`;
+        const quizHref = isMemberLocked
+          ? 'akses.html'
+          : `kuis.html?kelas=${encodeURIComponent(kelas.id)}&level=${encodeURIComponent(level.id)}`;
         const quizMeta = quizPassed
           ? `Lulus · Terbaik ${quizHist ? quizHist.bestCorrect : level.quiz.passCorrect}/${level.quiz.questions.length}`
+          : isMemberLocked
+          ? 'Buka akses member untuk mengikuti kuis dan level lanjutan.'
           : quizUnlocked
           ? `Terbuka · Minimal ${level.quiz.passCorrect}/${level.quiz.questions.length} benar`
-          : `Selesaikan seluruh modul Level ${li + 1} terlebih dahulu`;
+          : `Selesaikan seluruh modul Level ${li + 1} terlebih dahulu.`;
 
         const quizCardHtml = (!q || 'kuis tantangan'.includes(q)) ? `
           <div class="relative pl-8">
-            <span class="absolute left-0 top-6 h-2.5 w-2.5 rounded-full border-2 ${quizPassed ? 'bg-white border-white' : quizUnlocked ? 'bg-white/20 border-white' : 'bg-obsidian border-zinc-700'}"></span>
+            <span class="absolute left-0 top-6 h-2.5 w-2.5 rounded-full border-2 ${quizPassed ? 'bg-[#22C55E] border-[#22C55E]' : isMemberLocked ? 'bg-obsidian border-[#EAB308]' : quizUnlocked ? 'bg-white/20 border-white' : 'bg-obsidian border-zinc-700'}"></span>
             ${quizUnlocked || quizPassed
-              ? `<a href="${quizHref}" class="block rounded-2xl border ${quizPassed ? 'border-white/25 bg-elevated/70' : 'border-white/40 bg-elevated'} p-5 transition hover:border-white/65">
+              ? `<a href="${quizHref}" class="block rounded-2xl border ${quizPassed ? 'border-[#22C55E]/30 bg-elevated/70' : 'border-white/40 bg-elevated'} p-5 transition hover:border-white/65">
                   <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                     <div>
-                      <p class="text-[11px] uppercase tracking-[0.14em] text-zinc-400">Kuis Tantangan Level ${li + 1}</p>
+                      <p class="text-[11px] uppercase tracking-[0.14em] ${quizPassed ? 'text-[#22C55E]' : 'text-zinc-400'}">Kuis Tantangan Level ${li + 1}${quizPassed ? ' · Lulus' : ''}</p>
                       <h3 class="mt-1 text-[16px] font-medium text-white">${escapeHtml(level.title)}</h3>
                       <p class="mt-1 text-[13px] text-zinc-400">${quizMeta}</p>
                     </div>
@@ -220,8 +248,19 @@
                     </span>
                   </div>
                 </a>`
-              : `<div class="rounded-2xl border border-dashed hairline bg-[#0A0A0A] p-5 opacity-65">
-                  <p class="text-[11px] uppercase tracking-[0.14em] text-zinc-600">Kuis Tantangan Level ${li + 1} · Terkunci</p>
+              : isMemberLocked
+              ? `<a href="${quizHref}" class="block rounded-2xl border border-white/15 bg-surface/90 p-5 transition hover:border-[#EAB308]/45">
+                  <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+                    <div>
+                      <p class="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.14em] text-[#EAB308]">${lockIconSvg}Kuis Tantangan Level ${li + 1} · Khusus Member</p>
+                      <h3 class="mt-1 text-[16px] font-medium text-white">${escapeHtml(level.title)}</h3>
+                      <p class="mt-1 text-[13px] text-zinc-400">${quizMeta}</p>
+                    </div>
+                    <span class="inline-flex shrink-0 items-center justify-center rounded-full border border-[#EAB308]/40 px-4 py-2 text-[12px] text-[#EAB308]">Buka Akses</span>
+                  </div>
+                </a>`
+              : `<div class="rounded-2xl border border-dashed hairline bg-[#0A0A0A] p-5 opacity-60">
+                  <p class="text-[11px] uppercase tracking-[0.14em] text-zinc-600">Kuis Tantangan Level ${li + 1} · Belum terbuka</p>
                   <h3 class="mt-1 text-[15px] font-medium text-zinc-500">${escapeHtml(level.title)}</h3>
                   <p class="mt-1 text-[12px] text-zinc-600">${quizMeta}</p>
                 </div>`
@@ -233,12 +272,19 @@
           <section class="relative">
             <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
               <div>
-                <p class="text-[11px] uppercase tracking-[0.16em] ${levelUnlocked ? 'text-zinc-400' : 'text-zinc-600'}">Level 0${li + 1} · ${levelStateText}</p>
-                <h2 class="mt-1 text-[22px] font-medium tracking-[-0.02em] ${levelUnlocked ? 'text-white' : 'text-zinc-500'}">${escapeHtml(level.title)}</h2>
-                <p class="mt-1 text-[13px] ${levelUnlocked ? 'text-zinc-400' : 'text-zinc-600'}">${escapeHtml(level.desc)}</p>
+                <p class="text-[11px] uppercase tracking-[0.16em] ${levelUnlocked || isMemberLocked ? 'text-zinc-400' : 'text-zinc-600'}">Level 0${li + 1} · ${levelStateText}</p>
+                <h2 class="mt-1 text-[22px] font-medium tracking-[-0.02em] ${levelUnlocked || isMemberLocked ? 'text-white' : 'text-zinc-500'}">${escapeHtml(level.title)}</h2>
+                <p class="mt-1 text-[13px] ${levelUnlocked || isMemberLocked ? 'text-zinc-400' : 'text-zinc-600'}">${escapeHtml(level.desc)}</p>
               </div>
               <span class="text-[12px] text-zinc-500">${doneInLevel}/${level.modules.length} modul</span>
             </div>
+
+            ${isMemberLocked ? `
+              <div class="mb-4 flex flex-col items-start justify-between gap-3 rounded-xl border border-white/15 bg-surface px-4 py-3.5 sm:flex-row sm:items-center">
+                <p class="text-[13px] text-zinc-300">Level 0${li + 1} terbuka untuk akun member terverifikasi.</p>
+                <a href="akses.html" class="shrink-0 text-[12px] font-medium text-[#EAB308] transition hover:text-white">Ajukan Akses Member -&gt;</a>
+              </div>
+            ` : ''}
 
             <div class="relative space-y-3.5 before:absolute before:bottom-6 before:left-[4px] before:top-6 before:w-px before:bg-white/[0.12]">
               ${modRowsHtml}

@@ -106,8 +106,8 @@
 
       // Member status pill
       document.getElementById('member-pill').innerHTML = unlocked
-        ? `<div class="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/[0.06] px-4 py-2 text-[12px] text-white"><span class="h-1.5 w-1.5 rounded-full bg-white"></span>Member Aktif (${escapeHtml(member.name)})</div>`
-        : `<a href="akses.html" class="inline-flex items-center gap-2 rounded-full border hairline-strong bg-elevated px-4 py-2 text-[12px] text-zinc-300 transition hover:border-white/35 hover:text-white">Akses Semua Materi -&gt;</a>`;
+        ? `<div class="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/[0.05] px-4 py-2 text-[12px] text-white"><span class="h-1.5 w-1.5 rounded-full bg-[#22C55E]"></span>Member Aktif (${escapeHtml(member.name)})</div>`
+        : `<a href="akses.html" class="inline-flex items-center gap-2 rounded-full border hairline-strong bg-elevated px-4 py-2 text-[12px] text-zinc-300 transition hover:border-white/35 hover:text-white"><span class="h-1.5 w-1.5 rounded-full bg-[#EAB308]"></span>Akses Semua Materi -&gt;</a>`;
 
       // Summary Row
       const nextHtml = next ? `
@@ -154,7 +154,7 @@
         const s = dzGetKelasStats(prog, k);
         const statusLabel = s.mastered ? 'Selesai' : s.doneSteps > 0 ? 'Berjalan' : 'Mulai';
         const statusClass = s.mastered
-          ? 'text-white border-white/30 bg-white/[0.08]'
+          ? 'text-[#22C55E] border-[#22C55E]/35 bg-[#22C55E]/[0.06]'
           : s.doneSteps > 0
           ? 'text-zinc-200 border-white/20 bg-white/[0.04]'
           : 'text-zinc-500 border-white/10 bg-transparent';
@@ -184,7 +184,7 @@
                   <span class="font-medium text-zinc-200">${s.percent}%</span>
                 </div>
                 <div class="mt-2 h-1 w-full overflow-hidden rounded-full bg-white/[0.08]">
-                  <div class="h-full rounded-full bg-white transition-all duration-500" style="width:${s.percent}%"></div>
+                  <div class="h-full rounded-full ${s.mastered ? 'bg-[#22C55E]' : 'bg-white'} transition-all duration-500" style="width:${s.percent}%"></div>
                 </div>
               </div>
             </div>
