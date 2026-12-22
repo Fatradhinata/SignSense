@@ -1,5 +1,5 @@
 // Dzeard Level 0 Data Store (Iterasi 1 - localStorage backed, ready for Prisma/PostgreSQL)
-const DZEARD_STORE_KEY = 'dzeard_store_v5';
+const DZEARD_STORE_KEY = 'dzeard_store_v6';
 
 const SEED_DATA = {
   config: {
@@ -11,18 +11,20 @@ const SEED_DATA = {
   },
   mentors: [
     {
-      id: 'cls-baron',
-      name: 'Baron',
+      id: 'cls-dzeard',
+      lessonId: 'les-1',
+      name: 'Dzeard',
       role: 'Founder',
       title: 'Kelas SMC dan Struktur Pasar',
       module: 'SMC & Teknikal',
       sessions: '12 Video',
       members: 142,
-      initials: 'BR',
-      image: 'assets/images/kelas-baron.jpg',
+      initials: 'DZ',
+      image: 'assets/images/kelas-dzeard.jpg',
     },
     {
       id: 'cls-yoga',
+      lessonId: 'les-3',
       name: 'Yoga',
       role: 'Mentor Under-IB',
       title: 'Fundamental dan Pembacaan News',
@@ -34,6 +36,7 @@ const SEED_DATA = {
     },
     {
       id: 'cls-ilham',
+      lessonId: 'les-5',
       name: 'Ilham',
       role: 'Mentor Under-IB',
       title: 'Manajemen Risiko dan Kalkulasi Lot',
@@ -45,28 +48,31 @@ const SEED_DATA = {
     },
     {
       id: 'cls-mentor4',
+      lessonId: 'les-5',
       name: 'Tim Dzeard',
       role: 'Sesi Diskusi',
       title: 'Psikologi Eksekusi dan Jurnal Trade',
       module: 'Risk & Psikologi',
       sessions: '5 Video',
       members: 39,
-      initials: 'DZ',
+      initials: 'TD',
       image: 'assets/images/kelas-04.jpg',
     },
     {
-      id: 'cls-baron-2',
-      name: 'Baron',
+      id: 'cls-dzeard-2',
+      lessonId: 'les-2',
+      name: 'Dzeard',
       role: 'Founder',
       title: 'Liquidity Sweep dan Order Block',
       module: 'SMC & Teknikal',
       sessions: '9 Video',
       members: 118,
-      initials: 'BR',
-      image: 'assets/images/kelas-baron.jpg',
+      initials: 'DZ',
+      image: 'assets/images/kelas-dzeard.jpg',
     },
     {
       id: 'cls-yoga-2',
+      lessonId: 'les-4',
       name: 'Yoga',
       role: 'Mentor Under-IB',
       title: 'Korelasi DXY, US10Y dan XAUUSD',
@@ -78,6 +84,7 @@ const SEED_DATA = {
     },
     {
       id: 'cls-ilham-2',
+      lessonId: 'les-5',
       name: 'Ilham',
       role: 'Mentor Under-IB',
       title: 'Position Sizing dan Disiplin R:R',

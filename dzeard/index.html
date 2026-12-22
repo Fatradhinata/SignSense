@@ -62,7 +62,7 @@
       </div>
     </section>
 
-    <!-- TERNAK KLIP STYLE: PEEKING SWIPEABLE CAROUSEL (KELAS UNDER-IB BARON) -->
+    <!-- TERNAK KLIP STYLE: 3D COVERFLOW CAROUSEL (KELAS MENTOR DZEARD) -->
     <section id="kelas" class="overflow-hidden border-b hairline py-16 md:py-24">
       <div class="mx-auto max-w-6xl px-5 md:px-6">
         <div class="fade-up flex flex-col justify-between gap-4 md:flex-row md:items-end">
@@ -219,22 +219,22 @@
         </div>
 
         <div class="fade-up mt-10 grid grid-cols-1 gap-4 md:grid-cols-2">
-          <div class="rounded-2xl border hairline bg-surface/60 p-7 opacity-65">
+          <a href="akses.html" class="block rounded-2xl border hairline bg-surface/60 p-7 opacity-75 transition hover:border-white/25 hover:opacity-100">
             <div class="flex items-center justify-between">
               <span class="text-[12px] text-zinc-500">Segera hadir</span>
               <svg class="h-4 w-4 text-zinc-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
             </div>
             <h3 class="mt-6 text-[23px] font-medium tracking-[-0.02em] text-zinc-200">Funded Account Program</h3>
             <p class="mt-2 max-w-md text-[14px] leading-relaxed text-zinc-500">Panduan evaluasi prop firm, aturan drawdown, dan jalur akses challenge modal terstruktur untuk member aktif.</p>
-          </div>
-          <div class="rounded-2xl border hairline bg-surface/60 p-7 opacity-65">
+          </a>
+          <a href="akses.html" class="block rounded-2xl border hairline bg-surface/60 p-7 opacity-75 transition hover:border-white/25 hover:opacity-100">
             <div class="flex items-center justify-between">
               <span class="text-[12px] text-zinc-500">Segera hadir</span>
               <svg class="h-4 w-4 text-zinc-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
             </div>
             <h3 class="mt-6 text-[23px] font-medium tracking-[-0.02em] text-zinc-200">Turnamen Trading</h3>
             <p class="mt-2 max-w-md text-[14px] leading-relaxed text-zinc-500">Kompetisi disiplin risiko berjenjang untuk menguji konsistensi analisa dan manajemen modal member Dzeard.</p>
-          </div>
+          </a>
         </div>
       </div>
     </section>
@@ -496,8 +496,10 @@
     const total = mentors.length;
     let activeMentorIdx = 0;
 
-    track.innerHTML = mentors.map((m, idx) => `
-      <article data-idx="${idx}" class="coverflow-card flex flex-col">
+    track.innerHTML = mentors.map((m, idx) => {
+      const targetUrl = `materi.html?module=${encodeURIComponent(m.module)}&lesson=${encodeURIComponent(m.lessonId || '')}&mentor=${encodeURIComponent(m.name)}&kelas=${encodeURIComponent(m.title)}`;
+      return `
+      <article data-idx="${idx}" data-url="${targetUrl}" class="coverflow-card flex cursor-pointer flex-col">
         <div class="relative aspect-[4/3] w-full overflow-hidden border-b hairline bg-obsidian">
           <img src="${escapeHtml(m.image)}" alt="Kelas ${escapeHtml(m.name)}" draggable="false" loading="lazy" class="h-full w-full object-cover grayscale contrast-[1.08] brightness-[0.92] pointer-events-none" />
         </div>
@@ -517,13 +519,14 @@
 
           <div class="mt-4 flex items-center justify-between gap-2 border-t hairline pt-3">
             <span class="text-[12px] text-zinc-400 tabular">${escapeHtml(m.members)} member</span>
-            <a href="materi.html?module=${encodeURIComponent(m.module)}" onclick="event.stopPropagation()" class="inline-flex items-center gap-1.5 rounded-full border hairline-strong bg-white/[0.05] px-3.5 py-1.5 text-[12px] font-medium text-white transition hover:bg-white hover:text-black">
+            <a href="${targetUrl}" onclick="event.stopPropagation()" class="inline-flex items-center gap-1.5 rounded-full border hairline-strong bg-white/[0.05] px-3.5 py-1.5 text-[12px] font-medium text-white transition hover:bg-white hover:text-black">
               ${unlocked ? 'Buka' : 'Masuk'}
             </a>
           </div>
         </div>
       </article>
-    `).join('');
+      `;
+    }).join('');
 
     dotsWrap.innerHTML = mentors.map((_, idx) => `
       <button onclick="focusMentor(${idx})" aria-label="Slide ${idx + 1}" class="mentor-dot h-1.5 rounded-full transition-all ${idx === 0 ? 'w-6 bg-white' : 'w-1.5 bg-zinc-700'}"></button>
@@ -579,24 +582,37 @@
       focusMentor(activeMentorIdx + dir);
     }
 
-    // Click side card to focus it
+    // Click side card to focus it; click active center card to open its exact class page
     track.querySelectorAll('.coverflow-card').forEach((card) => {
       card.addEventListener('click', () => {
+        if (didDrag) return;
         const idx = parseInt(card.dataset.idx, 10);
-        if (idx !== activeMentorIdx) focusMentor(idx);
+        if (idx !== activeMentorIdx) {
+          focusMentor(idx);
+        } else if (card.dataset.url) {
+          window.location.href = card.dataset.url;
+        }
       });
     });
 
-    // Touch swipe & mouse drag
+    // Touch swipe & mouse drag (prevent accidental click navigation when dragging)
     let startX = null;
-    track.addEventListener('pointerdown', (e) => { startX = e.clientX; });
+    let didDrag = false;
+    track.addEventListener('pointerdown', (e) => {
+      startX = e.clientX;
+      didDrag = false;
+    });
+    track.addEventListener('pointermove', (e) => {
+      if (startX !== null && Math.abs(e.clientX - startX) > 12) didDrag = true;
+    });
     track.addEventListener('pointerup', (e) => {
       if (startX === null) return;
       const dx = e.clientX - startX;
       if (Math.abs(dx) > 42) scrollMentor(dx < 0 ? 1 : -1);
       startX = null;
+      setTimeout(() => { didDrag = false; }, 60);
     });
-    track.addEventListener('pointercancel', () => { startX = null; });
+    track.addEventListener('pointercancel', () => { startX = null; didDrag = false; });
 
     window.addEventListener('resize', layoutCoverflow);
     layoutCoverflow();

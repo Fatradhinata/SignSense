@@ -56,7 +56,9 @@
     const unlocked = isMemberUnlocked(store);
     const params = new URLSearchParams(window.location.search);
     let activeMod = params.get('module') || 'Semua';
-    let activeLessonId = null;
+    let activeLessonId = params.get('lesson') || null;
+    const activeMentor = params.get('mentor') || '';
+    const activeKelas = params.get('kelas') || '';
 
     // Status pill
     document.getElementById('status-pill').innerHTML = unlocked
@@ -144,11 +146,11 @@
 
       if (unlocked) {
         view.innerHTML = `
-          <div class="flex items-center justify-between text-[11px] uppercase tracking-[0.14em] text-zinc-500">
-            <span>${escapeHtml(cur.module)} · Materi ${escapeHtml(cur.order)}</span>
+          <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] uppercase tracking-[0.14em] text-zinc-500">
+            <span>${escapeHtml(cur.module)} · Materi ${escapeHtml(cur.order)}${activeMentor ? ` · Mentor ${escapeHtml(activeMentor)}` : ''}</span>
             <span>${escapeHtml(cur.duration)}</span>
           </div>
-          <h2 class="mt-2 text-[24px] font-medium tracking-[-0.02em] text-white md:text-[28px]">${escapeHtml(cur.title)}</h2>
+          <h2 class="mt-2 text-[24px] font-medium tracking-[-0.02em] text-white md:text-[28px]">${escapeHtml(activeKelas && cur.id === params.get('lesson') ? activeKelas : cur.title)}</h2>
           <p class="mt-2 text-[14px] text-zinc-400">${escapeHtml(cur.summary)}</p>
 
           <div class="mt-6 overflow-hidden rounded-xl border hairline bg-black aspect-video">
@@ -161,11 +163,11 @@
           </div>`;
       } else {
         view.innerHTML = `
-          <div class="flex items-center justify-between text-[11px] uppercase tracking-[0.14em] text-zinc-500">
-            <span>${escapeHtml(cur.module)} · Materi ${escapeHtml(cur.order)}</span>
+          <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] uppercase tracking-[0.14em] text-zinc-500">
+            <span>${escapeHtml(cur.module)} · Materi ${escapeHtml(cur.order)}${activeMentor ? ` · Mentor ${escapeHtml(activeMentor)}` : ''}</span>
             <span class="inline-flex items-center gap-1.5"><svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Terkunci</span>
           </div>
-          <h2 class="mt-2 text-[24px] font-medium tracking-[-0.02em] text-white md:text-[28px]">${escapeHtml(cur.title)}</h2>
+          <h2 class="mt-2 text-[24px] font-medium tracking-[-0.02em] text-white md:text-[28px]">${escapeHtml(activeKelas && cur.id === params.get('lesson') ? activeKelas : cur.title)}</h2>
           <p class="mt-2 text-[14px] text-zinc-400">${escapeHtml(cur.summary)}</p>
 
           <div class="mt-6 flex aspect-video flex-col items-center justify-center rounded-xl border hairline bg-obsidian px-6 text-center">
