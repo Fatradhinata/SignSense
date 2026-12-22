@@ -7,7 +7,7 @@
   <meta name="description" content="Platform edukasi trading terstruktur Dzeard. Pelajari SMC, fundamental makroekonomi, kalkulator lot XAUUSD, dan latihan analisa pasar." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Geist:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -30,24 +30,25 @@
     <section class="mx-auto max-w-6xl px-4 pt-3 pb-6 md:px-6 md:pt-5">
       <div class="wc-hero-shell px-5 pt-16 pb-0 text-center sm:px-10 md:pt-24">
         <div class="relative z-10 mx-auto max-w-3xl">
-          <h1 class="text-[32px] font-medium leading-[1.12] tracking-[-0.035em] text-white sm:text-[46px] md:text-[58px]">
-            Dzeard adalah ruang belajar bagi trader yang serius memahami struktur pasar.
+          <h1 class="text-[34px] font-medium leading-[1.09] tracking-[-0.038em] text-white sm:text-[48px] md:text-[62px]">
+            Berhenti menebak arah.<br />
+            <span class="text-zinc-500">Kuasai struktur, jaga modal.</span>
           </h1>
 
           <p class="mx-auto mt-6 max-w-xl text-[15px] leading-[1.68] text-zinc-400 md:text-[16px]">
-            Pelajari pembacaan berita makro, struktur SMC, dan manajemen risiko yang terukur tanpa ikut sinyal instan.
+            Masuk dengan rencana yang terukur: baca data makro sebelum news rilis, hitung lot presisi sesuai batas rugi, dan eksekusi setup SMC dengan tenang.
           </p>
 
           <div class="mt-9 flex justify-center">
             <a href="akses.html" class="wc-btn-frame">
-              <span class="wc-btn-inner">Gabung Sekarang</span>
+              <span class="wc-btn-inner">Buka Akses Member</span>
             </a>
           </div>
         </div>
 
-        <!-- DOT-MATRIX HALFTONE WORDMARK: DZEARD (Desktop & Mobile) -->
-        <div class="relative mx-auto mt-10 w-full max-w-5xl select-none md:mt-14">
-          <canvas id="dzeard-dots" aria-label="DZEARD" class="block h-[150px] w-full sm:h-[210px] md:h-[270px]"></canvas>
+        <!-- FINE EDITORIAL HALFTONE WORDMARK (Desktop: DZEARD, Mobile: Giant D) -->
+        <div class="relative mx-auto mt-8 w-full max-w-5xl select-none md:mt-10">
+          <canvas id="dzeard-dots" aria-label="DZEARD" class="block h-[220px] w-full sm:h-[250px] md:h-[270px]"></canvas>
         </div>
       </div>
 
@@ -251,82 +252,179 @@
     renderFooter();
     const store = loadStore();
 
-    // 1. HALFTONE DOT-MATRIX "DZEARD" WORDMARK (Wealth Club style)
-    function drawDotMatrixWordmark() {
+    // 1. EDITORIAL FINE HALFTONE WORDMARK (Wealth Club luxury serif silhouette, animated sweep & micro-dust)
+    (function initHalftoneHero() {
       const canvas = document.getElementById('dzeard-dots');
       if (!canvas) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const rect = canvas.getBoundingClientRect();
-      const W = Math.max(300, Math.round(rect.width));
-      const H = Math.max(140, Math.round(rect.height));
-      canvas.width = W * dpr;
-      canvas.height = H * dpr;
-
       const ctx = canvas.getContext('2d');
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, W, H);
+      let W = 0, H = 0, dpr = 1;
+      let dots = [];
+      let dust = [];
+      let pointer = { x: -9999, y: -9999, active: false };
+      let rafId = null;
 
-      // Offscreen mask rasterizing bold "DZEARD"
-      const mask = document.createElement('canvas');
-      mask.width = W;
-      mask.height = H;
-      const mctx = mask.getContext('2d');
-      const isMobile = W < 600;
-      const fontSize = isMobile
-        ? Math.min(H * 0.68, W * 0.215)
-        : Math.min(H * 0.86, W * 0.215);
+      function buildPoints() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const rect = canvas.getBoundingClientRect();
+        W = Math.max(300, Math.round(rect.width));
+        H = Math.max(200, Math.round(rect.height));
+        canvas.width = W * dpr;
+        canvas.height = H * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      mctx.fillStyle = '#ffffff';
-      mctx.font = `700 ${fontSize}px Geist, "Segoe UI", Arial, sans-serif`;
-      mctx.textAlign = 'center';
-      mctx.textBaseline = 'top';
-      // Slight horizontal stretch/tracking feel
-      mctx.fillText('DZEARD', W / 2, isMobile ? H * 0.08 : H * 0.04);
+        const isMobile = W < 620;
+        const label = isMobile ? 'D' : 'DZEARD';
+        const step = isMobile ? 4.5 : 5;
 
-      const img = mctx.getImageData(0, 0, W, H).data;
-      const step = isMobile ? 6 : 8;
+        const mask = document.createElement('canvas');
+        mask.width = W;
+        mask.height = H;
+        const mctx = mask.getContext('2d');
+        mctx.clearRect(0, 0, W, H);
+        mctx.fillStyle = '#ffffff';
+        mctx.textAlign = 'center';
+        mctx.textBaseline = 'middle';
 
-      // Deterministic pseudo-random helper so dots look crisp & stable
-      let seed = 42;
-      const rand = () => {
-        seed = (seed * 1664525 + 1013904223) % 4294967296;
-        return seed / 4294967296;
-      };
+        const fontSize = isMobile
+          ? Math.min(H * 1.18, W * 0.92)
+          : Math.min(H * 0.96, W * 0.215);
 
-      for (let y = 0; y < H; y += step) {
-        const yNorm = y / H; // 0 top -> 1 bottom
-        for (let x = 0; x < W; x += step) {
-          const alpha = img[(y * W + x) * 4 + 3];
-          if (alpha > 110) {
-            // Top area dense crisp dots, bottom area tapers & fades like Wealth Club W
-            const fade = Math.max(0.08, 1 - Math.pow(yNorm, 1.38) * 0.92);
-            if (yNorm > 0.55 && rand() > fade * 1.18) continue;
-            const r = (step * 0.36) * (0.42 + fade * 0.62);
-            ctx.fillStyle = `rgba(255,255,255,${(0.18 + fade * 0.8).toFixed(3)})`;
-            ctx.beginPath();
-            ctx.arc(x + step * 0.5, y + step * 0.5, r, 0, Math.PI * 2);
-            ctx.fill();
-          } else if (yNorm > 0.32 && rand() < 0.0085 * yNorm) {
-            // Fine floating dust particles dissolving below letters
-            const r = 0.6 + rand() * 1.15;
-            ctx.fillStyle = `rgba(255,255,255,${(0.1 + rand() * 0.38 * (1 - yNorm * 0.35)).toFixed(3)})`;
-            ctx.beginPath();
-            ctx.arc(x + rand() * step, y + rand() * step, r, 0, Math.PI * 2);
-            ctx.fill();
+        mctx.font = `600 ${fontSize}px "Cormorant Garamond", Georgia, serif`;
+        mctx.save();
+        if (!isMobile) {
+          mctx.translate(W / 2, H * 0.56);
+          mctx.scale(0.92, 1.08);
+          mctx.fillText(label, 0, 0);
+        } else {
+          mctx.translate(W / 2, H * 0.58);
+          mctx.scale(1.06, 1.02);
+          mctx.fillText(label, 0, 0);
+        }
+        mctx.restore();
+
+        const img = mctx.getImageData(0, 0, W, H).data;
+        let seed = 1337;
+        const rand = () => {
+          seed = (seed * 1664525 + 1013904223) % 4294967296;
+          return seed / 4294967296;
+        };
+
+        dots = [];
+        for (let y = 0; y < H; y += step) {
+          const yNorm = y / H;
+          for (let x = 0; x < W; x += step) {
+            const idx = (Math.floor(y) * W + Math.floor(x)) * 4 + 3;
+            const alpha = img[idx] || 0;
+            if (alpha > 95) {
+              // Smooth editorial halftone fade from top to bottom
+              const fade = Math.max(0.06, 1 - Math.pow(yNorm, 1.28) * 0.94);
+              if (yNorm > 0.62 && rand() > fade * 1.45) continue;
+              const densityBoost = alpha / 255;
+              const r = (step * 0.29) * (0.38 + fade * 0.64) * (0.72 + densityBoost * 0.28);
+              dots.push({
+                x: x + step * 0.5,
+                y: y + step * 0.5,
+                r,
+                baseAlpha: 0.14 + fade * 0.78,
+                phase: rand() * Math.PI * 2,
+              });
+            }
           }
         }
-      }
-    }
 
-    drawDotMatrixWordmark();
-    if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(drawDotMatrixWordmark);
-    }
-    let resizeTimer;
-    window.addEventListener('resize', () => {
-      clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(drawDotMatrixWordmark, 120);
-    });
+        // Subtle drifting micro-dust around bottom half
+        dust = [];
+        const dustCount = isMobile ? 65 : 120;
+        for (let i = 0; i < dustCount; i++) {
+          dust.push({
+            x: rand() * W,
+            y: H * (0.35 + rand() * 0.65),
+            r: 0.5 + rand() * 1.0,
+            alpha: 0.08 + rand() * 0.28,
+            speed: 0.08 + rand() * 0.2,
+            drift: (rand() - 0.5) * 0.12,
+          });
+        }
+      }
+
+      function render(now) {
+        ctx.clearRect(0, 0, W, H);
+        const t = now * 0.001;
+        // Slow monochrome light sweep across x
+        const sweepX = ((t * 0.14) % 1.6 - 0.3) * W;
+        const sweepSpan = W * 0.24;
+
+        for (let i = 0; i < dots.length; i++) {
+          const d = dots[i];
+          const distSweep = Math.abs(d.x - sweepX);
+          const sweepBoost = distSweep < sweepSpan ? (1 - distSweep / sweepSpan) * 0.26 : 0;
+
+          let px = d.x;
+          let py = d.y;
+          let hoverBoost = 0;
+          if (pointer.active) {
+            const dx = d.x - pointer.x;
+            const dy = d.y - pointer.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < 110 && dist > 0.1) {
+              const force = (1 - dist / 110);
+              px += (dx / dist) * force * 3.2;
+              py += (dy / dist) * force * 3.2;
+              hoverBoost = force * 0.32;
+            }
+          }
+
+          const a = Math.min(1, d.baseAlpha + sweepBoost + hoverBoost);
+          ctx.fillStyle = `rgba(255,255,255,${a.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(px, py, d.r + hoverBoost * 0.7, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Floating micro-dust
+        for (let i = 0; i < dust.length; i++) {
+          const p = dust[i];
+          p.y -= p.speed;
+          p.x += p.drift;
+          if (p.y < H * 0.28) {
+            p.y = H + 2;
+            p.x = (p.x + W) % W;
+          }
+          ctx.fillStyle = `rgba(255,255,255,${p.alpha.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        rafId = window.requestAnimationFrame(render);
+      }
+
+      canvas.addEventListener('pointermove', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        pointer.x = e.clientX - rect.left;
+        pointer.y = e.clientY - rect.top;
+        pointer.active = true;
+      });
+      canvas.addEventListener('pointerleave', () => {
+        pointer.active = false;
+      });
+
+      buildPoints();
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(buildPoints);
+      }
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        rafId = window.requestAnimationFrame(render);
+      } else {
+        render(0);
+      }
+
+      let resizeTimer;
+      window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(buildPoints, 120);
+      });
+    })();
 
     // 2. TERNAK KLIP STYLE PEEKING MENTOR CAROUSEL
     const track = document.getElementById('mentor-track');
