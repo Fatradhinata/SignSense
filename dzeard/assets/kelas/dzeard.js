@@ -12,56 +12,68 @@ window.DZ_KELAS.push({
   levels: [
     {
       id: "l1",
-      title: "Fondasi Struktur Pasar",
-      desc: "Membaca tren, penembusan, dan posisi harga dalam rentang.",
+      title: "Daily Bias dan Market Structure",
+      desc: "Materi inti dari video Dzeard: membaca OHLC, PDH/PDL untuk bias harian, serta Valid High, Valid Low, BMS, dan MSS.",
       modules: [
         {
           id: "1-1",
-          title: "Swing Point dan Tren Dasar",
-          desc: "Cara membaca arah pasar dari titik balik harga.",
-          time: "4 menit baca",
+          title: "Daily Bias: OHLC, OLHC, PDH, dan PDL",
+          desc: "Menentukan arah satu candle daily berikutnya dari break body atau sweep ekor.",
+          time: "13 mnt video",
+          videoId: "jAnjgmKaRrg",
+          videoTitle: "Daily Bias, PDH dan PDL - Dzeard",
           blocks: [
-            { t: "p", x: "Pasar bergerak dalam gelombang naik dan turun. Titik puncak dan lembah dari gelombang itu disebut swing high dan swing low. Dari urutan titik inilah arah tren dibaca, bukan dari perasaan atau warna candle terakhir." },
-            { t: "h", x: "Tiga kondisi pasar" },
-            { t: "points", items: ["Uptrend: Higher High dan Higher Low yang berurutan.", "Downtrend: Lower High dan Lower Low yang berurutan.", "Ranging: swing bergerak mendatar tanpa arah yang jelas."] },
-            { t: "note", label: "Contoh XAUUSD", x: "Pada H4, emas membuat low di 4000, naik ke high 4100, koreksi ke 4050, lalu naik lagi ke 4150. Low 4050 lebih tinggi dari 4000 dan high 4150 lebih tinggi dari 4100, jadi struktur masih uptrend." },
-            { t: "p", x: "Tandai swing point di timeframe besar lebih dulu sebelum mencari entry di timeframe kecil." }
+            { t: "p", x: "Sebelum masuk ke timeframe kecil, langkah pertama adalah membaca arah candle daily berikutnya. Di kelas Dzeard, fondasi ini dimulai dari memahami bentuk candle OHLC dan OLHC serta titik PDH dan PDL." },
+            { t: "h", x: "OHLC dan OLHC" },
+            { t: "points", items: ["OLHC (Open, Low, High, Close): pola candle bullish. Harga membuka, turun membentuk low, naik membentuk high, lalu close di area atas.", "OHLC (Open, High, Low, Close): pola candle bearish. Harga membuka, naik membentuk high, turun membentuk low, lalu close di area bawah."] },
+            { t: "h", x: "PDH dan PDL (Hanya di Timeframe Daily)" },
+            { t: "points", items: ["PDH (Point Daily High): harga tertinggi dari satu candle daily yang sudah close.", "PDL (Point Daily Low): harga terendah dari satu candle daily yang sudah close.", "Baik candle bullish maupun bearish, PDH selalu berada di atas dan PDL selalu berada di bawah."] },
+            { t: "h", x: "Aturan Utama Daily Bias: Break Body vs Sweep" },
+            { t: "points", items: ["Break body PDH: jika candle hari ini menutup body di atas PDH kemarin, bias besok cenderung lanjut naik (mencari peluang buy).", "Break body PDL: jika candle hari ini menutup body di bawah PDL kemarin, bias besok cenderung lanjut turun (mencari peluang sell).", "Sweep ekor di PDH: jika harga hanya menyapu PDH dengan ekor lalu close di bawahnya (candle bearish), besok berpotensi berbalik turun menuju PDL.", "Sweep ekor di PDL: jika harga hanya menyapu PDL dengan ekor lalu close di atasnya (candle bullish), besok berpotensi berbalik naik menuju PDH."] },
+            { t: "note", label: "Inti Materi", x: "Kuncinya ada di close body atau tidak. Break body menandakan kelanjutan tren, sedangkan sweep ekor menandakan kemungkinan reversal. Gunakan bias daily ini sebagai panduan saat mencari konfirmasi entry di lower timeframe." }
           ]
         },
         {
           id: "1-2",
-          title: "BOS dan CHoCH",
-          desc: "Membedakan kelanjutan tren dari awal pembalikan.",
-          time: "5 menit baca",
+          title: "Market Structure: Valid High, Valid Low, dan BMS",
+          desc: "Memahami struktur tren naik dan turun agar tidak salah membaca arah pasar.",
+          time: "14 mnt video",
+          videoId: "ZwTAirznzGU",
+          videoTitle: "Market Structure (VH, VL, BMS, MSS) - Dzeard",
           blocks: [
-            { t: "p", x: "Setelah tren terbaca, pertanyaan berikutnya: apakah tren masih berlanjut atau mulai berbalik. Dua istilah menjawabnya." },
-            { t: "h", x: "Break of Structure (BOS)" },
-            { t: "p", x: "BOS terjadi saat harga menutup body candle melewati swing point searah tren. Pada uptrend, body close di atas swing high terakhir adalah BOS dan menandakan tren berlanjut." },
-            { t: "h", x: "Change of Character (CHoCH)" },
-            { t: "p", x: "CHoCH terjadi saat harga menembus swing point yang berlawanan dengan tren. Pada uptrend, body close di bawah Higher Low terakhir adalah CHoCH, tanda awal kemungkinan pembalikan." },
-            { t: "note", label: "Penting", x: "Gunakan body close, bukan sumbu. Sumbu yang menembus lalu kembali biasanya hanya penyapuan likuiditas, bukan penembusan yang valid." }
+            { t: "p", x: "Setelah paham bias harian, fondasi terpenting berikutnya sebelum membahas POI adalah Market Structure. Tanpa struktur yang benar, kamu akan kesulitan membedakan tren sehat dari koreksi biasa." },
+            { t: "h", x: "Empat Istilah Dasar" },
+            { t: "points", items: ["VL (Valid Low): titik terendah pada uptrend yang berfungsi menolak harga agar tidak turun lebih jauh dan mendorong harga lanjut naik.", "VH (Valid High): titik tertinggi pada downtrend yang berfungsi menolak harga agar tidak naik lebih jauh dan mendorong harga lanjut turun.", "BMS (Break Market Structure): penembusan searah tren yang menjadi bukti bahwa tren masih berlanjut.", "MSS (Market Structure Shift): penembusan titik VL atau VH oleh body candle yang menandakan awal perubahan tren."] },
+            { t: "h", x: "Ciri Uptrend dan Downtrend" },
+            { t: "points", items: ["Pada uptrend: harga selalu membentuk VL di bawah lalu menembus ke atas mencetak BMS. Selama VL tidak ditembus, tren tetap naik.", "Pada downtrend: harga selalu membentuk VH di atas lalu menembus ke bawah mencetak BMS. Selama VH tidak ditembus, tren tetap turun."] },
+            { t: "note", label: "Area Open Posisi", x: "Saat downtrend, area penolakan tempat mencari sell berada di sekitar VH. Saat uptrend, area penolakan tempat mencari buy berada di sekitar VL." }
           ]
         },
         {
           id: "1-3",
-          title: "Premium dan Discount",
-          desc: "Memfilter area entry berdasarkan posisi harga dalam rentang.",
-          time: "4 menit baca",
+          title: "Market Structure Shift (MSS) dan Pergeseran Range",
+          desc: "Kapan tren berubah arah dan cara memindahkan batas valid low atau valid high.",
+          time: "5 mnt baca",
+          videoId: "ZwTAirznzGU",
+          videoStart: 288,
+          videoTitle: "Bagian MSS dan Contoh Chart - Dzeard",
           blocks: [
-            { t: "p", x: "Rentang antara swing low dan swing high bisa dibagi dua di titik 50%, yang disebut equilibrium. Di atasnya zona premium, di bawahnya zona discount." },
-            { t: "points", items: ["Pada tren naik, cari peluang buy di zona discount.", "Pada tren turun, cari peluang sell di zona premium.", "Hindari buy di premium dan sell di discount, karena harga sudah relatif mahal atau murah terhadap rentangnya."] },
-            { t: "note", label: "Contoh XAUUSD", x: "Rentang 4000 sampai 4200 punya equilibrium di 4100. Harga 4060 berada di discount, harga 4170 berada di premium." },
-            { t: "p", x: "Zona ini bukan sinyal. Ia hanya filter agar kamu tidak mengejar harga di area yang tidak menguntungkan." }
+            { t: "p", x: "Video di atas dimulai tepat pada bagian penjelasan MSS. Market Structure Shift adalah momen ketika struktur yang sebelumnya Valid High atau Valid Low ditembus oleh body candle." },
+            { t: "h", x: "Perubahan dari Downtrend ke Uptrend" },
+            { t: "points", items: ["Awalnya harga mencetak VH dan BMS ke bawah.", "Ketika harga tiba-tiba menembus VH terakhir dengan body candle, titik tersebut berubah fungsi menjadi MSS.", "Titik low yang sebelumnya terlihat seperti BMS kini berubah menjadi Valid Low (VL) yang menopang kenaikan baru.", "Setelah retrace, fokus berubah menjadi mencari buy menuju BMS baru di atas."] },
+            { t: "h", x: "Perubahan dari Uptrend ke Downtrend" },
+            { t: "points", items: ["Awalnya harga mencetak VL dan BMS ke atas.", "Ketika harga menembus VL terakhir dengan body candle, titik tersebut berubah menjadi MSS.", "Titik high di atas berubah fungsi menjadi Valid High (VH) yang menahan kenaikan dan mendorong harga turun.", "Setelah retrace, fokus berubah menjadi mencari sell menuju BMS baru di bawah."] },
+            { t: "note", label: "Latihan Wajib", x: "Pilih satu pair dan satu timeframe saja. Latih menandai VH, VL, BMS, dan MSS langsung di chart sampai mata terbiasa membedakan arah tren tanpa ragu." }
           ]
         }
       ],
       quiz: {
         passCorrect: 3,
         questions: [
-          { q: "Pada tren naik, pola swing point yang terbentuk adalah?", opts: ["Higher High dan Higher Low", "Lower High dan Lower Low", "High dan Low sama datar", "Higher High dan Lower Low"], a: 0, why: "Tren naik ditandai Higher High dan Higher Low yang berurutan." },
-          { q: "Pada uptrend, body candle menutup di atas swing high terakhir. Itu disebut?", opts: ["CHoCH karena tren berbalik", "BOS yang menandakan tren berlanjut", "Zona premium", "Ranging yang valid"], a: 1, why: "Penembusan searah tren dengan body close adalah BOS, tanda kelanjutan." },
-          { q: "CHoCH bullish pada tren turun terjadi saat?", opts: ["Harga membuat Lower Low baru", "Harga menutup body di atas Lower High terakhir", "Harga hanya menyentuh Lower High dengan sumbu", "Harga berhenti bergerak"], a: 1, why: "CHoCH butuh body close melewati swing point yang berlawanan dengan tren." },
-          { q: "Rentang 4000 sampai 4200 punya equilibrium 4100. Pada tren naik, area yang dicari untuk buy adalah?", opts: ["Premium di atas 4100", "Discount di bawah 4100", "Tepat di 4200", "Semua area sama saja"], a: 1, why: "Pada tren naik, peluang buy dicari di zona discount agar entry tidak mengejar harga." }
+          { q: "Pola OLHC (Open, Low, High, Close) menggambarkan candle?", opts: ["Bullish yang close di area atas", "Bearish yang close di area bawah", "Doji tanpa arah", "Ranging mendatar"], a: 0, why: "OLHC adalah candle bullish: harga open, membentuk low, naik membuat high, lalu close di area atas." },
+          { q: "Jika candle hari Selasa hanya menyapu PDH hari Senin dengan ekor lalu close bearish di bawah PDH, indikasi untuk hari Rabu adalah?", opts: ["Pasti lanjut naik menembus semua high", "Berpotensi berbalik turun menuju PDL (sell moment)", "Pasar berhenti bergerak", "Tidak ada pengaruh sama sekali"], a: 1, why: "Sweep ekor tanpa break body menunjukkan kegagalan menembus PDH, sehingga bias berpotensi berbalik mencari PDL." },
+          { q: "Pada kondisi downtrend, apa fungsi dari Valid High (VH)?", opts: ["Menahan harga naik dan mendorong harga kembali turun", "Menjadi target utama untuk buy", "Menandakan pasar sedang ranging", "Menggantikan posisi candle daily"], a: 0, why: "Selama downtrend valid, VH berfungsi menolak harga agar tidak tembus ke atas dan menjaga struktur tetap turun." },
+          { q: "Apa yang terjadi jika harga pada uptrend menembus Valid Low (VL) dengan body candle?", opts: ["Tren naik semakin kuat", "Terbentuk BMS ke atas", "Terjadi MSS sebagai tanda awal perubahan tren menjadi turun", "PDH dan PDL hilang"], a: 2, why: "Penembusan VL oleh body candle saat uptrend adalah Market Structure Shift (MSS), sinyal awal perubahan arah ke downtrend." }
         ]
       }
     },

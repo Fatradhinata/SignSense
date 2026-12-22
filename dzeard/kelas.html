@@ -166,6 +166,7 @@
                   <span>Modul ${escapeHtml(mod.id)}</span>
                   <span>·</span>
                   <span>${escapeHtml(mod.time)}</span>
+                  ${mod.videoId ? `<span>·</span><span>Video</span>` : ''}
                 </div>
                 <h3 class="mt-1.5 text-[16px] font-medium tracking-[-0.015em] ${unlocked || done ? 'text-white' : 'text-zinc-500'}">${escapeHtml(mod.title)}</h3>
                 <p class="mt-1 text-[13px] leading-relaxed ${unlocked || done ? 'text-zinc-400' : 'text-zinc-600'}">${escapeHtml(mod.desc)}</p>
