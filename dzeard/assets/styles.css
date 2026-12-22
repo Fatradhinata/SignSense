@@ -139,37 +139,51 @@ input[type="number"] {
   position: relative;
 }
 
-/* Ternak Klip style peeking center carousel (symmetrical left & right peek on mobile) */
-.mentor-track {
-  display: flex;
-  gap: 10px;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  padding: 8px calc(50% - min(34vw, 152px)) 16px;
-  -webkit-overflow-scrolling: touch;
+/* Ternak Klip style 3D Coverflow stacked perspective carousel */
+.coverflow-stage {
+  position: relative;
+  height: 360px;
+  width: 100%;
+  perspective: 1200px;
+  perspective-origin: 50% 50%;
+  overflow: visible;
+  touch-action: pan-y;
+  user-select: none;
+  cursor: grab;
+}
+.coverflow-stage:active {
+  cursor: grabbing;
 }
 @media (min-width: 768px) {
-  .mentor-track {
-    gap: 18px;
-    padding: 8px calc(50% - 170px) 20px;
+  .coverflow-stage {
+    height: 400px;
   }
 }
-.mentor-card {
-  flex: 0 0 min(68vw, 304px);
-  scroll-snap-align: center;
-  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease, border-color 0.25s ease;
-  opacity: 0.68;
-  transform: scale(0.92);
+.coverflow-card {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(68vw, 290px);
+  transform-origin: center center;
+  transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease, border-color 0.3s ease, box-shadow 0.4s ease;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #0e0e0f;
+  border: 1px solid rgba(255, 255, 255, 0.1);
 }
 @media (min-width: 768px) {
-  .mentor-card {
-    flex: 0 0 340px;
+  .coverflow-card {
+    width: 320px;
   }
 }
-.mentor-card.is-active {
-  opacity: 1;
-  transform: scale(1);
+.coverflow-card.is-center {
   border-color: rgba(255, 255, 255, 0.28);
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+.coverflow-card:not(.is-center) {
+  cursor: pointer;
 }
 
 /* Ternak Klip style FAQ blur tabs */

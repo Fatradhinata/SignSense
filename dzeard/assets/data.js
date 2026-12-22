@@ -1,5 +1,5 @@
 // Dzeard Level 0 Data Store (Iterasi 1 - localStorage backed, ready for Prisma/PostgreSQL)
-const DZEARD_STORE_KEY = 'dzeard_store_v3';
+const DZEARD_STORE_KEY = 'dzeard_store_v4';
 
 const DEFAULT_SVG_CHARTS = {
   sweep_bull: `
@@ -115,6 +115,39 @@ const SEED_DATA = {
       members: 39,
       initials: 'DZ',
       image: 'assets/images/kelas-04.jpg',
+    },
+    {
+      id: 'cls-baron-2',
+      name: 'Baron',
+      role: 'Founder',
+      title: 'Liquidity Sweep dan Order Block',
+      module: 'SMC & Teknikal',
+      sessions: '9 Video',
+      members: 118,
+      initials: 'BR',
+      image: 'assets/images/kelas-baron.jpg',
+    },
+    {
+      id: 'cls-yoga-2',
+      name: 'Yoga',
+      role: 'Mentor Under-IB',
+      title: 'Korelasi DXY, US10Y dan XAUUSD',
+      module: 'Fundamental & News',
+      sessions: '7 Video',
+      members: 71,
+      initials: 'YG',
+      image: 'assets/images/kelas-yoga.jpg',
+    },
+    {
+      id: 'cls-ilham-2',
+      name: 'Ilham',
+      role: 'Mentor Under-IB',
+      title: 'Position Sizing dan Disiplin R:R',
+      module: 'Risk & Psikologi',
+      sessions: '6 Video',
+      members: 55,
+      initials: 'IL',
+      image: 'assets/images/kelas-ilham.jpg',
     },
   ],
   faqs: {
