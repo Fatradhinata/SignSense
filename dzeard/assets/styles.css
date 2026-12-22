@@ -446,3 +446,8 @@ body.is-scrolled .silk-hero-canvas {
 .gsap-managed {
   transition: none !important;
 }
+
+.tk-word {
+  display: inline-block;
+  will-change: transform, opacity, filter;
+}

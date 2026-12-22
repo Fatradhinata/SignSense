@@ -1024,6 +1024,79 @@
         });
       });
 
+      // TERNAK KLIP STYLE: Word-by-word scrubbed scroll reveal (IN & OUT) on all landing headings
+      function splitHeadingWords(el) {
+        const words = [];
+        function walk(node, parentClass) {
+          if (node.nodeType === 3) {
+            const parts = node.nodeValue.split(/(\s+)/);
+            const frag = document.createDocumentFragment();
+            parts.forEach((part) => {
+              if (!part) return;
+              if (/^\s+$/.test(part)) {
+                frag.appendChild(document.createTextNode(part));
+              } else {
+                const w = document.createElement('span');
+                w.className = 'tk-word' + (parentClass ? ' ' + parentClass : '');
+                w.textContent = part;
+                frag.appendChild(w);
+                words.push(w);
+              }
+            });
+            return frag;
+          }
+          if (node.nodeType === 1) {
+            if (node.tagName === 'BR') return node.cloneNode(true);
+            const cls = [parentClass, node.className || ''].filter(Boolean).join(' ').trim();
+            const frag = document.createDocumentFragment();
+            Array.from(node.childNodes).forEach((child) => {
+              frag.appendChild(walk(child, cls));
+            });
+            return frag;
+          }
+          return document.createDocumentFragment();
+        }
+        const built = walk(el, '');
+        el.innerHTML = '';
+        el.appendChild(built);
+        return words;
+      }
+
+      document.querySelectorAll('main h2').forEach((h2) => {
+        // Ensure parent fade-up wrapper does not fight ScrollTrigger
+        const words = splitHeadingWords(h2);
+        if (!words.length) return;
+        h2.classList.add('gsap-managed');
+
+        gsap.timeline({
+          scrollTrigger: {
+            trigger: h2,
+            start: 'top 94%',
+            end: 'bottom 8%',
+            scrub: 0.5,
+          },
+        })
+        .fromTo(
+          words,
+          { opacity: 0.14, y: 18, filter: 'blur(6px)' },
+          { opacity: 1, y: 0, filter: 'blur(0px)', stagger: 0.06, ease: 'power2.out', duration: 0.45 }
+        )
+        .to(words, {
+          opacity: 1,
+          y: 0,
+          filter: 'blur(0px)',
+          duration: 0.25,
+        })
+        .to(words, {
+          opacity: 0.16,
+          y: -14,
+          filter: 'blur(5px)',
+          stagger: 0.04,
+          ease: 'power2.in',
+          duration: 0.3,
+        });
+      });
+
       window.addEventListener('load', () => ScrollTrigger.refresh());
     } else {
       if (snakeFill) snakeFill.style.transform = 'scaleY(1) translateX(-50%)';
