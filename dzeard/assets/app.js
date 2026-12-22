@@ -26,9 +26,8 @@ function renderHeader(activePage) {
     <header class="fixed inset-x-0 top-0 z-50 px-4 pt-3.5 pb-2 pointer-events-none">
       <div class="nav-pill-shell pointer-events-auto mx-auto flex h-12 max-w-fit items-center gap-4 rounded-2xl border hairline-strong bg-[#0a0a0a]/88 px-4 shadow-2xl backdrop-blur-xl sm:gap-6 sm:px-5">
         <canvas id="nav-silk-canvas" aria-hidden="true" class="silk-nav-canvas"></canvas>
-        <a href="index.html" class="relative z-10 flex items-center gap-2 text-[14px] font-semibold tracking-[0.2em] text-white">
-          <span class="font-semibold">D</span>
-          <span class="hidden sm:inline">DZEARD</span>
+        <a href="index.html" class="relative z-10 flex items-center text-[13px] font-semibold tracking-[0.22em] text-white sm:text-[14px]">
+          <span>DZEARD</span>
         </a>
 
         <button id="mobile-menu-btn" aria-label="Menu" class="relative z-10 inline-flex h-8 w-8 items-center justify-center rounded-lg text-zinc-300 hover:bg-white/[0.06] md:hidden">

@@ -233,19 +233,24 @@ input[type="number"] {
 .nav-pill-shell {
   position: relative;
   overflow: hidden;
+  transition: border-color 0.4s ease, box-shadow 0.4s ease;
 }
 .silk-nav-canvas {
   position: absolute;
-  inset: -25%;
-  width: 150%;
-  height: 150%;
-  filter: blur(12px) contrast(1.1);
+  inset: -30%;
+  width: 160%;
+  height: 160%;
+  filter: blur(10px) contrast(1.22) brightness(1.35);
   opacity: 0;
-  transition: opacity 0.5s ease;
+  transition: opacity 0.55s ease;
   pointer-events: none;
 }
+body.is-scrolled .nav-pill-shell {
+  border-color: rgba(255, 255, 255, 0.24);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
 body.is-scrolled .silk-nav-canvas {
-  opacity: 0.78;
+  opacity: 0.92;
 }
 body.is-scrolled .silk-hero-canvas {
   opacity: 0.2;

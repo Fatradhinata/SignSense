@@ -49,9 +49,9 @@
           </div>
         </div>
 
-        <!-- FINE EDITORIAL HALFTONE WORDMARK (Desktop: DZEARD, Mobile: Giant D) -->
-        <div class="relative z-10 mx-auto mt-6 w-full max-w-6xl select-none">
-          <canvas id="dzeard-dots" aria-label="DZEARD" class="block h-[220px] w-full sm:h-[260px] md:h-[290px]"></canvas>
+        <!-- FINE EDITORIAL HALFTONE WORDMARK (Desktop: Big Shiny DZEARD, Mobile: Big Shiny D) -->
+        <div class="relative z-10 mx-auto mt-4 w-full max-w-7xl select-none px-1 sm:px-4">
+          <canvas id="dzeard-dots" aria-label="DZEARD" class="block h-[270px] w-full sm:h-[320px] md:h-[360px] lg:h-[420px]"></canvas>
         </div>
       </div>
 
@@ -284,7 +284,7 @@
     const heroShell = document.querySelector('.wc-hero-shell');
     const heroSilkCanvas = document.getElementById('hero-silk-canvas');
     function syncScrollSilk() {
-      const threshold = heroShell ? Math.max(220, heroShell.offsetHeight * 0.55) : 340;
+      const threshold = 160;
       document.body.classList.toggle('is-scrolled', window.scrollY > threshold);
     }
     syncScrollSilk();
@@ -315,7 +315,7 @@
 
         const isMobile = W < 620;
         const label = isMobile ? 'D' : 'DZEARD';
-        const step = isMobile ? 4.5 : 5;
+        const step = isMobile ? 4.5 : 5.5;
 
         const mask = document.createElement('canvas');
         mask.width = W;
@@ -327,18 +327,18 @@
         mctx.textBaseline = 'middle';
 
         const fontSize = isMobile
-          ? Math.min(H * 1.18, W * 0.92)
-          : Math.min(H * 0.96, W * 0.215);
+          ? Math.min(H * 1.24, W * 0.96)
+          : Math.min(H * 1.02, W * 0.255);
 
-        mctx.font = `600 ${fontSize}px "Cormorant Garamond", Georgia, serif`;
+        mctx.font = `700 ${fontSize}px "Cormorant Garamond", Georgia, serif`;
         mctx.save();
         if (!isMobile) {
           mctx.translate(W / 2, H * 0.56);
-          mctx.scale(0.92, 1.08);
+          mctx.scale(0.95, 1.12);
           mctx.fillText(label, 0, 0);
         } else {
-          mctx.translate(W / 2, H * 0.58);
-          mctx.scale(1.06, 1.02);
+          mctx.translate(W / 2, H * 0.57);
+          mctx.scale(1.08, 1.04);
           mctx.fillText(label, 0, 0);
         }
         mctx.restore();
@@ -391,14 +391,22 @@
       function render(now) {
         ctx.clearRect(0, 0, W, H);
         const t = now * 0.001;
-        // Slow monochrome light sweep across x
-        const sweepX = ((t * 0.14) % 1.6 - 0.3) * W;
-        const sweepSpan = W * 0.24;
+        // Dual diagonal metallic specular sweeps across the halftone letters
+        const sweepA = ((t * 0.21) % 1.8 - 0.4) * W;
+        const sweepB = (1.35 - ((t * 0.13 + 0.35) % 1.8)) * W;
+        const spanA = W * 0.16;
+        const spanB = W * 0.22;
 
         for (let i = 0; i < dots.length; i++) {
           const d = dots[i];
-          const distSweep = Math.abs(d.x - sweepX);
-          const sweepBoost = distSweep < sweepSpan ? (1 - distSweep / sweepSpan) * 0.26 : 0;
+          // Diagonal coordinate gives realistic polished-silver slant sheen
+          const diag = d.x + (d.y - H * 0.5) * 0.55;
+          const distA = Math.abs(diag - sweepA);
+          const distB = Math.abs(diag - sweepB);
+          const glintA = distA < spanA ? Math.pow(1 - distA / spanA, 2.1) * 0.72 : 0;
+          const glintB = distB < spanB ? Math.pow(1 - distB / spanB, 2.4) * 0.34 : 0;
+          const twinkle = (Math.sin(t * 2.4 + d.phase * 5.0) * 0.5 + 0.5);
+          const sparkle = twinkle > 0.96 ? (twinkle - 0.96) * 12.0 : 0;
 
           let px = d.x;
           let py = d.y;
@@ -407,18 +415,29 @@
             const dx = d.x - pointer.x;
             const dy = d.y - pointer.y;
             const dist = Math.hypot(dx, dy);
-            if (dist < 110 && dist > 0.1) {
-              const force = (1 - dist / 110);
-              px += (dx / dist) * force * 3.2;
-              py += (dy / dist) * force * 3.2;
-              hoverBoost = force * 0.32;
+            if (dist < 120 && dist > 0.1) {
+              const force = (1 - dist / 120);
+              px += (dx / dist) * force * 3.4;
+              py += (dy / dist) * force * 3.4;
+              hoverBoost = force * 0.45;
             }
           }
 
-          const a = Math.min(1, d.baseAlpha + sweepBoost + hoverBoost);
+          const shine = Math.min(1, glintA + glintB + sparkle * 0.55 + hoverBoost);
+          const a = Math.min(1, d.baseAlpha + shine * 0.85);
+          const r = d.r + shine * 0.85;
+
+          // Subtle bloom halo only on hottest shiny dots (keeps 60fps light)
+          if (shine > 0.42) {
+            ctx.fillStyle = `rgba(255,255,255,${(shine * 0.24).toFixed(3)})`;
+            ctx.beginPath();
+            ctx.arc(px, py, r * 2.15, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
           ctx.fillStyle = `rgba(255,255,255,${a.toFixed(3)})`;
           ctx.beginPath();
-          ctx.arc(px, py, d.r + hoverBoost * 0.7, 0, Math.PI * 2);
+          ctx.arc(px, py, r, 0, Math.PI * 2);
           ctx.fill();
         }
 
