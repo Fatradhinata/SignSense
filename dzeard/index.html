@@ -433,34 +433,30 @@
     const mentors = store.mentors || [];
 
     track.innerHTML = mentors.map((m, idx) => `
-      <article class="mentor-card ${idx === 0 ? 'is-active' : ''} flex flex-col overflow-hidden rounded-3xl border hairline bg-surface">
-        <!-- Photo Cover Placeholder (ready for real Baron/Yoga/Ilham/etc. class photo) -->
-        <div class="relative flex aspect-[4/3] w-full flex-col justify-between overflow-hidden border-b hairline bg-[linear-gradient(155deg,#1d1d1f_0%,#0c0c0d_62%,#070708_100%)] p-5">
-          <div class="flex items-center justify-between text-[11px] uppercase tracking-[0.14em] text-zinc-500">
-            <span>Kelas 0${idx + 1}</span>
-            <span>${escapeHtml(m.sessions)}</span>
-          </div>
-          <div class="flex items-end justify-between">
-            <div>
-              <p class="text-[11px] uppercase tracking-[0.12em] text-zinc-400">${escapeHtml(m.role)}</p>
-              <p class="mt-0.5 text-[28px] font-medium tracking-[-0.03em] text-white">${escapeHtml(m.name)}</p>
-            </div>
-            <div class="flex h-12 w-12 items-center justify-center rounded-full border hairline-strong bg-white/[0.04] text-[13px] font-medium tracking-wide text-zinc-200">
-              ${escapeHtml(m.initials)}
-            </div>
-          </div>
+      <article class="mentor-card ${idx === 1 ? 'is-active' : ''} flex flex-col overflow-hidden rounded-[22px] border hairline bg-surface">
+        <!-- Pure full-bleed monochrome editorial photo cover (Ternak Klip card style) -->
+        <div class="relative aspect-[4/3] w-full overflow-hidden border-b hairline bg-obsidian">
+          <img src="${escapeHtml(m.image)}" alt="Kelas ${escapeHtml(m.name)}" loading="lazy" class="h-full w-full object-cover grayscale contrast-[1.08] brightness-[0.9]" />
         </div>
 
-        <div class="flex flex-1 flex-col justify-between p-5">
+        <div class="flex flex-1 flex-col justify-between p-4 sm:p-5">
           <div>
-            <p class="text-[12px] text-zinc-500">${escapeHtml(m.module)}</p>
-            <h3 class="mt-1 text-[19px] font-medium leading-snug tracking-[-0.02em] text-white">${escapeHtml(m.title)}</h3>
-            <p class="mt-1.5 text-[12px] text-zinc-500">${escapeHtml(m.note)}</p>
+            <!-- Compact avatar + mentor name row matching Ternak Klip -->
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex min-w-0 items-center gap-2">
+                <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border hairline-strong bg-white/[0.06] text-[10px] font-semibold text-zinc-200">${escapeHtml(m.initials)}</span>
+                <span class="truncate text-[13px] font-medium text-zinc-200">${escapeHtml(m.name)}</span>
+              </div>
+              <span class="shrink-0 text-[11px] text-zinc-500">${escapeHtml(m.sessions)}</span>
+            </div>
+
+            <h3 class="mt-3 text-[16px] font-medium leading-snug tracking-[-0.02em] text-white sm:text-[18px]">${escapeHtml(m.title)}</h3>
+            <p class="mt-1 text-[12px] text-zinc-500">${escapeHtml(m.module)}</p>
           </div>
 
-          <div class="mt-6 flex items-center justify-between border-t hairline pt-4">
+          <div class="mt-4 flex items-center justify-between gap-2 border-t hairline pt-3.5">
             <span class="text-[12px] text-zinc-400 tabular">${escapeHtml(m.members)} member</span>
-            <a href="materi.html?module=${encodeURIComponent(m.module)}" class="inline-flex items-center gap-1.5 rounded-full border hairline-strong bg-white/[0.04] px-4 py-1.5 text-[12px] font-medium text-white transition hover:bg-white hover:text-black">
+            <a href="materi.html?module=${encodeURIComponent(m.module)}" class="inline-flex items-center gap-1.5 rounded-full border hairline-strong bg-white/[0.04] px-3.5 py-1.5 text-[12px] font-medium text-white transition hover:bg-white hover:text-black">
               ${unlocked ? 'Buka' : 'Masuk'}
             </a>
           </div>
@@ -469,10 +465,10 @@
     `).join('');
 
     dotsWrap.innerHTML = mentors.map((_, idx) => `
-      <button onclick="focusMentor(${idx})" aria-label="Slide ${idx + 1}" class="mentor-dot h-1.5 rounded-full transition-all ${idx === 0 ? 'w-6 bg-white' : 'w-1.5 bg-zinc-700'}"></button>
+      <button onclick="focusMentor(${idx})" aria-label="Slide ${idx + 1}" class="mentor-dot h-1.5 rounded-full transition-all ${idx === 1 ? 'w-6 bg-white' : 'w-1.5 bg-zinc-700'}"></button>
     `).join('');
 
-    let activeMentorIdx = 0;
+    let activeMentorIdx = 1;
     function updateActiveCard() {
       const cards = Array.from(track.querySelectorAll('.mentor-card'));
       const center = track.scrollLeft + track.offsetWidth / 2;
@@ -490,12 +486,12 @@
       });
     }
 
-    function focusMentor(idx) {
+    function focusMentor(idx, instant) {
       const cards = track.querySelectorAll('.mentor-card');
       const target = cards[Math.max(0, Math.min(idx, cards.length - 1))];
       if (!target) return;
       const left = target.offsetLeft - (track.offsetWidth - target.offsetWidth) / 2;
-      track.scrollTo({ left, behavior: 'smooth' });
+      track.scrollTo({ left, behavior: instant ? 'auto' : 'smooth' });
     }
 
     function scrollMentor(dir) {
@@ -505,9 +501,11 @@
     track.addEventListener('scroll', () => {
       window.requestAnimationFrame(updateActiveCard);
     });
-    // Start centered on second card (Yoga) on desktop so left & right peek nicely, or first (Baron)
+    // Start centered on card #2 (Yoga) so Baron peeks left & Ilham peeks right equally
+    focusMentor(1, true);
+    updateActiveCard();
     window.addEventListener('load', () => {
-      focusMentor(0);
+      focusMentor(1, true);
       updateActiveCard();
     });
 

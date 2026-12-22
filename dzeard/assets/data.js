@@ -1,5 +1,5 @@
 // Dzeard Level 0 Data Store (Iterasi 1 - localStorage backed, ready for Prisma/PostgreSQL)
-const DZEARD_STORE_KEY = 'dzeard_store_v2';
+const DZEARD_STORE_KEY = 'dzeard_store_v3';
 
 const DEFAULT_SVG_CHARTS = {
   sweep_bull: `
@@ -75,13 +75,13 @@ const SEED_DATA = {
     {
       id: 'cls-baron',
       name: 'Baron',
-      role: 'Founder Dzeard',
+      role: 'Founder',
       title: 'Kelas SMC dan Struktur Pasar',
       module: 'SMC & Teknikal',
       sessions: '12 Video',
       members: 142,
       initials: 'BR',
-      note: 'Siap diganti foto kelas asli Baron.',
+      image: 'assets/images/kelas-baron.jpg',
     },
     {
       id: 'cls-yoga',
@@ -92,7 +92,7 @@ const SEED_DATA = {
       sessions: '8 Video',
       members: 84,
       initials: 'YG',
-      note: 'Siap diganti foto kelas asli Yoga.',
+      image: 'assets/images/kelas-yoga.jpg',
     },
     {
       id: 'cls-ilham',
@@ -103,18 +103,18 @@ const SEED_DATA = {
       sessions: '6 Video',
       members: 63,
       initials: 'IL',
-      note: 'Siap diganti foto kelas asli Ilham.',
+      image: 'assets/images/kelas-ilham.jpg',
     },
     {
       id: 'cls-mentor4',
-      name: 'Mentor 04',
-      role: 'Slot Under-IB',
+      name: 'Tim Dzeard',
+      role: 'Sesi Diskusi',
       title: 'Psikologi Eksekusi dan Jurnal Trade',
       module: 'Risk & Psikologi',
       sessions: '5 Video',
       members: 39,
-      initials: '04',
-      note: 'Slot kelas tim under-IB berikutnya.',
+      initials: 'DZ',
+      image: 'assets/images/kelas-04.jpg',
     },
   ],
   faqs: {
