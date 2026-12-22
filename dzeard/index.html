@@ -98,44 +98,33 @@
       </div>
     </section>
 
-    <!-- GSAP SCROLLTRIGGER: FUNDAMENTAL MAKRO INTERAKTIF (BROAD & DEEP TEXT PREVIEW) -->
-    <section id="fundamental" class="relative border-b hairline py-20 md:py-24 lg:py-0">
-      <div id="fund-pin" class="mx-auto max-w-6xl px-5 md:px-6 lg:flex lg:min-h-[100svh] lg:flex-col lg:justify-center lg:py-24">
-        <div class="flex flex-col justify-between gap-4 pb-10 lg:flex-row lg:items-end lg:pb-12">
-          <div class="max-w-2xl">
-            <p class="text-[12px] uppercase tracking-[0.18em] text-zinc-500">Fundamental Makro · Preview Materi Teks</p>
-            <h2 class="mt-2.5 text-[30px] font-medium leading-[1.1] tracking-[-0.035em] text-white md:text-[44px]">
-              Pahami alasan di balik<br />
-              <span class="text-zinc-500">setiap pergerakan harga.</span>
-            </h2>
-          </div>
-          <a href="materi.html?module=Fundamental+%26+News" class="text-[13px] text-zinc-300 transition hover:text-white">
-            Buka modul lengkap &rarr;
-          </a>
+    <!-- FUNDAMENTAL MAKRO: CENTER STRAIGHT SNAKE TIMELINE (GLITCH-FREE + AGGRESSIVE GSAP) -->
+    <section id="fundamental" class="relative overflow-hidden border-b hairline py-24 md:py-32">
+      <div class="mx-auto max-w-6xl px-5 md:px-6">
+        <div class="mx-auto max-w-2xl text-center">
+          <p class="text-[12px] uppercase tracking-[0.18em] text-zinc-500">Fundamental Makro</p>
+          <h2 class="mt-3 text-[32px] font-medium leading-[1.08] tracking-[-0.038em] text-white sm:text-[42px] md:text-[52px]">
+            Pahami alasan di balik<br />
+            <span class="text-zinc-500">setiap pergerakan harga.</span>
+          </h2>
+          <p class="mx-auto mt-4 max-w-lg text-[14px] leading-relaxed text-zinc-400 md:text-[15px]">
+            Preview materi teks lintas lima pilar makroekonomi yang menjadi fondasi pembacaan pasar Dzeard.
+          </p>
         </div>
 
-        <div class="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
-          <!-- Left: Scroll-linked chapter rail -->
-          <div class="relative lg:col-span-4">
-            <div class="hidden lg:block">
-              <div class="relative pl-6">
-                <!-- Background hairline + active glowing progress line -->
-                <div class="absolute top-1 bottom-1 left-0 w-px bg-white/10"></div>
-                <div id="fund-progress-line" class="absolute top-1 left-0 h-full w-px origin-top scale-y-0 bg-white"></div>
+        <!-- Straight Vertical Snake Spine Container -->
+        <div id="snake-wrap" class="relative mx-auto mt-16 max-w-5xl pb-6 md:mt-20">
+          <div class="snake-rail-bg"></div>
+          <div id="snake-fill" class="snake-rail-fill"></div>
+          <div id="snake-head" class="snake-head"></div>
 
-                <div id="fund-chapters" class="space-y-6"></div>
-              </div>
-              <p class="mt-8 pl-6 text-[12px] text-zinc-500">Scroll untuk menelusuri seluruh pilar fundamental.</p>
-            </div>
+          <div id="snake-list" class="relative space-y-12 md:space-y-16"></div>
+        </div>
 
-            <!-- Mobile chapter jump strip -->
-            <div id="fund-mobile-tabs" class="flex gap-2 overflow-x-auto pb-2 no-scrollbar lg:hidden"></div>
-          </div>
-
-          <!-- Right: Interactive cross-fading reading panels (desktop) / staggered cards (mobile) -->
-          <div class="lg:col-span-8">
-            <div id="fund-stage" class="fund-stage space-y-5 lg:space-y-0"></div>
-          </div>
+        <div class="mt-14 text-center">
+          <a href="materi.html?module=Fundamental+%26+News" class="inline-flex items-center gap-2 rounded-full border hairline-strong bg-white/[0.04] px-6 py-2.5 text-[13px] font-medium text-white transition hover:bg-white hover:text-black">
+            Buka modul Fundamental lengkap &rarr;
+          </a>
         </div>
       </div>
     </section>
@@ -676,7 +665,9 @@
     }
 
     renderFaq();
-    initFadeUp();
+    if (!(window.gsap && window.ScrollTrigger)) {
+      initFadeUp();
+    }
 
     // 6. DIAGONAL FLOWING CONTOUR LINES BAND (distinct from Ternak Klip horizontal pinch)
     (function initFlowLines() {
@@ -827,103 +818,74 @@
       },
     ];
 
-    const chapWrap = document.getElementById('fund-chapters');
-    const mobTabs = document.getElementById('fund-mobile-tabs');
-    const stageWrap = document.getElementById('fund-stage');
-    const progLine = document.getElementById('fund-progress-line');
-    let activeFundIdx = 0;
+    const snakeWrap = document.getElementById('snake-wrap');
+    const snakeList = document.getElementById('snake-list');
+    const snakeFill = document.getElementById('snake-fill');
+    const snakeHead = document.getElementById('snake-head');
 
-    if (chapWrap && stageWrap) {
-      chapWrap.innerHTML = FUNDAMENTALS.map((f, i) => `
-        <button type="button" onclick="jumpFundamental(${i})" data-fidx="${i}" class="fund-chapter-btn block w-full text-left ${i === 0 ? 'is-active' : ''}">
-          <span class="block text-[11px] uppercase tracking-[0.16em] text-zinc-500 tabular">${f.num}</span>
-          <span class="mt-1 block text-[17px] font-medium tracking-[-0.015em] text-white">${escapeHtml(f.short)}</span>
-        </button>
-      `).join('');
+    if (snakeList) {
+      snakeList.innerHTML = FUNDAMENTALS.map((f, i) => {
+        const isLeft = i % 2 === 0;
+        const sideClass = isLeft
+          ? 'pl-12 lg:pl-0 lg:pr-[calc(50%+36px)]'
+          : 'pl-12 lg:pl-[calc(50%+36px)]';
+        return `
+          <div class="relative ${sideClass}">
+            <span data-snode="${i}" class="snake-node"></span>
+            <article data-scard="${i}" data-side="${isLeft ? 'left' : 'right'}" class="snake-card rounded-2xl border hairline-strong bg-[#0c0c0e] p-6 shadow-2xl md:p-7">
+              <div class="flex items-center justify-between border-b hairline pb-3.5 text-[11px] uppercase tracking-[0.14em] text-zinc-500">
+                <span class="tabular">Bab ${f.num} / 05</span>
+                <span>${escapeHtml(f.readTime)}</span>
+              </div>
 
-      mobTabs.innerHTML = FUNDAMENTALS.map((f, i) => `
-        <button type="button" onclick="scrollMobileFund(${i})" data-mfidx="${i}" class="shrink-0 rounded-full border px-3.5 py-1.5 text-[12px] transition ${i === 0 ? 'border-white bg-white font-medium text-black' : 'hairline bg-surface text-zinc-400'}">
-          ${f.num} ${escapeHtml(f.short)}
-        </button>
-      `).join('');
+              <h3 class="mt-4 text-[20px] font-medium leading-[1.24] tracking-[-0.024em] text-white md:text-[23px]">
+                ${escapeHtml(f.title)}
+              </h3>
+              <p class="mt-3 text-[14px] leading-[1.68] text-zinc-300">
+                ${escapeHtml(f.lead)}
+              </p>
+              <p class="mt-2.5 text-[13px] leading-[1.68] text-zinc-400">
+                ${escapeHtml(f.body)}
+              </p>
 
-      stageWrap.innerHTML = FUNDAMENTALS.map((f, i) => `
-        <article id="fund-card-${i}" data-fcard="${i}" class="fund-panel ${i === 0 ? 'is-active' : ''} flex flex-col justify-between rounded-2xl border hairline-strong bg-[#0c0c0e]/95 p-6 shadow-2xl backdrop-blur-sm md:p-8 lg:p-9">
-          <div>
-            <div class="flex items-center justify-between border-b hairline pb-4 text-[12px] text-zinc-500">
-              <span class="uppercase tracking-[0.14em] tabular">Bab ${f.num} / 05</span>
-              <span>${escapeHtml(f.readTime)}</span>
-            </div>
+              <div class="mt-5 grid grid-cols-2 gap-2 border-t hairline pt-4">
+                ${f.chain.map((step, sIdx) => `
+                  <div class="rounded-lg border hairline bg-[#060607] px-2.5 py-2">
+                    <span class="block text-[10px] text-zinc-500 tabular">0${sIdx + 1}</span>
+                    <span class="mt-0.5 block text-[11.5px] font-medium leading-snug text-zinc-200">${escapeHtml(step)}</span>
+                  </div>
+                `).join('')}
+              </div>
 
-            <h3 class="mt-6 text-[22px] font-medium leading-[1.2] tracking-[-0.028em] text-white md:text-[28px]">
-              ${escapeHtml(f.title)}
-            </h3>
-            <p class="mt-3.5 text-[15px] leading-[1.68] text-zinc-200">
-              ${escapeHtml(f.lead)}
-            </p>
-            <p class="mt-3.5 text-[14px] leading-[1.72] text-zinc-400">
-              ${escapeHtml(f.body)}
-            </p>
-
-            <!-- Chain reaction strip -->
-            <div class="mt-6 grid grid-cols-2 gap-2 border-t hairline pt-5 sm:grid-cols-4">
-              ${f.chain.map((step, sIdx) => `
-                <div class="rounded-xl border hairline bg-[#070708] px-3 py-2.5">
-                  <span class="block text-[10px] tracking-[0.12em] text-zinc-500 tabular">0${sIdx + 1}</span>
-                  <span class="mt-1 block text-[12px] font-medium leading-snug text-zinc-200">${escapeHtml(step)}</span>
-                </div>
-              `).join('')}
-            </div>
+              <p class="mt-4 text-[12px] leading-relaxed text-zinc-500">${escapeHtml(f.note)}</p>
+            </article>
           </div>
-
-          <div class="mt-6 flex flex-col justify-between gap-3 border-t hairline pt-4 sm:flex-row sm:items-center">
-            <p class="text-[12px] leading-relaxed text-zinc-500">${escapeHtml(f.note)}</p>
-            <a href="materi.html?module=Fundamental+%26+News" class="shrink-0 text-[12px] font-medium text-white transition hover:text-zinc-300">
-              Lanjut ke video &rarr;
-            </a>
-          </div>
-        </article>
-      `).join('');
+        `;
+      }).join('');
     }
 
-    function setActiveFundamental(idx) {
-      const clamped = Math.max(0, Math.min(idx, FUNDAMENTALS.length - 1));
-      if (clamped === activeFundIdx && arguments.length > 0) return;
-      activeFundIdx = clamped;
-
-      document.querySelectorAll('.fund-chapter-btn').forEach((b, i) => {
-        b.classList.toggle('is-active', i === clamped);
-      });
-      document.querySelectorAll('[data-fcard]').forEach((c, i) => {
-        c.classList.toggle('is-active', i === clamped);
-      });
-      if (progLine) {
-        progLine.style.transform = `scaleY(${(clamped + 1) / FUNDAMENTALS.length})`;
-      }
-    }
-
-    let fundTrigger = null;
-    function jumpFundamental(idx) {
-      setActiveFundamental(idx);
-      if (fundTrigger) {
-        const p = idx / Math.max(1, FUNDAMENTALS.length - 1);
-        const y = fundTrigger.start + p * (fundTrigger.end - fundTrigger.start);
-        window.scrollTo({ top: y, behavior: 'smooth' });
-      }
-    }
-
-    function scrollMobileFund(idx) {
-      const el = document.getElementById(`fund-card-${idx}`);
-      document.querySelectorAll('[data-mfidx]').forEach((b, i) => {
-        b.className = `shrink-0 rounded-full border px-3.5 py-1.5 text-[12px] transition ${i === idx ? 'border-white bg-white font-medium text-black' : 'hairline bg-surface text-zinc-400'}`;
-      });
-      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
-
-    // Initialize GSAP + ScrollTrigger (Framer-style smooth scroll reveals + pinned desktop scrollytelling)
+    // Initialize GLITCH-FREE aggressive GSAP + ScrollTrigger (zero competing CSS transitions, zero pin!)
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (window.gsap && window.ScrollTrigger && !reducedMotion) {
       gsap.registerPlugin(ScrollTrigger);
+
+      // Disable CSS fade-up transition so GSAP owns 100% of opacity & transform
+      gsap.utils.toArray('.fade-up').forEach((el) => {
+        el.classList.add('visible', 'gsap-managed');
+        gsap.from(el, {
+          opacity: 0,
+          y: 42,
+          scale: 0.96,
+          duration: 0.72,
+          ease: 'expo.out',
+          clearProps: 'transform',
+          scrollTrigger: {
+            trigger: el,
+            start: 'top 88%',
+            once: true,
+          },
+        });
+      });
 
       // Top hairline reading progress bar
       const navProg = document.getElementById('nav-scroll-progress');
@@ -935,81 +897,66 @@
             trigger: document.body,
             start: 'top top',
             end: 'bottom bottom',
-            scrub: 0.15,
+            scrub: 0.12,
           },
         });
       }
 
-      // Framer-style smooth spring-like reveals on sections
-      gsap.utils.toArray('.fade-up').forEach((el) => {
-        el.classList.add('visible');
-        gsap.fromTo(
-          el,
-          { opacity: 0, y: 28, scale: 0.988 },
-          {
-            opacity: 1,
-            y: 0,
-            scale: 1,
-            duration: 0.78,
-            ease: 'power3.out',
-            scrollTrigger: {
-              trigger: el,
-              start: 'top 86%',
-              once: true,
-            },
-          }
-        );
-      });
+      // Straight Center Glowing Snake driving vertically with scroll
+      if (snakeWrap && snakeFill && snakeHead) {
+        const nodes = Array.from(document.querySelectorAll('[data-snode]'));
 
-      const mm = gsap.matchMedia();
-      // Desktop: pinned interactive scrollytelling across all 5 macro chapters
-      mm.add('(min-width: 1024px)', () => {
-        fundTrigger = ScrollTrigger.create({
-          trigger: '#fund-pin',
-          start: 'top top',
-          end: () => `+=${FUNDAMENTALS.length * 460}`,
-          pin: true,
-          scrub: 0.35,
-          anticipatePin: 1,
-          onUpdate: (self) => {
-            if (progLine) {
-              progLine.style.transform = `scaleY(${Math.max(0.08, self.progress)})`;
-            }
-            const idx = Math.min(
-              FUNDAMENTALS.length - 1,
-              Math.floor(self.progress * FUNDAMENTALS.length)
-            );
-            setActiveFundamental(idx);
+        function syncSnake(progress) {
+          const p = Math.max(0, Math.min(1, progress));
+          const h = snakeWrap.offsetHeight;
+          const isDesktop = window.innerWidth >= 1024;
+          snakeFill.style.transform = isDesktop
+            ? `scaleY(${p}) translateX(-50%)`
+            : `scaleY(${p}) translateX(-0.5px)`;
+          snakeHead.style.transform = `translate(-50%, ${p * h - 6}px)`;
+
+          const headY = p * h;
+          nodes.forEach((n) => {
+            const nodeTop = n.parentElement.offsetTop + n.offsetTop;
+            n.classList.toggle('is-lit', headY >= nodeTop - 16);
+          });
+        }
+
+        ScrollTrigger.create({
+          trigger: snakeWrap,
+          start: 'top 62%',
+          end: 'bottom 58%',
+          scrub: 0.22,
+          onUpdate: (self) => syncSnake(self.progress),
+          onRefresh: (self) => syncSnake(self.progress),
+        });
+        syncSnake(0);
+      }
+
+      // Aggressive Framer-style alternating card entrances (zero pin, zero glitch)
+      gsap.utils.toArray('[data-scard]').forEach((card) => {
+        const isDesktop = window.innerWidth >= 1024;
+        const fromX = isDesktop ? (card.dataset.side === 'left' ? -68 : 68) : 34;
+        gsap.from(card, {
+          opacity: 0,
+          x: fromX,
+          y: 44,
+          scale: 0.91,
+          duration: 0.78,
+          ease: 'expo.out',
+          clearProps: 'transform',
+          scrollTrigger: {
+            trigger: card,
+            start: 'top 86%',
+            once: true,
           },
         });
-        return () => {
-          if (fundTrigger) { fundTrigger.kill(); fundTrigger = null; }
-        };
       });
 
-      // Mobile / Tablet: silky staggered scroll-in cards without hijacking scroll
-      mm.add('(max-width: 1023px)', () => {
-        gsap.utils.toArray('[data-fcard]').forEach((card) => {
-          gsap.fromTo(
-            card,
-            { opacity: 0, y: 26, scale: 0.985 },
-            {
-              opacity: 1,
-              y: 0,
-              scale: 1,
-              duration: 0.65,
-              ease: 'power3.out',
-              scrollTrigger: {
-                trigger: card,
-                start: 'top 88%',
-                once: true,
-              },
-            }
-          );
-        });
-      });
+      window.addEventListener('load', () => ScrollTrigger.refresh());
     } else {
-      setActiveFundamental(0);
+      if (snakeFill) snakeFill.style.transform = 'scaleY(1) translateX(-50%)';
+      document.querySelectorAll('[data-snode]').forEach((n) => n.classList.add('is-lit'));
     }
   </script>
 </body>
