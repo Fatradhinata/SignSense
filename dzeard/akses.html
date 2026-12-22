@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Akses Member - DZEARD</title>
+  <title>Masuk - DZEARD</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
@@ -14,163 +14,257 @@
       theme: {
         extend: {
           fontFamily: { sans: ['Geist', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'] },
-          colors: { obsidian: '#080808', surface: '#101010', elevated: '#161616' }
+          colors: { obsidian: '#050505', surface: '#0E0E0E', elevated: '#151515' }
         }
       }
     };
   </script>
   <link rel="stylesheet" href="assets/styles.css" />
+  <style>
+    .auth-webgl-bg {
+      position: fixed;
+      inset: -12%;
+      width: 124%;
+      height: 124%;
+      filter: blur(42px) saturate(0.9) brightness(0.75);
+      opacity: 0.9;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .auth-vignette {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at 50% 45%, rgba(5, 5, 5, 0.25) 0%, rgba(5, 5, 5, 0.78) 70%, rgba(5, 5, 5, 0.95) 100%);
+      pointer-events: none;
+      z-index: 1;
+    }
+  </style>
 </head>
-<body class="bg-obsidian text-zinc-100">
-  <div id="site-header"></div>
+<body class="bg-obsidian text-zinc-100 antialiased">
+  <canvas id="auth-silk-canvas" aria-hidden="true" class="auth-webgl-bg"></canvas>
+  <div class="auth-vignette" aria-hidden="true"></div>
 
-  <main class="mx-auto max-w-5xl px-5 pt-28 pb-16 md:px-6 md:pt-32 md:pb-20">
-    <div class="border-b hairline pb-8">
-      <p class="text-[12px] uppercase tracking-[0.18em] text-zinc-500">Keanggotaan Dzeard</p>
-      <h1 class="mt-2.5 text-[34px] font-medium tracking-[-0.03em] text-white md:text-[46px]">Portal Akses &amp; Verifikasi.</h1>
-      <p class="mt-2.5 max-w-xl text-[15px] text-zinc-400">Daftar akun member untuk membuka akses semua materi video, catatan fundamental, dan grup diskusi VIP Dzeard.</p>
-    </div>
+  <a href="index.html" class="fixed left-5 top-5 z-20 inline-flex items-center gap-2 text-[13px] text-zinc-400 transition hover:text-white md:left-8 md:top-7">
+    <span>&lt;-</span>
+    <span>Beranda</span>
+  </a>
 
-    <div id="member-area" class="mt-10"></div>
+  <main class="relative z-10 flex min-h-[100svh] flex-col items-center justify-center px-5 py-16">
+    <a href="index.html" class="mb-7 text-[15px] font-semibold tracking-[0.26em] text-white">DZEARD</a>
+    <div id="auth-card" class="w-full max-w-[420px] rounded-2xl border border-white/15 bg-[#0C0C0C]/80 p-7 shadow-2xl backdrop-blur-2xl md:p-8"></div>
   </main>
-
-  <div id="site-footer"></div>
 
   <script src="assets/data.js"></script>
   <script src="assets/app.js"></script>
   <script>
-    renderHeader('akses');
-    renderFooter();
+    const silkCanvas = document.getElementById('auth-silk-canvas');
+    if (silkCanvas && typeof mountSilkWebGL === 'function') {
+      mountSilkWebGL(silkCanvas, { isActive: () => true });
+    }
 
-    function renderArea() {
+    let authMode = 'login'; // 'login' | 'register'
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      renderAuth();
+    }
+
+    function renderAuth() {
       const store = loadStore();
       const member = getCurrentMember(store);
-      const area = document.getElementById('member-area');
+      const card = document.getElementById('auth-card');
 
+      // Case 1: Logged in user
       if (member) {
-        const isOk = member.status === 'UNLOCKED';
-        area.innerHTML = `
-          <div class="grid grid-cols-1 gap-6 md:grid-cols-12">
-            <div class="rounded-2xl border hairline-strong bg-surface p-7 md:col-span-7">
-              <div class="flex items-center justify-between">
-                <span class="text-[11px] uppercase tracking-[0.14em] text-zinc-500">Status Keanggotaan</span>
-                <span class="inline-flex items-center gap-2 rounded-full border px-3 py-1 text-[12px] ${isOk ? 'border-white/30 bg-white text-black font-medium' : 'hairline bg-elevated text-zinc-300'}">
-                  ${isOk ? 'UNLOCKED · Akses Penuh' : 'PENDING · Verifikasi Admin'}
-                </span>
-              </div>
-              <h2 class="mt-5 text-[26px] font-medium tracking-[-0.02em] text-white">${escapeHtml(member.name)}</h2>
-              <p class="mt-1 text-[14px] text-zinc-400">${escapeHtml(member.email)}</p>
+        const hasSubmitted = Boolean(member.memberCode || member.brokerUid);
+        const isUnlocked = member.status === 'UNLOCKED';
 
-              <div class="mt-6 space-y-2.5 border-t hairline pt-5 text-[14px]">
-                <div class="flex justify-between"><span class="text-zinc-500">Kode Member</span><span class="font-medium text-white tabular">${escapeHtml(member.memberCode || member.brokerUid || '-')}</span></div>
-                <div class="flex justify-between"><span class="text-zinc-500">Tanggal Pengajuan</span><span class="text-zinc-300 tabular">${escapeHtml(member.submittedAt)}</span></div>
-              </div>
+        // 1a. Just registered -> show member application form
+        if (!isUnlocked && !hasSubmitted) {
+          document.title = 'Ajukan Akses Member - DZEARD';
+          card.innerHTML = `
+            <p class="text-[11px] uppercase tracking-[0.16em] text-zinc-500">Pengajuan Member</p>
+            <h1 class="mt-2 text-[24px] font-medium tracking-[-0.02em] text-white">Ajukan Akses Semua Materi</h1>
+            <p class="mt-1.5 text-[13px] leading-relaxed text-zinc-400">Akun <span class="text-zinc-200">${escapeHtml(member.email)}</span> sudah masuk. Lengkapi data berikut agar admin bisa memverifikasi akses membermu.</p>
 
-              <div class="mt-7 flex flex-wrap gap-3">
-                <a href="materi.html" class="rounded-full bg-white px-5 py-2.5 text-[13px] font-medium text-black hover:bg-zinc-200">${isOk ? 'Buka Materi Video →' : 'Lihat Pratinjau Materi'}</a>
-                ${isOk ? `<a href="${escapeHtml(store.config.vipTelegramUrl)}" target="_blank" rel="noopener" class="rounded-full border hairline-strong px-5 py-2.5 text-[13px] text-zinc-200 hover:bg-white/[0.06]">Masuk Grup VIP</a>` : `<a href="admin.html" class="rounded-full border hairline-strong px-5 py-2.5 text-[13px] text-zinc-200 hover:bg-white/[0.06]">Uji Unlock di Admin</a>`}
-                <button onclick="logout()" class="rounded-full border hairline px-4 py-2.5 text-[13px] text-zinc-500 hover:text-white">Keluar</button>
+            <form onsubmit="submitMemberApplication(event)" class="mt-6 space-y-4">
+              <div>
+                <label class="mb-1.5 block text-[11px] uppercase tracking-[0.14em] text-zinc-500">Nama Lengkap</label>
+                <input id="m-name" required value="${escapeHtml(member.name || '')}" placeholder="Nama lengkap" class="w-full rounded-xl border border-white/10 bg-black/50 px-4 py-3 text-[14px] text-white placeholder-zinc-600 outline-none transition focus:border-white/35" />
               </div>
+              <div>
+                <label class="mb-1.5 block text-[11px] uppercase tracking-[0.14em] text-zinc-500">Kode / ID Akun</label>
+                <input id="m-code" required placeholder="Contoh: DZ-928371" class="w-full rounded-xl border border-white/10 bg-black/50 px-4 py-3 text-[14px] text-white placeholder-zinc-600 outline-none transition focus:border-white/35" />
+              </div>
+              <button type="submit" class="mt-2 w-full rounded-full bg-white py-3 text-[13px] font-medium text-black transition hover:bg-zinc-200">Kirim Pengajuan Member</button>
+            </form>
+
+            <div class="mt-5 flex items-center justify-between border-t border-white/10 pt-4 text-[12px]">
+              <a href="materi.html" class="text-zinc-400 transition hover:text-white">Nanti saja, lihat materi gratis</a>
+              <button type="button" onclick="logout()" class="text-zinc-500 transition hover:text-white">Keluar</button>
             </div>
+          `;
+          return;
+        }
 
-            <div class="rounded-2xl border hairline bg-elevated p-7 md:col-span-5">
-              <p class="text-[11px] uppercase tracking-[0.14em] text-zinc-500">Catatan Demo Iterasi 1</p>
-              <p class="mt-3 text-[14px] leading-relaxed text-zinc-400">Status akun ini tersimpan langsung di <span class="text-white">localStorage</span> browser sehingga seluruh alur <strong class="text-white">Daftar → Pending → Admin Unlock → Materi Terbuka</strong> bisa dites nyata dari HP tanpa menunggu backend live.</p>
+        // 1b. Member submitted (Pending) or Unlocked
+        document.title = isUnlocked ? 'Member Aktif - DZEARD' : 'Status Pengajuan - DZEARD';
+        const dotColor = isUnlocked ? 'bg-[#22C55E]' : 'bg-[#EAB308]';
+        const statusText = isUnlocked ? 'Member Aktif' : 'Menunggu Verifikasi Admin';
+        const statusColor = isUnlocked ? 'text-[#22C55E]' : 'text-[#EAB308]';
+
+        card.innerHTML = `
+          <div class="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.14em] ${statusColor}">
+            <span class="h-1.5 w-1.5 rounded-full ${dotColor}"></span>
+            <span>${statusText}</span>
+          </div>
+          <h1 class="mt-3 text-[24px] font-medium tracking-[-0.02em] text-white">${escapeHtml(member.name)}</h1>
+          <p class="mt-1 text-[13px] text-zinc-400">${escapeHtml(member.email)}</p>
+
+          <div class="mt-6 space-y-2.5 border-y border-white/10 py-4 text-[13px]">
+            <div class="flex justify-between">
+              <span class="text-zinc-500">Kode Member</span>
+              <span class="font-medium text-zinc-200">${escapeHtml(member.memberCode || member.brokerUid || '-')}</span>
             </div>
-          </div>`;
+            <div class="flex justify-between">
+              <span class="text-zinc-500">Tanggal Pengajuan</span>
+              <span class="text-zinc-300">${escapeHtml(member.submittedAt || '-')}</span>
+            </div>
+          </div>
+
+          <div class="mt-6 flex flex-col gap-2.5">
+            <a href="materi.html" class="w-full rounded-full bg-white py-3 text-center text-[13px] font-medium text-black transition hover:bg-zinc-200">${isUnlocked ? 'Buka Semua Kelas' : 'Buka Materi Gratis'}</a>
+            ${isUnlocked
+              ? `<a href="${escapeHtml(store.config.vipTelegramUrl)}" target="_blank" rel="noopener" class="w-full rounded-full border border-white/15 py-2.5 text-center text-[13px] text-zinc-200 transition hover:border-white/35 hover:text-white">Masuk Grup VIP</a>`
+              : `<a href="admin.html" class="w-full rounded-full border border-white/15 py-2.5 text-center text-[13px] text-zinc-300 transition hover:border-white/35 hover:text-white">Uji Unlock di Admin</a>`
+            }
+          </div>
+
+          <div class="mt-5 text-center">
+            <button type="button" onclick="logout()" class="text-[12px] text-zinc-500 transition hover:text-white">Keluar dari akun</button>
+          </div>
+        `;
         return;
       }
 
-      area.innerHTML = `
-        <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          <form onsubmit="submitRequest(event)" class="rounded-2xl border hairline-strong bg-surface p-7 lg:col-span-7">
-            <h2 class="text-[20px] font-medium tracking-[-0.02em] text-white">Akses Semua Materi</h2>
-            <p class="mt-1.5 text-[13px] text-zinc-400">Isi data berikut agar tim admin dapat mengaktifkan akses penuh seluruh modul Dzeard untuk akunmu.</p>
+      // Case 2: Login / Register view (clean, no member form yet)
+      document.title = authMode === 'login' ? 'Masuk - DZEARD' : 'Daftar - DZEARD';
+      const isLogin = authMode === 'login';
 
-            <div class="mt-6 space-y-4">
-              <div>
-                <label class="mb-1.5 block text-[11px] uppercase tracking-[0.14em] text-zinc-500">Nama Lengkap</label>
-                <input id="f-name" required placeholder="Contoh: Dimas Saputra" class="w-full rounded-xl border hairline bg-obsidian px-4 py-3 text-[14px] text-white outline-none focus:border-white/40" />
-              </div>
-              <div>
-                <label class="mb-1.5 block text-[11px] uppercase tracking-[0.14em] text-zinc-500">Email</label>
-                <input id="f-email" type="email" required placeholder="nama@email.com" class="w-full rounded-xl border hairline bg-obsidian px-4 py-3 text-[14px] text-white outline-none focus:border-white/40" />
-              </div>
-              <div>
-                <label class="mb-1.5 block text-[11px] uppercase tracking-[0.14em] text-zinc-500">ID / Kode Akun</label>
-                <input id="f-uid" required placeholder="Contoh: DZ-928371" class="w-full rounded-xl border hairline bg-obsidian px-4 py-3 text-[14px] text-white outline-none focus:border-white/40 tabular" />
-              </div>
+      card.innerHTML = `
+        <div class="grid grid-cols-2 rounded-xl border border-white/10 bg-black/40 p-1 text-[13px]">
+          <button type="button" onclick="setAuthMode('login')" class="rounded-lg py-2 font-medium transition ${isLogin ? 'bg-white text-black' : 'text-zinc-400 hover:text-white'}">Masuk</button>
+          <button type="button" onclick="setAuthMode('register')" class="rounded-lg py-2 font-medium transition ${!isLogin ? 'bg-white text-black' : 'text-zinc-400 hover:text-white'}">Daftar</button>
+        </div>
+
+        <h1 class="mt-6 text-[24px] font-medium tracking-[-0.02em] text-white">${isLogin ? 'Selamat datang kembali.' : 'Buat akun baru.'}</h1>
+        <p class="mt-1.5 text-[13px] text-zinc-400">${isLogin ? 'Masuk untuk melanjutkan progres kelas dan status member.' : 'Setelah daftar, kamu bisa mengajukan akses penuh member.'}</p>
+
+        <form onsubmit="${isLogin ? 'handleLogin(event)' : 'handleRegister(event)'}" class="mt-6 space-y-4">
+          ${!isLogin ? `
+            <div>
+              <label class="mb-1.5 block text-[11px] uppercase tracking-[0.14em] text-zinc-500">Nama Lengkap</label>
+              <input id="a-name" required placeholder="Contoh: Dimas Saputra" class="w-full rounded-xl border border-white/10 bg-black/50 px-4 py-3 text-[14px] text-white placeholder-zinc-600 outline-none transition focus:border-white/35" />
             </div>
-
-            <button type="submit" class="mt-7 w-full rounded-full bg-white py-3 text-[14px] font-medium text-black transition hover:bg-zinc-200">Aktifkan Akses Semua Materi</button>
-          </form>
-
-          <div class="space-y-4 lg:col-span-5">
-            <div class="rounded-2xl border hairline bg-surface p-6">
-              <p class="text-[11px] uppercase tracking-[0.14em] text-zinc-500">Belum Punya Akun?</p>
-              <p class="mt-2 text-[14px] leading-relaxed text-zinc-400">Daftar melalui tautan resmi Dzeard terlebih dahulu, lalu kembali ke halaman ini untuk membuka akses semua materi.</p>
-              <a href="${escapeHtml(store.config.partnerUrl)}" target="_blank" rel="noopener" class="mt-4 inline-flex w-full items-center justify-center rounded-full border hairline-strong py-2.5 text-[13px] text-white hover:bg-white/[0.06]">Daftar Akun Resmi &rarr;</a>
-            </div>
-
-            <div class="rounded-2xl border hairline bg-elevated p-6">
-              <p class="text-[11px] uppercase tracking-[0.14em] text-zinc-500">Uji Cepat Akun Demo</p>
-              <p class="mt-2 text-[13px] text-zinc-400">Langsung masuk sebagai salah satu member seed untuk mengetes tampilan terkunci vs terbuka:</p>
-              <div class="mt-4 flex flex-col gap-2">
-                <button onclick="quickLogin('raka@example.com')" class="rounded-xl border hairline-strong bg-white px-4 py-2.5 text-left text-[13px] font-medium text-black">Masuk sebagai Raka (UNLOCKED)</button>
-                <button onclick="quickLogin('nadia@example.com')" class="rounded-xl border hairline bg-obsidian px-4 py-2.5 text-left text-[13px] text-zinc-300 hover:border-white/25">Masuk sebagai Nadia (PENDING)</button>
-              </div>
-            </div>
+          ` : ''}
+          <div>
+            <label class="mb-1.5 block text-[11px] uppercase tracking-[0.14em] text-zinc-500">Email</label>
+            <input id="a-email" type="email" required placeholder="nama@email.com" class="w-full rounded-xl border border-white/10 bg-black/50 px-4 py-3 text-[14px] text-white placeholder-zinc-600 outline-none transition focus:border-white/35" />
           </div>
-        </div>`;
+          <div>
+            <label class="mb-1.5 block text-[11px] uppercase tracking-[0.14em] text-zinc-500">Password</label>
+            <input id="a-pass" type="password" required minlength="6" placeholder="Minimal 6 karakter" class="w-full rounded-xl border border-white/10 bg-black/50 px-4 py-3 text-[14px] text-white placeholder-zinc-600 outline-none transition focus:border-white/35" />
+          </div>
+          <button type="submit" class="mt-2 w-full rounded-full bg-white py-3 text-[13px] font-medium text-black transition hover:bg-zinc-200">${isLogin ? 'Masuk' : 'Daftar Akun'}</button>
+        </form>
+
+        <div class="mt-6 border-t border-white/10 pt-5">
+          <p class="text-center text-[11px] uppercase tracking-[0.14em] text-zinc-500">Uji Cepat Demo</p>
+          <div class="mt-3 grid grid-cols-2 gap-2.5">
+            <button type="button" onclick="quickLogin('raka@example.com')" class="rounded-xl border border-white/15 bg-black/40 px-3 py-2 text-[12px] text-zinc-200 transition hover:border-white/35">Raka (Aktif)</button>
+            <button type="button" onclick="quickLogin('nadia@example.com')" class="rounded-xl border border-white/10 bg-black/30 px-3 py-2 text-[12px] text-zinc-400 transition hover:border-white/25 hover:text-zinc-200">Nadia (Pending)</button>
+          </div>
+        </div>
+      `;
     }
 
-    function submitRequest(e) {
+    function handleLogin(e) {
       e.preventDefault();
       const store = loadStore();
-      const name = document.getElementById('f-name').value.trim();
-      const email = document.getElementById('f-email').value.trim().toLowerCase();
-      const memberCode = document.getElementById('f-uid').value.trim();
-
+      const email = document.getElementById('a-email').value.trim().toLowerCase();
       let existing = store.members.find((m) => m.email.toLowerCase() === email);
-      if (existing) {
-        existing.name = name;
-        existing.memberCode = memberCode;
-        existing.status = 'PENDING';
-      } else {
+      if (!existing) {
+        existing = {
+          id: 'm-' + Date.now(),
+          name: email.split('@')[0],
+          email,
+          memberCode: '',
+          status: 'REGISTERED',
+          submittedAt: new Date().toISOString().slice(0, 10),
+        };
+        store.members.unshift(existing);
+      }
+      store.session.loggedInEmail = email;
+      saveStore(store);
+      showToast('Berhasil masuk.');
+      renderAuth();
+    }
+
+    function handleRegister(e) {
+      e.preventDefault();
+      const store = loadStore();
+      const name = document.getElementById('a-name').value.trim();
+      const email = document.getElementById('a-email').value.trim().toLowerCase();
+      let existing = store.members.find((m) => m.email.toLowerCase() === email);
+      if (!existing) {
         store.members.unshift({
           id: 'm-' + Date.now(),
           name,
           email,
-          memberCode,
-          status: 'PENDING',
+          memberCode: '',
+          status: 'REGISTERED',
           submittedAt: new Date().toISOString().slice(0, 10),
         });
+      } else {
+        existing.name = name;
       }
       store.session.loggedInEmail = email;
       saveStore(store);
-      showToast('Pengajuan terkirim! Cek status di Admin.');
-      renderHeader('akses');
-      renderArea();
+      showToast('Akun dibuat. Lanjutkan pengajuan member.');
+      renderAuth();
+    }
+
+    function submitMemberApplication(e) {
+      e.preventDefault();
+      const store = loadStore();
+      const member = getCurrentMember(store);
+      if (!member) return;
+      member.name = document.getElementById('m-name').value.trim();
+      member.memberCode = document.getElementById('m-code').value.trim();
+      member.status = 'PENDING';
+      member.submittedAt = new Date().toISOString().slice(0, 10);
+      saveStore(store);
+      showToast('Pengajuan member terkirim.');
+      renderAuth();
     }
 
     function quickLogin(email) {
       const store = loadStore();
       store.session.loggedInEmail = email;
       saveStore(store);
-      renderHeader('akses');
-      renderArea();
-      showToast('Berhasil masuk ke akun demo.');
+      showToast('Masuk sebagai akun demo.');
+      renderAuth();
     }
 
     function logout() {
       const store = loadStore();
       store.session.loggedInEmail = null;
       saveStore(store);
-      renderHeader('akses');
-      renderArea();
+      authMode = 'login';
+      renderAuth();
     }
 
-    renderArea();
+    renderAuth();
   </script>
 </body>
 </html>
