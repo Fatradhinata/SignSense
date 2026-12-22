@@ -31,13 +31,12 @@
         <p class="text-[12px] uppercase tracking-[0.18em] text-zinc-500">Kalender Ekonomi · 22 Des 2026 - 10 Jan 2027</p>
         <h1 class="mt-2.5 text-[34px] font-medium tracking-[-0.035em] text-white md:text-[48px]">News &amp; Jadwal Makro.</h1>
         <p class="mt-2.5 max-w-xl text-[14px] leading-relaxed text-zinc-400 md:text-[15px]">
-          Pantau jadwal rilis NFP, Core PCE, FOMC Minutes, dan data penting dunia dalam waktu WIB (UTC+7). Actual <span class="text-[#22C55E]">hijau</span> berarti positif untuk USD/mata uang terkait, <span class="text-[#EF4444]">merah</span> berarti negatif.
+          Pantau jadwal rilis NFP, Core PCE, FOMC Minutes, dan data penting dunia dalam waktu WIB (UTC+7).
         </p>
       </div>
 
       <div class="flex flex-wrap items-center gap-3">
-        <span id="feed-status" class="inline-flex items-center gap-2 rounded-full border hairline bg-surface px-3.5 py-1.5 text-[12px] text-zinc-400">
-          <span class="h-1.5 w-1.5 rounded-full bg-zinc-500"></span>
+        <span id="feed-status" class="rounded-full border hairline bg-surface px-3.5 py-1.5 text-[12px] text-zinc-400">
           Memuat jadwal...
         </span>
         <button onclick="fetchCalendar(true)" class="rounded-full border hairline-strong bg-white/[0.04] px-4 py-1.5 text-[12px] font-medium text-white transition hover:bg-white hover:text-black">
@@ -46,27 +45,19 @@
       </div>
     </div>
 
-    <!-- Filters -->
+    <!-- Monochrome Filters -->
     <div class="mt-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
       <div class="flex gap-2 overflow-x-auto pb-1 no-scrollbar" id="impact-filters"></div>
       <div class="flex gap-2 overflow-x-auto pb-1 no-scrollbar" id="ccy-filters"></div>
     </div>
 
-    <!-- Impact Color Legend -->
-    <div class="mt-4 flex flex-wrap items-center gap-5 text-[12px] text-zinc-400">
-      <span class="inline-flex items-center gap-2"><span class="h-2.5 w-2.5 rounded-sm bg-[#EF4444]"></span>High Impact</span>
-      <span class="inline-flex items-center gap-2"><span class="h-2.5 w-2.5 rounded-sm bg-[#F97316]"></span>Medium Impact</span>
-      <span class="inline-flex items-center gap-2"><span class="h-2.5 w-2.5 rounded-sm bg-[#EAB308]"></span>Low Impact</span>
-      <span class="inline-flex items-center gap-2 text-zinc-500">Actual: <span class="text-[#22C55E]">Menguntungkan USD</span> / <span class="text-[#EF4444]">Merugikan USD</span></span>
-    </div>
-
-    <!-- Highlight Summary Strip -->
+    <!-- Monochrome Summary Strip -->
     <div id="news-summary" class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4"></div>
 
     <!-- Calendar Table Container -->
     <div id="calendar-wrap" class="mt-8 space-y-8"></div>
 
-    <!-- Vertical Load More (Forex Factory Next Style) -->
+    <!-- Vertical Load More -->
     <div id="load-more-wrap" class="mt-10 hidden flex-col items-center gap-3 text-center">
       <button id="load-more-btn" onclick="loadMoreDays()" class="inline-flex items-center gap-2.5 rounded-full border hairline-strong bg-[#0e0e10] px-7 py-3 text-[13px] font-medium text-white transition hover:border-white/40 hover:bg-white hover:text-black">
         <span>Muat jadwal berikutnya</span>
@@ -97,12 +88,11 @@
     renderHeader('news');
     renderFooter();
 
-    const CACHE_KEY = 'dzeard_ff_calendar_cache_v2';
-    const CACHE_TTL_MS = 30 * 60 * 1000; // 30 minutes
+    const CACHE_KEY = 'dzeard_ff_calendar_cache_v3';
+    const CACHE_TTL_MS = 30 * 60 * 1000;
     const DIRECT_FEED = 'https://nfs.faireconomy.media/ff_calendar_thisweek.json';
     const DAYS_PER_BATCH = 3;
 
-    // Extended schedule from 22 Des 2026 through 10 Jan 2027 (includes live + upcoming projection)
     const EXTENDED_EVENTS = [
       // Tue, 22 Des 2026
       { title: 'Core Durable Goods Orders m/m', country: 'USD', date: '2026-12-22T13:30:00Z', impact: 'Medium', forecast: '0.3%', previous: '0.4%', actual: '0.5%', usdEffect: 'good' },
@@ -118,7 +108,7 @@
       { title: 'German GfK Consumer Climate', country: 'EUR', date: '2026-12-24T07:00:00Z', impact: 'Medium', forecast: '-22.5', previous: '-23.3', actual: '-21.8', usdEffect: 'bad' },
       { title: 'Revised UoM Consumer Sentiment', country: 'USD', date: '2026-12-24T15:00:00Z', impact: 'Medium', forecast: '74.0', previous: '74.0', actual: '', usdEffect: 'neutral' },
 
-      // Fri, 26 Des 2026 (next batch)
+      // Fri, 26 Des 2026
       { title: 'Core PCE Price Index m/m', country: 'USD', date: '2026-12-26T13:30:00Z', impact: 'High', forecast: '0.2%', previous: '0.3%', actual: '', usdEffect: 'neutral' },
       { title: 'Personal Income m/m', country: 'USD', date: '2026-12-26T13:30:00Z', impact: 'Medium', forecast: '0.4%', previous: '0.6%', actual: '', usdEffect: 'neutral' },
       { title: 'Pending Home Sales m/m', country: 'USD', date: '2026-12-26T15:00:00Z', impact: 'Low', forecast: '0.8%', previous: '2.0%', actual: '', usdEffect: 'neutral' },
@@ -158,7 +148,7 @@
       { title: 'UK Construction PMI', country: 'GBP', date: '2027-01-07T09:30:00Z', impact: 'Medium', forecast: '54.3', previous: '55.2', actual: '', usdEffect: 'neutral' },
       { title: 'BOJ Household Spending y/y', country: 'JPY', date: '2027-01-07T23:30:00Z', impact: 'Low', forecast: '-0.6%', previous: '-1.3%', actual: '', usdEffect: 'neutral' },
 
-      // Fri, 8 Jan 2027 (NFP Week!)
+      // Fri, 8 Jan 2027
       { title: 'Average Hourly Earnings m/m', country: 'USD', date: '2027-01-08T13:30:00Z', impact: 'High', forecast: '0.3%', previous: '0.4%', actual: '', usdEffect: 'neutral' },
       { title: 'Non-Farm Employment Change (NFP)', country: 'USD', date: '2027-01-08T13:30:00Z', impact: 'High', forecast: '164K', previous: '227K', actual: '', usdEffect: 'neutral' },
       { title: 'Unemployment Rate', country: 'USD', date: '2027-01-08T13:30:00Z', impact: 'High', forecast: '4.2%', previous: '4.2%', actual: '', usdEffect: 'neutral' },
@@ -173,10 +163,9 @@
     let filterCcy = 'Semua';
     let visibleDays = DAYS_PER_BATCH;
 
-    function setStatus(label, isLive) {
+    function setStatus(label) {
       const el = document.getElementById('feed-status');
-      if (!el) return;
-      el.innerHTML = `<span class="h-1.5 w-1.5 rounded-full ${isLive ? 'bg-[#22C55E]' : 'bg-zinc-400'}"></span>${escapeHtml(label)}`;
+      if (el) el.textContent = label;
     }
 
     function parseNum(str) {
@@ -186,7 +175,6 @@
       return isNaN(v) ? null : v;
     }
 
-    // Determine whether Actual benefits USD (green) or hurts USD (red)
     function getActualTone(ev) {
       if (!ev.actual || ev.actual === '-') return 'empty';
       if (ev.usdEffect === 'good') return 'good';
@@ -201,21 +189,16 @@
       const currencyBetter = lowerIsBetter ? act < fc : act > fc;
 
       if (ev.country === 'USD') return currencyBetter ? 'good' : 'bad';
-      // Non-USD stronger data tends to weaken USD slightly
       return currencyBetter ? 'bad' : 'good';
     }
 
     function renderFilterButtons() {
       const impacts = ['Semua', 'High', 'Medium', 'Low'];
-      document.getElementById('impact-filters').innerHTML = impacts.map((imp) => {
-        const dotColor = imp === 'High' ? 'bg-[#EF4444]' : imp === 'Medium' ? 'bg-[#F97316]' : imp === 'Low' ? 'bg-[#EAB308]' : '';
-        const dot = dotColor ? `<span class="inline-block h-2 w-2 rounded-full ${dotColor}"></span>` : '';
-        return `
-          <button onclick="setImpact('${imp}')" class="inline-flex shrink-0 items-center gap-2 rounded-full border px-4 py-1.5 text-[12px] transition ${
-            filterImpact === imp ? 'border-white bg-white font-medium text-black' : 'hairline bg-surface text-zinc-400 hover:border-white/25 hover:text-white'
-          }">${dot}${imp === 'Semua' ? 'Semua Impact' : imp}</button>
-        `;
-      }).join('');
+      document.getElementById('impact-filters').innerHTML = impacts.map((imp) => `
+        <button onclick="setImpact('${imp}')" class="shrink-0 rounded-full border px-4 py-1.5 text-[12px] transition ${
+          filterImpact === imp ? 'border-white bg-white font-medium text-black' : 'hairline bg-surface text-zinc-400 hover:border-white/25 hover:text-white'
+        }">${imp === 'Semua' ? 'Semua Impact' : imp}</button>
+      `).join('');
 
       const ccys = ['Semua', 'USD', 'EUR', 'GBP', 'JPY'];
       document.getElementById('ccy-filters').innerHTML = ccys.map((c) => `
@@ -228,14 +211,11 @@
     function setImpact(v) { filterImpact = v; visibleDays = DAYS_PER_BATCH; renderFilterButtons(); renderCalendar(); }
     function setCcy(v) { filterCcy = v; visibleDays = DAYS_PER_BATCH; renderFilterButtons(); renderCalendar(); }
 
-    function impactBadge(level) {
-      if (level === 'High') {
-        return `<span class="inline-flex items-center gap-1.5 rounded-full border border-[#EF4444]/35 bg-[#EF4444]/12 px-2.5 py-1 text-[11px] font-medium text-[#F87171]"><span class="h-1.5 w-1.5 rounded-full bg-[#EF4444]"></span>High</span>`;
-      }
-      if (level === 'Medium') {
-        return `<span class="inline-flex items-center gap-1.5 rounded-full border border-[#F97316]/35 bg-[#F97316]/12 px-2.5 py-1 text-[11px] font-medium text-[#FB923C]"><span class="h-1.5 w-1.5 rounded-full bg-[#F97316]"></span>Medium</span>`;
-      }
-      return `<span class="inline-flex items-center gap-1.5 rounded-full border border-[#EAB308]/35 bg-[#EAB308]/12 px-2.5 py-1 text-[11px] font-medium text-[#FACC15]"><span class="h-1.5 w-1.5 rounded-full bg-[#EAB308]"></span>Low</span>`;
+    // Clean flat typography only (zero badge, zero pill, zero dot)
+    function impactCell(level) {
+      if (level === 'High') return `<span class="font-medium text-[#EF4444]">High</span>`;
+      if (level === 'Medium') return `<span class="font-medium text-[#F97316]">Medium</span>`;
+      return `<span class="font-medium text-[#EAB308]">Low</span>`;
     }
 
     function actualCell(ev) {
@@ -275,9 +255,9 @@
       const usd = items.filter((x) => x.country === 'USD').length;
       document.getElementById('news-summary').innerHTML = `
         <div class="rounded-2xl border hairline bg-surface p-4"><p class="text-[11px] uppercase tracking-[0.12em] text-zinc-500">Total Event</p><p class="mt-1.5 text-[24px] font-medium text-white tabular">${items.length}</p></div>
-        <div class="rounded-2xl border hairline bg-surface p-4"><p class="text-[11px] uppercase tracking-[0.12em] text-[#F87171]">High Impact</p><p class="mt-1.5 text-[24px] font-medium text-[#EF4444] tabular">${high}</p></div>
-        <div class="rounded-2xl border hairline bg-surface p-4"><p class="text-[11px] uppercase tracking-[0.12em] text-[#FB923C]">Medium Impact</p><p class="mt-1.5 text-[24px] font-medium text-[#F97316] tabular">${med}</p></div>
-        <div class="rounded-2xl border hairline bg-surface p-4"><p class="text-[11px] uppercase tracking-[0.12em] text-zinc-500">Fokus USD</p><p class="mt-1.5 text-[24px] font-medium text-white tabular">${usd}</p></div>
+        <div class="rounded-2xl border hairline bg-surface p-4"><p class="text-[11px] uppercase tracking-[0.12em] text-zinc-500">High Impact</p><p class="mt-1.5 text-[24px] font-medium text-white tabular">${high}</p></div>
+        <div class="rounded-2xl border hairline bg-surface p-4"><p class="text-[11px] uppercase tracking-[0.12em] text-zinc-500">Medium Impact</p><p class="mt-1.5 text-[24px] font-medium text-zinc-300 tabular">${med}</p></div>
+        <div class="rounded-2xl border hairline bg-surface p-4"><p class="text-[11px] uppercase tracking-[0.12em] text-zinc-500">Fokus USD</p><p class="mt-1.5 text-[24px] font-medium text-zinc-300 tabular">${usd}</p></div>
       `;
     }
 
@@ -319,12 +299,12 @@
           <h2 class="mb-3 text-[13px] font-medium uppercase tracking-[0.14em] text-zinc-400">${escapeHtml(dayLabel)}</h2>
           <div class="overflow-hidden rounded-2xl border hairline bg-surface">
             <div class="overflow-x-auto">
-              <table class="w-full min-w-[680px] text-left text-[13px]">
+              <table class="w-full min-w-[660px] text-left text-[13px]">
                 <thead class="border-b hairline text-[11px] uppercase tracking-[0.12em] text-zinc-500">
                   <tr>
                     <th class="px-5 py-3.5 w-28">Waktu</th>
                     <th class="px-4 py-3.5 w-20">Pair</th>
-                    <th class="px-4 py-3.5 w-28">Impact</th>
+                    <th class="px-4 py-3.5 w-24">Impact</th>
                     <th class="px-4 py-3.5">Agenda Ekonomi</th>
                     <th class="px-4 py-3.5 text-right w-24">Actual</th>
                     <th class="px-4 py-3.5 text-right w-24">Forecast</th>
@@ -336,7 +316,7 @@
                     <tr class="transition hover:bg-white/[0.025]">
                       <td class="px-5 py-4 text-zinc-400 tabular">${escapeHtml(formatWibTime(ev.date))}</td>
                       <td class="px-4 py-4 font-medium text-white">${escapeHtml(ev.country)}</td>
-                      <td class="px-4 py-4">${impactBadge(ev.impact)}</td>
+                      <td class="px-4 py-4">${impactCell(ev.impact)}</td>
                       <td class="px-4 py-4 text-zinc-200 font-medium">${escapeHtml(ev.title)}</td>
                       <td class="px-4 py-4 text-right">${actualCell(ev)}</td>
                       <td class="px-4 py-4 text-right text-zinc-400 tabular">${escapeHtml(ev.forecast || '-')}</td>
@@ -366,7 +346,6 @@
     }
 
     function mergeWithExtended(liveItems) {
-      // Combine live weekly JSON items with upcoming dates through 10 Jan 2027
       const map = new Map();
       EXTENDED_EVENTS.forEach((ev) => map.set(ev.date.slice(0, 10) + '|' + ev.title.toLowerCase(), ev));
       if (Array.isArray(liveItems)) {
@@ -385,7 +364,7 @@
             const cached = JSON.parse(cachedRaw);
             if (Date.now() - cached.savedAt < CACHE_TTL_MS && Array.isArray(cached.items) && cached.items.length) {
               allEvents = cached.items;
-              setStatus(cached.live ? 'Feed Live + Jadwal s/d 10 Jan' : 'Jadwal s/d 10 Jan 2027', cached.live);
+              setStatus(cached.live ? 'Feed Live + Jadwal s/d 10 Jan' : 'Jadwal s/d 10 Jan 2027');
               renderCalendar();
               return;
             }
@@ -393,7 +372,7 @@
         } catch (e) {}
       }
 
-      setStatus('Mengambil feed mingguan...', false);
+      setStatus('Mengambil feed...');
       try {
         const res = await fetch(DIRECT_FEED, { cache: 'no-store' });
         if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -401,11 +380,11 @@
         if (!Array.isArray(data) || !data.length) throw new Error('Empty feed');
         allEvents = mergeWithExtended(data);
         localStorage.setItem(CACHE_KEY, JSON.stringify({ savedAt: Date.now(), live: true, items: allEvents }));
-        setStatus('Feed Live + Jadwal s/d 10 Jan', true);
+        setStatus('Feed Live + Jadwal s/d 10 Jan');
       } catch (e) {
         allEvents = EXTENDED_EVENTS;
         localStorage.setItem(CACHE_KEY, JSON.stringify({ savedAt: Date.now(), live: false, items: EXTENDED_EVENTS }));
-        setStatus('Jadwal s/d 10 Jan 2027 (Preview)', false);
+        setStatus('Jadwal s/d 10 Jan 2027');
       }
       renderCalendar();
     }
