@@ -23,30 +23,29 @@ function renderHeader(activePage) {
   const el = document.getElementById('site-header');
   if (!el) return;
   el.innerHTML = `
-    <header class="fixed inset-x-0 top-0 z-50 px-4 pt-3.5 pb-2 pointer-events-none">
-      <div class="nav-pill-shell pointer-events-auto mx-auto flex h-12 max-w-fit items-center gap-4 rounded-2xl border hairline-strong bg-[#0a0a0a]/88 px-4 shadow-2xl backdrop-blur-xl sm:gap-6 sm:px-5">
-        <canvas id="nav-silk-canvas" aria-hidden="true" class="silk-nav-canvas"></canvas>
-        <a href="index.html" class="relative z-10 flex items-center text-[13px] font-semibold tracking-[0.22em] text-white sm:text-[14px]">
+    <header id="top-nav" class="nav-pill-shell fixed inset-x-0 top-0 z-50 w-full border-b border-transparent bg-transparent transition-all duration-300">
+      <canvas id="nav-silk-canvas" aria-hidden="true" class="silk-nav-canvas"></canvas>
+      <div class="relative z-10 mx-auto flex h-14 max-w-7xl items-center justify-between px-5 md:h-16 md:px-8">
+        <a href="index.html" class="flex items-center text-[14px] font-semibold tracking-[0.22em] text-white">
           <span>DZEARD</span>
         </a>
 
-        <button id="mobile-menu-btn" aria-label="Menu" class="relative z-10 inline-flex h-8 w-8 items-center justify-center rounded-lg text-zinc-300 hover:bg-white/[0.06] md:hidden">
-          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-        </button>
-
-        <nav class="relative z-10 hidden items-center gap-5 text-[13px] md:flex">
+        <nav class="hidden items-center gap-7 text-[13px] md:flex">
           ${desktopLinks}
         </nav>
 
-        <div class="relative z-10 flex items-center gap-3 pl-1 sm:pl-2">
-          <a href="akses.html" class="text-[13px] text-zinc-300 transition hover:text-white">${member ? (member.status === 'UNLOCKED' ? 'Verified' : 'Pending') : 'Masuk'}</a>
-          <a href="akses.html" class="rounded-xl border border-white/25 bg-black/80 px-3.5 py-1.5 text-[13px] font-medium text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06)] transition hover:border-white/50 hover:bg-white hover:text-black">
+        <div class="flex items-center gap-3">
+          <a href="akses.html" class="hidden text-[13px] text-zinc-300 transition hover:text-white sm:inline-flex">${member ? (member.status === 'UNLOCKED' ? 'Verified' : 'Pending') : 'Masuk'}</a>
+          <a href="akses.html" class="rounded-xl border border-white/25 bg-black/75 px-4 py-1.5 text-[13px] font-medium text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06)] transition hover:border-white/50 hover:bg-white hover:text-black">
             ${member ? 'Akun' : 'Gabung'}
           </a>
+          <button id="mobile-menu-btn" aria-label="Menu" class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-zinc-300 hover:bg-white/[0.08] md:hidden">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          </button>
         </div>
       </div>
 
-      <div id="mobile-menu" class="pointer-events-auto mx-auto mt-2 hidden max-w-xs rounded-2xl border hairline-strong bg-[#0b0b0b]/95 px-5 pb-4 pt-1 backdrop-blur-xl md:hidden">
+      <div id="mobile-menu" class="relative z-10 hidden border-t hairline bg-[#080808]/95 px-5 pb-4 pt-1 backdrop-blur-xl md:hidden">
         ${mobileLinks}
         <a href="index.html#ekosistem" class="block border-b hairline py-3.5 text-[15px] text-zinc-500">Funded (Segera)</a>
         <a href="index.html#ekosistem" class="block py-3.5 text-[15px] text-zinc-500">Turnamen (Segera)</a>
