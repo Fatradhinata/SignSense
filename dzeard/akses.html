@@ -51,7 +51,7 @@
 
   <main class="relative z-10 flex min-h-[100svh] flex-col items-center justify-center px-5 py-16">
     <a href="index.html" class="mb-7 text-[15px] font-semibold tracking-[0.26em] text-white">DZEARD</a>
-    <div id="auth-card" class="w-full max-w-[420px] rounded-2xl border border-white/15 bg-[#0C0C0C]/80 p-7 shadow-2xl backdrop-blur-2xl md:p-8"></div>
+    <div id="auth-card" class="w-full max-w-[400px] rounded-2xl border border-white/15 bg-[#0C0C0C]/80 p-7 shadow-2xl backdrop-blur-2xl md:p-8"></div>
   </main>
 
   <script src="assets/data.js"></script>
@@ -74,76 +74,21 @@
       const member = getCurrentMember(store);
       const card = document.getElementById('auth-card');
 
-      // Case 1: Logged in user
       if (member) {
-        const hasSubmitted = Boolean(member.memberCode || member.brokerUid);
-        const isUnlocked = member.status === 'UNLOCKED';
-
-        // 1a. Just registered -> show member application form
-        if (!isUnlocked && !hasSubmitted) {
-          document.title = 'Ajukan Akses Member - DZEARD';
-          card.innerHTML = `
-            <p class="text-[11px] uppercase tracking-[0.16em] text-zinc-500">Pengajuan Member</p>
-            <h1 class="mt-2 text-[24px] font-medium tracking-[-0.02em] text-white">Ajukan Akses Semua Materi</h1>
-            <p class="mt-1.5 text-[13px] leading-relaxed text-zinc-400">Akun <span class="text-zinc-200">${escapeHtml(member.email)}</span> sudah masuk. Lengkapi data berikut agar admin bisa memverifikasi akses membermu.</p>
-
-            <form onsubmit="submitMemberApplication(event)" class="mt-6 space-y-4">
-              <div>
-                <label class="mb-1.5 block text-[11px] uppercase tracking-[0.14em] text-zinc-500">Nama Lengkap</label>
-                <input id="m-name" required value="${escapeHtml(member.name || '')}" placeholder="Nama lengkap" class="w-full rounded-xl border border-white/10 bg-black/50 px-4 py-3 text-[14px] text-white placeholder-zinc-600 outline-none transition focus:border-white/35" />
-              </div>
-              <div>
-                <label class="mb-1.5 block text-[11px] uppercase tracking-[0.14em] text-zinc-500">Kode / ID Akun</label>
-                <input id="m-code" required placeholder="Contoh: DZ-928371" class="w-full rounded-xl border border-white/10 bg-black/50 px-4 py-3 text-[14px] text-white placeholder-zinc-600 outline-none transition focus:border-white/35" />
-              </div>
-              <button type="submit" class="mt-2 w-full rounded-full bg-white py-3 text-[13px] font-medium text-black transition hover:bg-zinc-200">Kirim Pengajuan Member</button>
-            </form>
-
-            <div class="mt-5 flex items-center justify-between border-t border-white/10 pt-4 text-[12px]">
-              <a href="materi.html" class="text-zinc-400 transition hover:text-white">Nanti saja, lihat materi gratis</a>
-              <button type="button" onclick="logout()" class="text-zinc-500 transition hover:text-white">Keluar</button>
-            </div>
-          `;
-          return;
-        }
-
-        // 1b. Member submitted (Pending) or Unlocked
-        document.title = isUnlocked ? 'Member Aktif - DZEARD' : 'Status Pengajuan - DZEARD';
-        const statusText = isUnlocked ? 'Member Aktif' : 'Menunggu Verifikasi Admin';
-        const statusColor = isUnlocked ? 'text-[#22C55E]' : 'text-[#EAB308]';
-
+        document.title = 'Akun - DZEARD';
         card.innerHTML = `
-          <p class="text-[11px] uppercase tracking-[0.14em] ${statusColor}">${statusText}</p>
-          <h1 class="mt-3 text-[24px] font-medium tracking-[-0.02em] text-white">${escapeHtml(member.name)}</h1>
+          <p class="text-[11px] uppercase tracking-[0.16em] text-zinc-500">Akun Aktif</p>
+          <h1 class="mt-2 text-[24px] font-medium tracking-[-0.02em] text-white">${escapeHtml(member.name)}</h1>
           <p class="mt-1 text-[13px] text-zinc-400">${escapeHtml(member.email)}</p>
 
-          <div class="mt-6 space-y-2.5 border-y border-white/10 py-4 text-[13px]">
-            <div class="flex justify-between">
-              <span class="text-zinc-500">Kode Member</span>
-              <span class="font-medium text-zinc-200">${escapeHtml(member.memberCode || member.brokerUid || '-')}</span>
-            </div>
-            <div class="flex justify-between">
-              <span class="text-zinc-500">Tanggal Pengajuan</span>
-              <span class="text-zinc-300">${escapeHtml(member.submittedAt || '-')}</span>
-            </div>
-          </div>
-
-          <div class="mt-6 flex flex-col gap-2.5">
-            <a href="materi.html" class="w-full rounded-full bg-white py-3 text-center text-[13px] font-medium text-black transition hover:bg-zinc-200">${isUnlocked ? 'Buka Semua Kelas' : 'Buka Materi Gratis'}</a>
-            ${isUnlocked
-              ? `<a href="${escapeHtml(store.config.vipTelegramUrl)}" target="_blank" rel="noopener" class="w-full rounded-full border border-white/15 py-2.5 text-center text-[13px] text-zinc-200 transition hover:border-white/35 hover:text-white">Masuk Grup VIP</a>`
-              : ''
-            }
-          </div>
-
-          <div class="mt-5 text-center">
-            <button type="button" onclick="logout()" class="text-[12px] text-zinc-500 transition hover:text-white">Keluar dari akun</button>
+          <div class="mt-7 flex flex-col gap-2.5">
+            <a href="materi.html" class="w-full rounded-full bg-white py-3 text-center text-[13px] font-medium text-black transition hover:bg-zinc-200">Masuk ke Kelas</a>
+            <button type="button" onclick="logout()" class="w-full rounded-full border border-white/15 py-2.5 text-center text-[13px] text-zinc-300 transition hover:border-white/35 hover:text-white">Keluar</button>
           </div>
         `;
         return;
       }
 
-      // Case 2: Login / Register view (clean, no member form yet)
       document.title = authMode === 'login' ? 'Masuk - DZEARD' : 'Daftar - DZEARD';
       const isLogin = authMode === 'login';
 
@@ -153,25 +98,25 @@
           <button type="button" onclick="setAuthMode('register')" class="rounded-lg py-2 font-medium transition ${!isLogin ? 'bg-white text-black' : 'text-zinc-400 hover:text-white'}">Daftar</button>
         </div>
 
-        <h1 class="mt-6 text-[24px] font-medium tracking-[-0.02em] text-white">${isLogin ? 'Selamat datang kembali.' : 'Buat akun baru.'}</h1>
-        <p class="mt-1.5 text-[13px] text-zinc-400">${isLogin ? 'Masuk untuk melanjutkan progres kelas dan status member.' : 'Setelah daftar, kamu bisa mengajukan akses penuh member.'}</p>
+        <h1 class="mt-6 text-[24px] font-medium tracking-[-0.02em] text-white">${isLogin ? 'Masuk ke Dzeard.' : 'Daftar akun baru.'}</h1>
+        <p class="mt-1.5 text-[13px] text-zinc-400">${isLogin ? 'Gunakan email dan password akunmu.' : 'Buat akun untuk mulai belajar.'}</p>
 
         <form onsubmit="${isLogin ? 'handleLogin(event)' : 'handleRegister(event)'}" class="mt-6 space-y-4">
           ${!isLogin ? `
             <div>
-              <label class="mb-1.5 block text-[11px] uppercase tracking-[0.14em] text-zinc-500">Nama Lengkap</label>
-              <input id="a-name" required placeholder="Contoh: Dimas Saputra" class="w-full rounded-xl border border-white/10 bg-black/50 px-4 py-3 text-[14px] text-white placeholder-zinc-600 outline-none transition focus:border-white/35" />
+              <label for="a-name" class="mb-1.5 block text-[11px] uppercase tracking-[0.14em] text-zinc-500">Nama Lengkap</label>
+              <input id="a-name" required placeholder="Nama lengkap" class="w-full rounded-xl border border-white/10 bg-black/50 px-4 py-3 text-[14px] text-white placeholder-zinc-600 outline-none transition focus:border-white/35" />
             </div>
           ` : ''}
           <div>
-            <label class="mb-1.5 block text-[11px] uppercase tracking-[0.14em] text-zinc-500">Email</label>
+            <label for="a-email" class="mb-1.5 block text-[11px] uppercase tracking-[0.14em] text-zinc-500">Email</label>
             <input id="a-email" type="email" required placeholder="nama@email.com" class="w-full rounded-xl border border-white/10 bg-black/50 px-4 py-3 text-[14px] text-white placeholder-zinc-600 outline-none transition focus:border-white/35" />
           </div>
           <div>
-            <label class="mb-1.5 block text-[11px] uppercase tracking-[0.14em] text-zinc-500">Password</label>
+            <label for="a-pass" class="mb-1.5 block text-[11px] uppercase tracking-[0.14em] text-zinc-500">Password</label>
             <input id="a-pass" type="password" required minlength="6" placeholder="Minimal 6 karakter" class="w-full rounded-xl border border-white/10 bg-black/50 px-4 py-3 text-[14px] text-white placeholder-zinc-600 outline-none transition focus:border-white/35" />
           </div>
-          <button type="submit" class="mt-2 w-full rounded-full bg-white py-3 text-[13px] font-medium text-black transition hover:bg-zinc-200">${isLogin ? 'Masuk' : 'Daftar Akun'}</button>
+          <button type="submit" class="mt-2 w-full rounded-full bg-white py-3 text-[13px] font-medium text-black transition hover:bg-zinc-200">${isLogin ? 'Masuk' : 'Daftar'}</button>
         </form>
       `;
     }
@@ -194,8 +139,7 @@
       }
       store.session.loggedInEmail = email;
       saveStore(store);
-      showToast('Berhasil masuk.');
-      renderAuth();
+      window.location.href = 'materi.html';
     }
 
     function handleRegister(e) {
@@ -218,22 +162,7 @@
       }
       store.session.loggedInEmail = email;
       saveStore(store);
-      showToast('Akun dibuat. Lanjutkan pengajuan member.');
-      renderAuth();
-    }
-
-    function submitMemberApplication(e) {
-      e.preventDefault();
-      const store = loadStore();
-      const member = getCurrentMember(store);
-      if (!member) return;
-      member.name = document.getElementById('m-name').value.trim();
-      member.memberCode = document.getElementById('m-code').value.trim();
-      member.status = 'PENDING';
-      member.submittedAt = new Date().toISOString().slice(0, 10);
-      saveStore(store);
-      showToast('Pengajuan member terkirim.');
-      renderAuth();
+      window.location.href = 'materi.html';
     }
 
     function logout() {
