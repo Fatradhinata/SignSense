@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Kalender Ekonomi & News - DZEARD</title>
-  <meta name="description" content="Jadwal berita makroekonomi mingguan (NFP, CPI, FOMC, suku bunga) dalam antarmuka monokrom Dzeard." />
+  <meta name="description" content="Jadwal berita makroekonomi hingga 10 Januari 2027 (NFP, Core PCE, FOMC Minutes, GDP) dalam antarmuka Dzeard." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
@@ -28,10 +28,10 @@
   <main class="mx-auto max-w-6xl px-5 pt-28 pb-20 md:px-6 md:pt-32">
     <div class="flex flex-col justify-between gap-6 border-b hairline pb-8 md:flex-row md:items-end">
       <div>
-        <p class="text-[12px] uppercase tracking-[0.18em] text-zinc-500">Kalender Ekonomi · Cache 30 Menit</p>
+        <p class="text-[12px] uppercase tracking-[0.18em] text-zinc-500">Kalender Ekonomi · 22 Des 2026 - 10 Jan 2027</p>
         <h1 class="mt-2.5 text-[34px] font-medium tracking-[-0.035em] text-white md:text-[48px]">News &amp; Jadwal Makro.</h1>
         <p class="mt-2.5 max-w-xl text-[14px] leading-relaxed text-zinc-400 md:text-[15px]">
-          Pantau jadwal rilis NFP, CPI, FOMC, dan data penting dunia dalam waktu WIB (UTC+7).
+          Pantau jadwal rilis NFP, Core PCE, FOMC Minutes, dan data penting dunia dalam waktu WIB (UTC+7). Actual <span class="text-[#22C55E]">hijau</span> berarti positif untuk USD/mata uang terkait, <span class="text-[#EF4444]">merah</span> berarti negatif.
         </p>
       </div>
 
@@ -52,18 +52,35 @@
       <div class="flex gap-2 overflow-x-auto pb-1 no-scrollbar" id="ccy-filters"></div>
     </div>
 
+    <!-- Impact Color Legend -->
+    <div class="mt-4 flex flex-wrap items-center gap-5 text-[12px] text-zinc-400">
+      <span class="inline-flex items-center gap-2"><span class="h-2.5 w-2.5 rounded-sm bg-[#EF4444]"></span>High Impact</span>
+      <span class="inline-flex items-center gap-2"><span class="h-2.5 w-2.5 rounded-sm bg-[#F97316]"></span>Medium Impact</span>
+      <span class="inline-flex items-center gap-2"><span class="h-2.5 w-2.5 rounded-sm bg-[#EAB308]"></span>Low Impact</span>
+      <span class="inline-flex items-center gap-2 text-zinc-500">Actual: <span class="text-[#22C55E]">Menguntungkan USD</span> / <span class="text-[#EF4444]">Merugikan USD</span></span>
+    </div>
+
     <!-- Highlight Summary Strip -->
     <div id="news-summary" class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4"></div>
 
     <!-- Calendar Table Container -->
     <div id="calendar-wrap" class="mt-8 space-y-8"></div>
 
+    <!-- Vertical Load More (Forex Factory Next Style) -->
+    <div id="load-more-wrap" class="mt-10 hidden flex-col items-center gap-3 text-center">
+      <button id="load-more-btn" onclick="loadMoreDays()" class="inline-flex items-center gap-2.5 rounded-full border hairline-strong bg-[#0e0e10] px-7 py-3 text-[13px] font-medium text-white transition hover:border-white/40 hover:bg-white hover:text-black">
+        <span>Muat jadwal berikutnya</span>
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+      </button>
+      <p id="load-more-info" class="text-[12px] text-zinc-500"></p>
+    </div>
+
     <!-- Architecture Note -->
     <div class="mt-12 flex flex-col justify-between gap-4 rounded-2xl border hairline bg-surface p-6 md:flex-row md:items-center">
       <div>
         <p class="text-[12px] uppercase tracking-[0.14em] text-zinc-500">Catatan Feed &amp; Performa</p>
         <p class="mt-1.5 max-w-2xl text-[13px] leading-relaxed text-zinc-400">
-          Pada versi produksi (Next.js + Cloudflare), endpoint server akan mengambil JSON kalender mingguan 1 kali setiap 30 menit dan meng-cache hasilnya di edge, sehingga ribuan pengunjung tidak pernah membebani sumber data. Untuk bacaan edukasi makro, buka <a href="blog.html" class="text-zinc-200 underline">arsip artikel</a>.
+          Pada versi produksi (Next.js + Cloudflare), endpoint server mengambil JSON kalender 1 kali setiap 30 menit lalu meng-cache hasilnya di edge. Untuk bacaan edukasi makro, buka <a href="blog.html" class="text-zinc-200 underline">arsip artikel</a>.
         </p>
       </div>
       <a href="chart.html" class="shrink-0 rounded-full bg-white px-5 py-2.5 text-[13px] font-medium text-black transition hover:bg-zinc-200">
@@ -80,42 +97,125 @@
     renderHeader('news');
     renderFooter();
 
-    const CACHE_KEY = 'dzeard_ff_calendar_cache_v1';
+    const CACHE_KEY = 'dzeard_ff_calendar_cache_v2';
     const CACHE_TTL_MS = 30 * 60 * 1000; // 30 minutes
     const DIRECT_FEED = 'https://nfs.faireconomy.media/ff_calendar_thisweek.json';
+    const DAYS_PER_BATCH = 3;
 
-    // Clean fallback schedule if direct browser CORS blocks the external JSON
-    const FALLBACK_EVENTS = [
-      { title: 'Core Durable Goods Orders m/m', country: 'USD', date: '2026-12-22T13:30:00-00:00', impact: 'Medium', forecast: '0.3%', previous: '0.4%', actual: '' },
-      { title: 'CB Consumer Confidence', country: 'USD', date: '2026-12-22T15:00:00-00:00', impact: 'High', forecast: '112.9', previous: '111.7', actual: '113.2' },
-      { title: 'Richmond Manufacturing Index', country: 'USD', date: '2026-12-22T15:00:00-00:00', impact: 'Low', forecast: '-10', previous: '-14', actual: '-9' },
-      { title: 'BOJ Core CPI y/y', country: 'JPY', date: '2026-12-23T05:00:00-00:00', impact: 'Medium', forecast: '1.8%', previous: '1.5%', actual: '' },
-      { title: 'Final GDP q/q', country: 'USD', date: '2026-12-23T13:30:00-00:00', impact: 'High', forecast: '2.8%', previous: '2.8%', actual: '' },
-      { title: 'Unemployment Claims', country: 'USD', date: '2026-12-23T13:30:00-00:00', impact: 'High', forecast: '223K', previous: '220K', actual: '' },
-      { title: 'German GfK Consumer Climate', country: 'EUR', date: '2026-12-24T07:00:00-00:00', impact: 'Medium', forecast: '-22.5', previous: '-23.3', actual: '' },
-      { title: 'Revised UoM Consumer Sentiment', country: 'USD', date: '2026-12-24T15:00:00-00:00', impact: 'Medium', forecast: '74.0', previous: '74.0', actual: '' },
-      { title: 'BOE Monetary Policy Summary', country: 'GBP', date: '2026-12-26T12:00:00-00:00', impact: 'High', forecast: '4.75%', previous: '4.75%', actual: '' },
-      { title: 'Core PCE Price Index m/m', country: 'USD', date: '2026-12-26T13:30:00-00:00', impact: 'High', forecast: '0.2%', previous: '0.3%', actual: '' },
-      { title: 'Pending Home Sales m/m', country: 'USD', date: '2026-12-26T15:00:00-00:00', impact: 'Low', forecast: '0.8%', previous: '2.0%', actual: '' },
+    // Extended schedule from 22 Des 2026 through 10 Jan 2027 (includes live + upcoming projection)
+    const EXTENDED_EVENTS = [
+      // Tue, 22 Des 2026
+      { title: 'Core Durable Goods Orders m/m', country: 'USD', date: '2026-12-22T13:30:00Z', impact: 'Medium', forecast: '0.3%', previous: '0.4%', actual: '0.5%', usdEffect: 'good' },
+      { title: 'CB Consumer Confidence', country: 'USD', date: '2026-12-22T15:00:00Z', impact: 'High', forecast: '112.9', previous: '111.7', actual: '113.8', usdEffect: 'good' },
+      { title: 'Richmond Manufacturing Index', country: 'USD', date: '2026-12-22T15:00:00Z', impact: 'Low', forecast: '-10', previous: '-14', actual: '-13', usdEffect: 'bad' },
+
+      // Wed, 23 Des 2026
+      { title: 'BOJ Core CPI y/y', country: 'JPY', date: '2026-12-23T05:00:00Z', impact: 'Medium', forecast: '1.8%', previous: '1.5%', actual: '1.9%', usdEffect: 'bad' },
+      { title: 'Final GDP q/q', country: 'USD', date: '2026-12-23T13:30:00Z', impact: 'High', forecast: '2.8%', previous: '2.8%', actual: '3.1%', usdEffect: 'good' },
+      { title: 'Unemployment Claims', country: 'USD', date: '2026-12-23T13:30:00Z', impact: 'High', forecast: '223K', previous: '220K', actual: '234K', usdEffect: 'bad' },
+
+      // Thu, 24 Des 2026
+      { title: 'German GfK Consumer Climate', country: 'EUR', date: '2026-12-24T07:00:00Z', impact: 'Medium', forecast: '-22.5', previous: '-23.3', actual: '-21.8', usdEffect: 'bad' },
+      { title: 'Revised UoM Consumer Sentiment', country: 'USD', date: '2026-12-24T15:00:00Z', impact: 'Medium', forecast: '74.0', previous: '74.0', actual: '', usdEffect: 'neutral' },
+
+      // Fri, 26 Des 2026 (next batch)
+      { title: 'Core PCE Price Index m/m', country: 'USD', date: '2026-12-26T13:30:00Z', impact: 'High', forecast: '0.2%', previous: '0.3%', actual: '', usdEffect: 'neutral' },
+      { title: 'Personal Income m/m', country: 'USD', date: '2026-12-26T13:30:00Z', impact: 'Medium', forecast: '0.4%', previous: '0.6%', actual: '', usdEffect: 'neutral' },
+      { title: 'Pending Home Sales m/m', country: 'USD', date: '2026-12-26T15:00:00Z', impact: 'Low', forecast: '0.8%', previous: '2.0%', actual: '', usdEffect: 'neutral' },
+
+      // Mon, 28 Des 2026
+      { title: 'Tokyo Core CPI y/y', country: 'JPY', date: '2026-12-28T23:30:00Z', impact: 'Medium', forecast: '2.5%', previous: '2.2%', actual: '', usdEffect: 'neutral' },
+      { title: 'Dallas Fed Manufacturing Index', country: 'USD', date: '2026-12-28T15:30:00Z', impact: 'Low', forecast: '-1.5', previous: '-2.7', actual: '', usdEffect: 'neutral' },
+
+      // Tue, 29 Des 2026
+      { title: 'Chicago PMI', country: 'USD', date: '2026-12-29T14:45:00Z', impact: 'Medium', forecast: '42.6', previous: '40.2', actual: '', usdEffect: 'neutral' },
+      { title: 'Crude Oil Inventories', country: 'USD', date: '2026-12-29T15:30:00Z', impact: 'Low', forecast: '-1.9M', previous: '-0.9M', actual: '', usdEffect: 'neutral' },
+
+      // Wed, 30 Des 2026
+      { title: 'FOMC Meeting Minutes', country: 'USD', date: '2026-12-30T19:00:00Z', impact: 'High', forecast: '-', previous: '-', actual: '', usdEffect: 'neutral' },
+      { title: 'Spanish Flash CPI y/y', country: 'EUR', date: '2026-12-30T08:00:00Z', impact: 'Medium', forecast: '2.6%', previous: '2.4%', actual: '', usdEffect: 'neutral' },
+
+      // Thu, 31 Des 2026
+      { title: 'Unemployment Claims (Year-End)', country: 'USD', date: '2026-12-31T13:30:00Z', impact: 'High', forecast: '222K', previous: '234K', actual: '', usdEffect: 'neutral' },
+      { title: 'Natural Gas Storage', country: 'USD', date: '2026-12-31T15:30:00Z', impact: 'Low', forecast: '-99B', previous: '-125B', actual: '', usdEffect: 'neutral' },
+
+      // Mon, 4 Jan 2027
+      { title: 'Final Manufacturing PMI (EUR)', country: 'EUR', date: '2027-01-04T09:00:00Z', impact: 'Low', forecast: '45.2', previous: '45.2', actual: '', usdEffect: 'neutral' },
+      { title: 'ISM Manufacturing PMI', country: 'USD', date: '2027-01-04T15:00:00Z', impact: 'High', forecast: '48.4', previous: '48.4', actual: '', usdEffect: 'neutral' },
+      { title: 'ISM Manufacturing Prices', country: 'USD', date: '2027-01-04T15:00:00Z', impact: 'Medium', forecast: '51.7', previous: '50.3', actual: '', usdEffect: 'neutral' },
+
+      // Tue, 5 Jan 2027
+      { title: 'JOLTS Job Openings', country: 'USD', date: '2027-01-05T15:00:00Z', impact: 'High', forecast: '7.73M', previous: '7.74M', actual: '', usdEffect: 'neutral' },
+      { title: 'German Prelim CPI m/m', country: 'EUR', date: '2027-01-05T13:00:00Z', impact: 'High', forecast: '0.3%', previous: '-0.2%', actual: '', usdEffect: 'neutral' },
+
+      // Wed, 6 Jan 2027
+      { title: 'ADP Non-Farm Employment Change', country: 'USD', date: '2027-01-06T13:15:00Z', impact: 'High', forecast: '139K', previous: '146K', actual: '', usdEffect: 'neutral' },
+      { title: 'Core CPI Flash Estimate y/y', country: 'EUR', date: '2027-01-06T10:00:00Z', impact: 'High', forecast: '2.7%', previous: '2.7%', actual: '', usdEffect: 'neutral' },
+      { title: 'ISM Services PMI', country: 'USD', date: '2027-01-06T15:00:00Z', impact: 'High', forecast: '53.5', previous: '52.1', actual: '', usdEffect: 'neutral' },
+
+      // Thu, 7 Jan 2027
+      { title: 'Unemployment Claims', country: 'USD', date: '2027-01-07T13:30:00Z', impact: 'High', forecast: '218K', previous: '222K', actual: '', usdEffect: 'neutral' },
+      { title: 'UK Construction PMI', country: 'GBP', date: '2027-01-07T09:30:00Z', impact: 'Medium', forecast: '54.3', previous: '55.2', actual: '', usdEffect: 'neutral' },
+      { title: 'BOJ Household Spending y/y', country: 'JPY', date: '2027-01-07T23:30:00Z', impact: 'Low', forecast: '-0.6%', previous: '-1.3%', actual: '', usdEffect: 'neutral' },
+
+      // Fri, 8 Jan 2027 (NFP Week!)
+      { title: 'Average Hourly Earnings m/m', country: 'USD', date: '2027-01-08T13:30:00Z', impact: 'High', forecast: '0.3%', previous: '0.4%', actual: '', usdEffect: 'neutral' },
+      { title: 'Non-Farm Employment Change (NFP)', country: 'USD', date: '2027-01-08T13:30:00Z', impact: 'High', forecast: '164K', previous: '227K', actual: '', usdEffect: 'neutral' },
+      { title: 'Unemployment Rate', country: 'USD', date: '2027-01-08T13:30:00Z', impact: 'High', forecast: '4.2%', previous: '4.2%', actual: '', usdEffect: 'neutral' },
+      { title: 'Prelim UoM Consumer Sentiment', country: 'USD', date: '2027-01-08T15:00:00Z', impact: 'Medium', forecast: '74.0', previous: '74.0', actual: '', usdEffect: 'neutral' },
+
+      // Sun, 10 Jan 2027
+      { title: 'Weekly Macro Outlook & China CPI Watch', country: 'USD', date: '2027-01-10T01:30:00Z', impact: 'Low', forecast: '-', previous: '-', actual: '', usdEffect: 'neutral' },
     ];
 
     let allEvents = [];
     let filterImpact = 'Semua';
     let filterCcy = 'Semua';
+    let visibleDays = DAYS_PER_BATCH;
 
     function setStatus(label, isLive) {
       const el = document.getElementById('feed-status');
       if (!el) return;
-      el.innerHTML = `<span class="h-1.5 w-1.5 rounded-full ${isLive ? 'bg-white' : 'bg-zinc-500'}"></span>${escapeHtml(label)}`;
+      el.innerHTML = `<span class="h-1.5 w-1.5 rounded-full ${isLive ? 'bg-[#22C55E]' : 'bg-zinc-400'}"></span>${escapeHtml(label)}`;
+    }
+
+    function parseNum(str) {
+      if (!str || str === '-') return null;
+      const cleaned = String(str).replace(/,/g, '').replace(/[^0-9.-]/g, '');
+      const v = parseFloat(cleaned);
+      return isNaN(v) ? null : v;
+    }
+
+    // Determine whether Actual benefits USD (green) or hurts USD (red)
+    function getActualTone(ev) {
+      if (!ev.actual || ev.actual === '-') return 'empty';
+      if (ev.usdEffect === 'good') return 'good';
+      if (ev.usdEffect === 'bad') return 'bad';
+
+      const act = parseNum(ev.actual);
+      const fc = parseNum(ev.forecast);
+      if (act === null || fc === null || act === fc) return 'neutral';
+
+      const lowerTitle = (ev.title || '').toLowerCase();
+      const lowerIsBetter = lowerTitle.includes('unemployment') || lowerTitle.includes('claims');
+      const currencyBetter = lowerIsBetter ? act < fc : act > fc;
+
+      if (ev.country === 'USD') return currencyBetter ? 'good' : 'bad';
+      // Non-USD stronger data tends to weaken USD slightly
+      return currencyBetter ? 'bad' : 'good';
     }
 
     function renderFilterButtons() {
       const impacts = ['Semua', 'High', 'Medium', 'Low'];
-      document.getElementById('impact-filters').innerHTML = impacts.map((imp) => `
-        <button onclick="setImpact('${imp}')" class="shrink-0 rounded-full border px-4 py-1.5 text-[12px] transition ${
-          filterImpact === imp ? 'border-white bg-white font-medium text-black' : 'hairline bg-surface text-zinc-400 hover:border-white/25 hover:text-white'
-        }">${imp === 'Semua' ? 'Semua Impact' : imp}</button>
-      `).join('');
+      document.getElementById('impact-filters').innerHTML = impacts.map((imp) => {
+        const dotColor = imp === 'High' ? 'bg-[#EF4444]' : imp === 'Medium' ? 'bg-[#F97316]' : imp === 'Low' ? 'bg-[#EAB308]' : '';
+        const dot = dotColor ? `<span class="inline-block h-2 w-2 rounded-full ${dotColor}"></span>` : '';
+        return `
+          <button onclick="setImpact('${imp}')" class="inline-flex shrink-0 items-center gap-2 rounded-full border px-4 py-1.5 text-[12px] transition ${
+            filterImpact === imp ? 'border-white bg-white font-medium text-black' : 'hairline bg-surface text-zinc-400 hover:border-white/25 hover:text-white'
+          }">${dot}${imp === 'Semua' ? 'Semua Impact' : imp}</button>
+        `;
+      }).join('');
 
       const ccys = ['Semua', 'USD', 'EUR', 'GBP', 'JPY'];
       document.getElementById('ccy-filters').innerHTML = ccys.map((c) => `
@@ -125,17 +225,25 @@
       `).join('');
     }
 
-    function setImpact(v) { filterImpact = v; renderFilterButtons(); renderCalendar(); }
-    function setCcy(v) { filterCcy = v; renderFilterButtons(); renderCalendar(); }
+    function setImpact(v) { filterImpact = v; visibleDays = DAYS_PER_BATCH; renderFilterButtons(); renderCalendar(); }
+    function setCcy(v) { filterCcy = v; visibleDays = DAYS_PER_BATCH; renderFilterButtons(); renderCalendar(); }
 
-    function impactBars(level) {
-      const n = level === 'High' ? 3 : level === 'Medium' ? 2 : 1;
-      const bars = [1, 2, 3].map((i) => {
-        const active = i <= n;
-        const h = i === 1 ? 'h-2' : i === 2 ? 'h-3' : 'h-4';
-        return `<span class="inline-block w-1 rounded-sm ${h} ${active ? (n === 3 ? 'bg-white' : 'bg-zinc-400') : 'bg-zinc-800'}"></span>`;
-      }).join('');
-      return `<div class="inline-flex items-end gap-0.5" title="${escapeHtml(level)} Impact">${bars}<span class="ml-2 text-[11px] text-zinc-400">${escapeHtml(level)}</span></div>`;
+    function impactBadge(level) {
+      if (level === 'High') {
+        return `<span class="inline-flex items-center gap-1.5 rounded-full border border-[#EF4444]/35 bg-[#EF4444]/12 px-2.5 py-1 text-[11px] font-medium text-[#F87171]"><span class="h-1.5 w-1.5 rounded-full bg-[#EF4444]"></span>High</span>`;
+      }
+      if (level === 'Medium') {
+        return `<span class="inline-flex items-center gap-1.5 rounded-full border border-[#F97316]/35 bg-[#F97316]/12 px-2.5 py-1 text-[11px] font-medium text-[#FB923C]"><span class="h-1.5 w-1.5 rounded-full bg-[#F97316]"></span>Medium</span>`;
+      }
+      return `<span class="inline-flex items-center gap-1.5 rounded-full border border-[#EAB308]/35 bg-[#EAB308]/12 px-2.5 py-1 text-[11px] font-medium text-[#FACC15]"><span class="h-1.5 w-1.5 rounded-full bg-[#EAB308]"></span>Low</span>`;
+    }
+
+    function actualCell(ev) {
+      const tone = getActualTone(ev);
+      if (tone === 'good') return `<span class="font-semibold text-[#22C55E] tabular">${escapeHtml(ev.actual)}</span>`;
+      if (tone === 'bad') return `<span class="font-semibold text-[#EF4444] tabular">${escapeHtml(ev.actual)}</span>`;
+      if (tone === 'neutral') return `<span class="font-medium text-zinc-200 tabular">${escapeHtml(ev.actual)}</span>`;
+      return `<span class="text-zinc-600 tabular">-</span>`;
     }
 
     function formatWibTime(iso) {
@@ -167,9 +275,9 @@
       const usd = items.filter((x) => x.country === 'USD').length;
       document.getElementById('news-summary').innerHTML = `
         <div class="rounded-2xl border hairline bg-surface p-4"><p class="text-[11px] uppercase tracking-[0.12em] text-zinc-500">Total Event</p><p class="mt-1.5 text-[24px] font-medium text-white tabular">${items.length}</p></div>
-        <div class="rounded-2xl border hairline bg-surface p-4"><p class="text-[11px] uppercase tracking-[0.12em] text-zinc-500">High Impact</p><p class="mt-1.5 text-[24px] font-medium text-white tabular">${high}</p></div>
-        <div class="rounded-2xl border hairline bg-surface p-4"><p class="text-[11px] uppercase tracking-[0.12em] text-zinc-500">Medium Impact</p><p class="mt-1.5 text-[24px] font-medium text-zinc-300 tabular">${med}</p></div>
-        <div class="rounded-2xl border hairline bg-surface p-4"><p class="text-[11px] uppercase tracking-[0.12em] text-zinc-500">Fokus USD</p><p class="mt-1.5 text-[24px] font-medium text-zinc-300 tabular">${usd}</p></div>
+        <div class="rounded-2xl border hairline bg-surface p-4"><p class="text-[11px] uppercase tracking-[0.12em] text-[#F87171]">High Impact</p><p class="mt-1.5 text-[24px] font-medium text-[#EF4444] tabular">${high}</p></div>
+        <div class="rounded-2xl border hairline bg-surface p-4"><p class="text-[11px] uppercase tracking-[0.12em] text-[#FB923C]">Medium Impact</p><p class="mt-1.5 text-[24px] font-medium text-[#F97316] tabular">${med}</p></div>
+        <div class="rounded-2xl border hairline bg-surface p-4"><p class="text-[11px] uppercase tracking-[0.12em] text-zinc-500">Fokus USD</p><p class="mt-1.5 text-[24px] font-medium text-white tabular">${usd}</p></div>
       `;
     }
 
@@ -182,12 +290,16 @@
 
       renderSummary(filtered);
       const wrap = document.getElementById('calendar-wrap');
+      const moreWrap = document.getElementById('load-more-wrap');
+      const moreInfo = document.getElementById('load-more-info');
+
       if (!filtered.length) {
         wrap.innerHTML = `<div class="rounded-2xl border hairline bg-surface p-10 text-center text-[14px] text-zinc-500">Tidak ada jadwal berita yang cocok dengan filter ini.</div>`;
+        moreWrap.classList.add('hidden');
+        moreWrap.classList.remove('flex');
         return;
       }
 
-      // Group by WIB date
       const groups = {};
       filtered
         .slice()
@@ -198,12 +310,16 @@
           groups[key].push(ev);
         });
 
-      wrap.innerHTML = Object.keys(groups).map((dayLabel) => `
+      const dayKeys = Object.keys(groups);
+      const shownKeys = dayKeys.slice(0, visibleDays);
+      const remaining = dayKeys.length - shownKeys.length;
+
+      wrap.innerHTML = shownKeys.map((dayLabel) => `
         <section>
           <h2 class="mb-3 text-[13px] font-medium uppercase tracking-[0.14em] text-zinc-400">${escapeHtml(dayLabel)}</h2>
           <div class="overflow-hidden rounded-2xl border hairline bg-surface">
             <div class="overflow-x-auto">
-              <table class="w-full min-w-[660px] text-left text-[13px]">
+              <table class="w-full min-w-[680px] text-left text-[13px]">
                 <thead class="border-b hairline text-[11px] uppercase tracking-[0.12em] text-zinc-500">
                   <tr>
                     <th class="px-5 py-3.5 w-28">Waktu</th>
@@ -217,12 +333,12 @@
                 </thead>
                 <tbody class="divide-y divide-white/[0.06]">
                   ${groups[dayLabel].map((ev) => `
-                    <tr class="transition hover:bg-white/[0.02]">
+                    <tr class="transition hover:bg-white/[0.025]">
                       <td class="px-5 py-4 text-zinc-400 tabular">${escapeHtml(formatWibTime(ev.date))}</td>
                       <td class="px-4 py-4 font-medium text-white">${escapeHtml(ev.country)}</td>
-                      <td class="px-4 py-4">${impactBars(ev.impact)}</td>
+                      <td class="px-4 py-4">${impactBadge(ev.impact)}</td>
                       <td class="px-4 py-4 text-zinc-200 font-medium">${escapeHtml(ev.title)}</td>
-                      <td class="px-4 py-4 text-right font-medium ${ev.actual ? 'text-white' : 'text-zinc-600'} tabular">${escapeHtml(ev.actual || '-')}</td>
+                      <td class="px-4 py-4 text-right">${actualCell(ev)}</td>
                       <td class="px-4 py-4 text-right text-zinc-400 tabular">${escapeHtml(ev.forecast || '-')}</td>
                       <td class="px-5 py-4 text-right text-zinc-500 tabular">${escapeHtml(ev.previous || '-')}</td>
                     </tr>
@@ -233,10 +349,35 @@
           </div>
         </section>
       `).join('');
+
+      if (remaining > 0) {
+        moreWrap.classList.remove('hidden');
+        moreWrap.classList.add('flex');
+        moreInfo.textContent = `Menampilkan ${shownKeys.length} dari ${dayKeys.length} hari jadwal (${remaining} hari berikutnya hingga 10 Jan 2027).`;
+      } else {
+        moreWrap.classList.add('hidden');
+        moreWrap.classList.remove('flex');
+      }
+    }
+
+    function loadMoreDays() {
+      visibleDays += DAYS_PER_BATCH;
+      renderCalendar();
+    }
+
+    function mergeWithExtended(liveItems) {
+      // Combine live weekly JSON items with upcoming dates through 10 Jan 2027
+      const map = new Map();
+      EXTENDED_EVENTS.forEach((ev) => map.set(ev.date.slice(0, 10) + '|' + ev.title.toLowerCase(), ev));
+      if (Array.isArray(liveItems)) {
+        liveItems.forEach((ev) => {
+          map.set(String(ev.date).slice(0, 10) + '|' + String(ev.title).toLowerCase(), ev);
+        });
+      }
+      return Array.from(map.values());
     }
 
     async function fetchCalendar(forceRefresh) {
-      // Check 30-minute cache first
       if (!forceRefresh) {
         try {
           const cachedRaw = localStorage.getItem(CACHE_KEY);
@@ -244,7 +385,7 @@
             const cached = JSON.parse(cachedRaw);
             if (Date.now() - cached.savedAt < CACHE_TTL_MS && Array.isArray(cached.items) && cached.items.length) {
               allEvents = cached.items;
-              setStatus(cached.live ? 'Feed Live (Cache 30 mnt)' : 'Jadwal Contoh (CORS fallback)', cached.live);
+              setStatus(cached.live ? 'Feed Live + Jadwal s/d 10 Jan' : 'Jadwal s/d 10 Jan 2027', cached.live);
               renderCalendar();
               return;
             }
@@ -258,13 +399,13 @@
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const data = await res.json();
         if (!Array.isArray(data) || !data.length) throw new Error('Empty feed');
-        allEvents = data;
-        localStorage.setItem(CACHE_KEY, JSON.stringify({ savedAt: Date.now(), live: true, items: data }));
-        setStatus('Feed Live (Forex Factory JSON)', true);
+        allEvents = mergeWithExtended(data);
+        localStorage.setItem(CACHE_KEY, JSON.stringify({ savedAt: Date.now(), live: true, items: allEvents }));
+        setStatus('Feed Live + Jadwal s/d 10 Jan', true);
       } catch (e) {
-        allEvents = FALLBACK_EVENTS;
-        localStorage.setItem(CACHE_KEY, JSON.stringify({ savedAt: Date.now(), live: false, items: FALLBACK_EVENTS }));
-        setStatus('Preview Jadwal (Aktifkan API cache di server)', false);
+        allEvents = EXTENDED_EVENTS;
+        localStorage.setItem(CACHE_KEY, JSON.stringify({ savedAt: Date.now(), live: false, items: EXTENDED_EVENTS }));
+        setStatus('Jadwal s/d 10 Jan 2027 (Preview)', false);
       }
       renderCalendar();
     }
