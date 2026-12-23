@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Entry Jurnal - DZEARD</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Geist', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'] },
+          colors: { obsidian: '#080808', surface: '#101010', elevated: '#161616' }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body class="bg-obsidian text-zinc-100 antialiased">
+  <div id="site-header"></div>
+
+  <main class="mx-auto max-w-3xl px-5 pt-28 pb-20 md:px-6 md:pt-32">
+    <!-- Top bar -->
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <a href="jurnal.html" class="inline-flex items-center gap-2 text-[13px] text-zinc-400 transition hover:text-white">
+        <span>&lt;-</span>
+        <span>Kembali ke Jurnal</span>
+      </a>
+      <span id="draft-indicator" class="text-[12px] text-zinc-500"></span>
+    </div>
+
+    <!-- Notion Page Header -->
+    <div class="mt-7 border-b hairline pb-6">
+      <p id="ed-eyebrow" class="text-[11px] uppercase tracking-[0.16em] text-zinc-500">Entry Baru</p>
+      <h1 id="ed-heading" class="mt-2 text-[34px] font-medium tracking-[-0.03em] text-white md:text-[42px]">XAUUSD</h1>
+    </div>
+
+    <!-- Full-page Notion Property Sheet -->
+    <form id="entry-form" class="mt-7 space-y-5 text-[14px]">
+      <input type="hidden" id="e-id" />
+
+      <!-- 1. Tanggal -->
+      <div class="grid grid-cols-1 gap-2 sm:grid-cols-12 sm:items-center sm:gap-4">
+        <label for="e-date" class="text-[12px] text-zinc-500 sm:col-span-3">1. Tanggal</label>
+        <input id="e-date" type="date" required class="w-full rounded-xl border hairline bg-surface px-4 py-3 text-white outline-none transition focus:border-white/35 sm:col-span-9" />
+      </div>
+
+      <!-- 2. Pair -->
+      <div class="grid grid-cols-1 gap-2 sm:grid-cols-12 sm:items-center sm:gap-4">
+        <label for="e-pair" class="text-[12px] text-zinc-500 sm:col-span-3">2. Pair</label>
+        <div class="sm:col-span-9">
+          <select id="e-pair" onchange="onPairChange()">
+            <option value="XAUUSD">XAUUSD</option>
+            <option value="AUDUSD">AUDUSD</option>
+            <option value="EURUSD">EURUSD</option>
+            <option value="GBPUSD">GBPUSD</option>
+            <option value="USDJPY">USDJPY</option>
+            <option value="GBPJPY">GBPJPY</option>
+            <option value="USDCAD">USDCAD</option>
+            <option value="USDCHF">USDCHF</option>
+            <option value="NAS100">NAS100</option>
+            <option value="BTCUSD">BTCUSD</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- 3. TF -->
+      <div class="grid grid-cols-1 gap-2 sm:grid-cols-12 sm:items-start sm:gap-4">
+        <span class="text-[12px] text-zinc-500 sm:col-span-3 sm:pt-2.5">3. Timeframe</span>
+        <div class="sm:col-span-9">
+          <div id="tf-checks" class="flex flex-wrap gap-2"></div>
+          <p id="tf-preview" class="mt-2 text-[12px] text-zinc-500">Pilih urutan timeframe.</p>
+        </div>
+      </div>
+
+      <!-- 4. Model -->
+      <div class="grid grid-cols-1 gap-2 sm:grid-cols-12 sm:items-center sm:gap-4">
+        <label for="e-model" class="text-[12px] text-zinc-500 sm:col-span-3">4. Model</label>
+        <div class="sm:col-span-9">
+          <select id="e-model">
+            <option value="SMR">SMR</option>
+            <option value="Continuation">Continuation</option>
+            <option value="Reversal">Reversal</option>
+            <option value="Sweep & Shift">Sweep &amp; Shift</option>
+            <option value="OB Retest">OB Retest</option>
+            <option value="FVG Fill">FVG Fill</option>
+            <option value="Breakout">Breakout</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- 5. Order -->
+      <div class="grid grid-cols-1 gap-2 sm:grid-cols-12 sm:items-center sm:gap-4">
+        <span class="text-[12px] text-zinc-500 sm:col-span-3">5. Order</span>
+        <div class="grid grid-cols-2 gap-2.5 sm:col-span-9">
+          <button type="button" id="ord-buy" onclick="setOrder('BUY')" class="rounded-xl border py-2.5 font-medium transition">BUY</button>
+          <button type="button" id="ord-sell" onclick="setOrder('SELL')" class="rounded-xl border py-2.5 font-medium transition">SELL</button>
+        </div>
+      </div>
+
+      <!-- 6. Confluence -->
+      <div class="grid grid-cols-1 gap-2 sm:grid-cols-12 sm:items-start sm:gap-4">
+        <span class="text-[12px] text-zinc-500 sm:col-span-3 sm:pt-2.5">6. Confluence</span>
+        <div id="conflu-checks" class="flex flex-wrap gap-2 sm:col-span-9"></div>
+      </div>
+
+      <!-- 7. RR -->
+      <div class="grid grid-cols-1 gap-2 sm:grid-cols-12 sm:items-center sm:gap-4">
+        <label for="e-rr" class="text-[12px] text-zinc-500 sm:col-span-3">7. R:R</label>
+        <input id="e-rr" type="text" placeholder="Contoh: 1:2.5" class="w-full rounded-xl border hairline bg-surface px-4 py-3 text-white placeholder-zinc-600 outline-none transition focus:border-white/35 tabular sm:col-span-9" />
+      </div>
+
+      <!-- 8. Status -->
+      <div class="grid grid-cols-1 gap-2 sm:grid-cols-12 sm:items-center sm:gap-4">
+        <label for="e-status" class="text-[12px] text-zinc-500 sm:col-span-3">8. Status</label>
+        <div class="sm:col-span-9">
+          <select id="e-status">
+            <option value="Draft">Draft</option>
+            <option value="Pending">Pending</option>
+            <option value="Running">Running</option>
+            <option value="Done">Done</option>
+            <option value="Cancelled">Cancelled</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- 9. W / L / BE -->
+      <div class="grid grid-cols-1 gap-2 sm:grid-cols-12 sm:items-center sm:gap-4">
+        <label for="e-result" class="text-[12px] text-zinc-500 sm:col-span-3">9. W / L / BE</label>
+        <div class="sm:col-span-9">
+          <select id="e-result">
+            <option value="OPEN">OPEN</option>
+            <option value="WIN">WIN</option>
+            <option value="LOSS">LOSS</option>
+            <option value="BE">BE</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- 10. PNL -->
+      <div class="grid grid-cols-1 gap-2 sm:grid-cols-12 sm:items-center sm:gap-4">
+        <label for="e-pnl" class="text-[12px] text-zinc-500 sm:col-span-3">10. PnL ($)</label>
+        <input id="e-pnl" type="number" step="0.01" placeholder="Contoh: 45 atau -20" class="w-full rounded-xl border hairline bg-surface px-4 py-3 text-white placeholder-zinc-600 outline-none transition focus:border-white/35 tabular sm:col-span-9" />
+      </div>
+
+      <!-- 11. Equity -->
+      <div class="grid grid-cols-1 gap-2 sm:grid-cols-12 sm:items-center sm:gap-4">
+        <label for="e-equity" class="text-[12px] text-zinc-500 sm:col-span-3">11. Equity ($)</label>
+        <input id="e-equity" type="number" step="0.01" placeholder="Saldo equity saat ini" class="w-full rounded-xl border hairline bg-surface px-4 py-3 text-white placeholder-zinc-600 outline-none transition focus:border-white/35 tabular sm:col-span-9" />
+      </div>
+
+      <!-- 12. Before > After Photos -->
+      <div class="grid grid-cols-1 gap-2 sm:grid-cols-12 sm:items-start sm:gap-4">
+        <span class="text-[12px] text-zinc-500 sm:col-span-3 sm:pt-2.5">12. Before &gt; After</span>
+        <div class="grid grid-cols-1 gap-3 sm:col-span-9 sm:grid-cols-2">
+          <label class="flex min-h-[140px] cursor-pointer flex-col items-center justify-center overflow-hidden rounded-xl border border-dashed hairline bg-surface p-3 text-center transition hover:border-white/35">
+            <input id="e-img-before" type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event, 'before')" />
+            <div id="preview-before" class="w-full text-[13px] text-zinc-500">Upload Screenshot Before</div>
+          </label>
+          <label class="flex min-h-[140px] cursor-pointer flex-col items-center justify-center overflow-hidden rounded-xl border border-dashed hairline bg-surface p-3 text-center transition hover:border-white/35">
+            <input id="e-img-after" type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event, 'after')" />
+            <div id="preview-after" class="w-full text-[13px] text-zinc-500">Upload Screenshot After</div>
+          </label>
+        </div>
+      </div>
+
+      <!-- 13. Note -->
+      <div class="grid grid-cols-1 gap-2 sm:grid-cols-12 sm:items-start sm:gap-4">
+        <label for="e-note" class="text-[12px] text-zinc-500 sm:col-span-3 sm:pt-2.5">13. Note</label>
+        <textarea id="e-note" rows="4" placeholder="Alasan entry, psikologi, dan evaluasi setelah selesai..." class="w-full resize-none rounded-xl border hairline bg-surface px-4 py-3 text-white placeholder-zinc-600 outline-none transition focus:border-white/35 sm:col-span-9"></textarea>
+      </div>
+
+      <!-- Actions -->
+      <div class="flex flex-col-reverse justify-between gap-3 border-t hairline pt-7 sm:flex-row sm:items-center">
+        <div class="flex items-center gap-4">
+          <button id="delete-btn" type="button" onclick="deleteEntry()" class="hidden text-[13px] text-[#EF4444] transition hover:opacity-80">Hapus Entry</button>
+          <button id="clear-draft-btn" type="button" onclick="clearAutoDraft()" class="hidden text-[13px] text-zinc-500 transition hover:text-zinc-200">Buang Draf</button>
+        </div>
+
+        <div class="flex flex-wrap gap-2.5 sm:justify-end">
+          <button type="button" onclick="saveAsDraft()" class="flex-1 rounded-full border hairline-strong px-5 py-2.5 text-[13px] text-zinc-200 transition hover:border-white/40 hover:text-white sm:flex-none">Simpan sebagai Draf</button>
+          <button type="submit" class="flex-1 rounded-full bg-white px-6 py-2.5 text-[13px] font-medium text-black transition hover:bg-zinc-200 sm:flex-none">Simpan Entry</button>
+        </div>
+      </div>
+    </form>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="assets/data.js"></script>
+  <script src="assets/app.js"></script>
+  <script>
+    renderHeader('jurnal');
+    renderFooter();
+
+    const JOURNAL_KEY = 'dzeard_journal_v1';
+    const DRAFT_KEY = 'dzeard_journal_draft_v1';
+    const TF_OPTIONS = ['MN', 'W', 'D', 'H4', 'H1', 'M15', 'M5', 'M1'];
+    const CONFLU_OPTIONS = ['EQL', 'EQH', 'PDH/PDL', 'BOS/BMS', 'MSS', 'OB', 'FVG', 'Prem/Disc', 'HTF Bias', 'No News'];
+
+    const params = new URLSearchParams(window.location.search);
+    const editingId = params.get('id') || '';
+
+    let editorOrder = 'BUY';
+    let editorTfs = ['D', 'H1', 'M15', 'M5'];
+    let editorConflu = [];
+    let editorImgBefore = '';
+    let editorImgAfter = '';
+    let draftTimer = null;
+
+    function loadEntries() {
+      try {
+        const raw = localStorage.getItem(JOURNAL_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveEntries(list) {
+      try {
+        localStorage.setItem(JOURNAL_KEY, JSON.stringify(list));
+        return true;
+      } catch (e) {
+        showToast('Penyimpanan penuh. Hapus entry lama atau kecilkan ukuran foto.');
+        return false;
+      }
+    }
+
+    function collectFormData(overrideStatus) {
+      return {
+        id: document.getElementById('e-id').value,
+        date: document.getElementById('e-date').value,
+        pair: document.getElementById('e-pair').value,
+        tfs: [...editorTfs],
+        model: document.getElementById('e-model').value,
+        order: editorOrder,
+        conflu: [...editorConflu],
+        rr: document.getElementById('e-rr').value.trim(),
+        status: overrideStatus || document.getElementById('e-status').value,
+        result: document.getElementById('e-result').value,
+        pnl: document.getElementById('e-pnl').value.trim(),
+        equity: document.getElementById('e-equity').value.trim(),
+        imgBefore: editorImgBefore,
+        imgAfter: editorImgAfter,
+        note: document.getElementById('e-note').value.trim(),
+      };
+    }
+
+    function setDraftStatusText(txt, colorCls) {
+      const el = document.getElementById('draft-indicator');
+      el.textContent = txt;
+      el.className = 'text-[12px] ' + (colorCls || 'text-zinc-500');
+    }
+
+    function scheduleAutoDraft() {
+      if (editingId) return; // Auto-draft only applies to new entry scratchpad
+      clearTimeout(draftTimer);
+      setDraftStatusText('Menyimpan draf...', 'text-zinc-500');
+      draftTimer = setTimeout(() => {
+        try {
+          const data = collectFormData();
+          data.savedAt = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+          localStorage.setItem(DRAFT_KEY, JSON.stringify(data));
+          setDraftStatusText(`Draf tersimpan otomatis (${data.savedAt})`, 'text-[#EAB308]');
+          document.getElementById('clear-draft-btn').classList.remove('hidden');
+        } catch (e) {
+          setDraftStatusText('Draf gagal disimpan (memori penuh)', 'text-[#EF4444]');
+        }
+      }, 350);
+    }
+
+    function clearAutoDraft() {
+      if (!confirm('Buang draf yang belum disimpan?')) return;
+      localStorage.removeItem(DRAFT_KEY);
+      window.location.href = 'jurnal-entry.html';
+    }
+
+    function renderTfChecks() {
+      document.getElementById('tf-checks').innerHTML = TF_OPTIONS.map((tf) => {
+        const active = editorTfs.includes(tf);
+        return `<button type="button" onclick="toggleTf('${tf}')" class="rounded-lg border px-3 py-1.5 text-[12px] transition ${active ? 'border-white bg-white font-medium text-black' : 'hairline bg-surface text-zinc-400 hover:border-white/30 hover:text-white'}">${tf}</button>`;
+      }).join('');
+      document.getElementById('tf-preview').textContent = editorTfs.length ? editorTfs.join(' > ') : 'Pilih urutan timeframe.';
+    }
+
+    function toggleTf(tf) {
+      if (editorTfs.includes(tf)) editorTfs = editorTfs.filter((x) => x !== tf);
+      else editorTfs.push(tf);
+      renderTfChecks();
+      scheduleAutoDraft();
+    }
+
+    function renderConfluChecks() {
+      document.getElementById('conflu-checks').innerHTML = CONFLU_OPTIONS.map((c) => {
+        const active = editorConflu.includes(c);
+        return `<button type="button" onclick="toggleConflu('${escapeHtml(c)}')" class="rounded-lg border px-3 py-1.5 text-[12px] transition ${active ? 'border-white bg-white font-medium text-black' : 'hairline bg-surface text-zinc-400 hover:border-white/30 hover:text-white'}">${escapeHtml(c)}</button>`;
+      }).join('');
+    }
+
+    function toggleConflu(c) {
+      if (editorConflu.includes(c)) editorConflu = editorConflu.filter((x) => x !== c);
+      else editorConflu.push(c);
+      renderConfluChecks();
+      scheduleAutoDraft();
+    }
+
+    function setOrder(ord) {
+      editorOrder = ord;
+      document.getElementById('ord-buy').className = 'rounded-xl border py-2.5 font-medium transition ' + (ord === 'BUY' ? 'border-[#22C55E]/60 bg-[#22C55E]/[0.08] text-[#22C55E]' : 'hairline text-zinc-400 hover:text-white');
+      document.getElementById('ord-sell').className = 'rounded-xl border py-2.5 font-medium transition ' + (ord === 'SELL' ? 'border-[#EF4444]/60 bg-[#EF4444]/[0.08] text-[#EF4444]' : 'hairline text-zinc-400 hover:text-white');
+      scheduleAutoDraft();
+    }
+
+    function onPairChange() {
+      document.getElementById('ed-heading').textContent = document.getElementById('e-pair').value || 'Entry';
+      scheduleAutoDraft();
+    }
+
+    function renderImgPreview(slot, dataUrl) {
+      const box = document.getElementById('preview-' + slot);
+      if (dataUrl) {
+        box.innerHTML = `<img src="${dataUrl}" alt="${slot}" class="aspect-[16/10] w-full rounded-lg object-cover" /><span class="mt-2 block text-[11px] text-zinc-400">Klik untuk ganti foto</span>`;
+      } else {
+        box.textContent = slot === 'before' ? 'Upload Screenshot Before' : 'Upload Screenshot After';
+      }
+    }
+
+    function handleImageUpload(ev, slot) {
+      const file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 720;
+          const scale = img.width > maxW ? maxW / img.width : 1;
+          const cv = document.createElement('canvas');
+          cv.width = Math.round(img.width * scale);
+          cv.height = Math.round(img.height * scale);
+          cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+          const compressed = cv.toDataURL('image/jpeg', 0.65);
+          if (slot === 'before') editorImgBefore = compressed;
+          else editorImgAfter = compressed;
+          renderImgPreview(slot, compressed);
+          scheduleAutoDraft();
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function persistEntry(overrideStatus, redirectMsg) {
+      const list = loadEntries();
+      const obj = collectFormData(overrideStatus);
+      const isEdit = Boolean(obj.id);
+      if (!obj.id) obj.id = 'tr-' + Date.now();
+      if (!obj.date) obj.date = new Date().toISOString().slice(0, 10);
+
+      if (isEdit) {
+        const idx = list.findIndex((x) => x.id === obj.id);
+        if (idx !== -1) list[idx] = obj;
+        else list.unshift(obj);
+      } else {
+        list.unshift(obj);
+      }
+
+      if (saveEntries(list)) {
+        if (!isEdit) localStorage.removeItem(DRAFT_KEY);
+        showToast(redirectMsg);
+        setTimeout(() => { window.location.href = 'jurnal.html'; }, 350);
+      }
+    }
+
+    function saveAsDraft() {
+      persistEntry('Draft', 'Entry disimpan sebagai draf.');
+    }
+
+    document.getElementById('entry-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const curStatus = document.getElementById('e-status').value;
+      const finalStatus = curStatus === 'Draft' ? 'Done' : curStatus;
+      persistEntry(finalStatus, 'Entry berhasil disimpan.');
+    });
+
+    function deleteEntry() {
+      if (!editingId) return;
+      if (!confirm('Hapus entry ini dari jurnal?')) return;
+      const list = loadEntries().filter((x) => x.id !== editingId);
+      saveEntries(list);
+      window.location.href = 'jurnal.html';
+    }
+
+    // Boot
+    function hydrate(data, isEdit, isAutoDraft) {
+      document.getElementById('e-id').value = isEdit ? data.id : '';
+      document.getElementById('ed-eyebrow').textContent = isEdit ? 'Edit Entry' : isAutoDraft ? 'Melanjutkan Draf' : 'Entry Baru';
+      document.getElementById('e-date').value = data.date || new Date().toISOString().slice(0, 10);
+      document.getElementById('e-pair').value = data.pair || 'XAUUSD';
+      document.getElementById('e-model').value = data.model || 'SMR';
+      document.getElementById('e-rr').value = data.rr || '';
+      document.getElementById('e-status').value = data.status || (isEdit ? 'Done' : 'Draft');
+      document.getElementById('e-result').value = data.result || 'OPEN';
+      document.getElementById('e-pnl').value = data.pnl !== undefined ? data.pnl : '';
+      document.getElementById('e-equity').value = data.equity !== undefined ? data.equity : '';
+      document.getElementById('e-note').value = data.note || '';
+
+      editorOrder = data.order || 'BUY';
+      editorTfs = Array.isArray(data.tfs) ? [...data.tfs] : ['D', 'H1', 'M15', 'M5'];
+      editorConflu = Array.isArray(data.conflu) ? [...data.conflu] : [];
+      editorImgBefore = data.imgBefore || '';
+      editorImgAfter = data.imgAfter || '';
+
+      document.getElementById('ed-heading').textContent = document.getElementById('e-pair').value;
+      document.title = `${document.getElementById('e-pair').value} - Jurnal DZEARD`;
+      setOrder(editorOrder);
+      renderTfChecks();
+      renderConfluChecks();
+      renderImgPreview('before', editorImgBefore);
+      renderImgPreview('after', editorImgAfter);
+
+      if (isEdit) {
+        document.getElementById('delete-btn').classList.remove('hidden');
+      }
+      if (isAutoDraft) {
+        document.getElementById('clear-draft-btn').classList.remove('hidden');
+        setDraftStatusText(`Draf dipulihkan (${data.savedAt || 'otomatis'})`, 'text-[#EAB308]');
+      }
+    }
+
+    initCustomSelects();
+
+    if (editingId) {
+      const existing = loadEntries().find((x) => x.id === editingId);
+      if (existing) hydrate(existing, true, false);
+      else hydrate({}, false, false);
+    } else {
+      let savedDraft = null;
+      try {
+        const raw = localStorage.getItem(DRAFT_KEY);
+        if (raw) savedDraft = JSON.parse(raw);
+      } catch (e) {}
+      if (savedDraft) hydrate(savedDraft, false, true);
+      else hydrate({}, false, false);
+    }
+
+    // Sync custom dropdown visuals after hydrating values
+    ['e-pair', 'e-model', 'e-status', 'e-result'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el && el._dzSelect) el._dzSelect.sync();
+    });
+
+    // Attach auto-draft listeners to form inputs
+    ['e-date', 'e-pair', 'e-model', 'e-rr', 'e-status', 'e-result', 'e-pnl', 'e-equity', 'e-note'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener('input', scheduleAutoDraft);
+      el.addEventListener('change', scheduleAutoDraft);
+    });
+  </script>
+</body>
+</html>
