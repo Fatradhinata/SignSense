@@ -44,45 +44,52 @@
     <!-- Stats Row -->
     <section id="stats-row" class="mt-8 grid grid-cols-2 gap-4 md:grid-cols-4"></section>
 
-    <!-- GitHub-style Monthly PnL Calendar (Always visible even when journal is empty) -->
+    <!-- GitHub-style Yearly PnL Heatmap + Expandable Fullscreen Monthly View -->
     <section class="mt-6 rounded-2xl border hairline bg-surface p-5 md:p-6">
       <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <p class="text-[11px] uppercase tracking-[0.16em] text-zinc-500">Kalender PnL Bulanan</p>
+          <p class="text-[11px] uppercase tracking-[0.16em] text-zinc-500">Kalender PnL</p>
           <div class="mt-1.5 flex items-center gap-3">
-            <button type="button" onclick="changeCalMonth(-1)" aria-label="Bulan sebelumnya" class="flex h-7 w-7 items-center justify-center rounded-lg border hairline text-zinc-400 transition hover:border-white/30 hover:text-white">&lt;</button>
-            <h2 id="cal-month-title" class="min-w-[145px] text-center text-[16px] font-medium tracking-[-0.01em] text-white">Desember 2026</h2>
-            <button type="button" onclick="changeCalMonth(1)" aria-label="Bulan berikutnya" class="flex h-7 w-7 items-center justify-center rounded-lg border hairline text-zinc-400 transition hover:border-white/30 hover:text-white">&gt;</button>
+            <button type="button" onclick="navCal(-1)" aria-label="Sebelumnya" class="flex h-7 w-7 items-center justify-center rounded-lg border hairline text-zinc-400 transition hover:border-white/30 hover:text-white">&lt;</button>
+            <h2 id="cal-period-title" class="min-w-[140px] text-center text-[16px] font-medium tracking-[-0.01em] text-white">2026</h2>
+            <button type="button" onclick="navCal(1)" aria-label="Berikutnya" class="flex h-7 w-7 items-center justify-center rounded-lg border hairline text-zinc-400 transition hover:border-white/30 hover:text-white">&gt;</button>
           </div>
         </div>
-        <div class="flex flex-wrap items-center gap-5 text-[12px]">
+        <div class="flex flex-wrap items-center gap-4 text-[12px]">
           <div>
-            <span class="text-zinc-500">Net Bulan Ini: </span>
-            <span id="cal-month-pnl" class="font-medium text-white tabular">$0.00</span>
+            <span class="text-zinc-500">Net: </span>
+            <span id="cal-period-pnl" class="font-medium text-white tabular">$0.00</span>
           </div>
           <div>
             <span class="text-zinc-500">Trade: </span>
-            <span id="cal-month-count" class="font-medium text-white tabular">0</span>
+            <span id="cal-period-count" class="font-medium text-white tabular">0</span>
           </div>
-          <div class="hidden items-center gap-1.5 text-[10px] text-zinc-500 sm:flex">
+          <div class="hidden items-center gap-1 text-[10px] text-zinc-500 md:flex">
             <span>Loss</span>
-            <span class="h-2.5 w-2.5 rounded-[2px] bg-[#7F1D1D]"></span>
-            <span class="h-2.5 w-2.5 rounded-[2px] bg-[#3F1515]"></span>
+            <span class="h-2.5 w-2.5 rounded-[2px] bg-[#991B1B]"></span>
+            <span class="h-2.5 w-2.5 rounded-[2px] bg-[#450A0A]"></span>
             <span class="h-2.5 w-2.5 rounded-[2px] bg-[#1A1A1A] border border-white/10"></span>
             <span class="h-2.5 w-2.5 rounded-[2px] bg-[#14532D]"></span>
             <span class="h-2.5 w-2.5 rounded-[2px] bg-[#22C55E]"></span>
             <span>Profit</span>
           </div>
-          <button id="cal-size-btn" type="button" onclick="toggleCalSize()" class="rounded-lg border hairline-strong px-3 py-1 text-[11px] text-zinc-300 transition hover:border-white/35 hover:text-white">Perbesar</button>
+          <button id="cal-mode-btn" type="button" onclick="toggleCalMode()" class="rounded-lg border hairline-strong px-3 py-1 text-[11px] text-zinc-200 transition hover:border-white/40 hover:text-white">Lihat per Bulan</button>
         </div>
       </div>
 
-      <div id="cal-shell" class="mt-4">
-        <div id="cal-weekdays" class="grid grid-cols-7 gap-1 text-center text-[10px] uppercase tracking-[0.1em] text-zinc-500">
-          <span>S</span><span>S</span><span>R</span><span>K</span><span>J</span><span>S</span><span>M</span>
-        </div>
-        <div id="cal-grid" class="mt-1.5 grid grid-cols-7 gap-1"></div>
+      <!-- Mode 1: GitHub Yearly Contribution Heatmap (default) -->
+      <div id="cal-year-wrap" class="mt-5 overflow-x-auto pb-1">
+        <div id="cal-year-grid" class="inline-block min-w-full"></div>
       </div>
+
+      <!-- Mode 2: Full Monthly Calendar View -->
+      <div id="cal-month-wrap" class="mt-5 hidden">
+        <div class="grid grid-cols-7 gap-1.5 text-center text-[10px] uppercase tracking-[0.12em] text-zinc-500 sm:gap-2">
+          <span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span><span>Min</span>
+        </div>
+        <div id="cal-month-grid" class="mt-2 grid grid-cols-7 gap-1.5 sm:gap-2"></div>
+      </div>
+
       <div id="cal-day-detail" class="mt-4 hidden border-t hairline pt-4 text-[13px]"></div>
     </section>
 
@@ -137,21 +144,26 @@
     let calYear = nowInit.getFullYear();
     let calMonth = nowInit.getMonth(); // 0-11
     let selectedCalDate = '';
-    const CAL_SIZE_KEY = 'dzeard_cal_expanded_v1';
-    let calExpanded = localStorage.getItem(CAL_SIZE_KEY) === '1';
+    const CAL_MODE_KEY = 'dzeard_cal_mode_v2'; // 'year' | 'month'
+    let calMode = localStorage.getItem(CAL_MODE_KEY) === 'month' ? 'month' : 'year';
 
-    function toggleCalSize() {
-      calExpanded = !calExpanded;
-      localStorage.setItem(CAL_SIZE_KEY, calExpanded ? '1' : '0');
+    const MONTH_NAMES = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+    const MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+
+    function toggleCalMode() {
+      calMode = calMode === 'year' ? 'month' : 'year';
+      localStorage.setItem(CAL_MODE_KEY, calMode);
       renderCalendar();
     }
 
-    const MONTH_NAMES = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
-
-    function changeCalMonth(delta) {
-      calMonth += delta;
-      if (calMonth < 0) { calMonth = 11; calYear -= 1; }
-      if (calMonth > 11) { calMonth = 0; calYear += 1; }
+    function navCal(delta) {
+      if (calMode === 'year') {
+        calYear += delta;
+      } else {
+        calMonth += delta;
+        if (calMonth < 0) { calMonth = 11; calYear -= 1; }
+        if (calMonth > 11) { calMonth = 0; calYear += 1; }
+      }
       selectedCalDate = '';
       renderCalendar();
     }
@@ -161,131 +173,177 @@
       renderCalendar();
     }
 
+    function fmtIsoDate(d) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
     function renderCalendar() {
       const list = loadEntries();
-      const titleEl = document.getElementById('cal-month-title');
-      if (titleEl) titleEl.textContent = `${MONTH_NAMES[calMonth]} ${calYear}`;
-
-      const prefix = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-`;
       const byDay = {};
-      let monthPnl = 0;
-      let monthCount = 0;
-
       list.forEach((e) => {
-        if (!e.date || !e.date.startsWith(prefix)) return;
-        if (!byDay[e.date]) byDay[e.date] = { pnl: 0, count: 0, entries: [], hasBE: false };
+        if (!e.date) return;
+        if (!byDay[e.date]) byDay[e.date] = { pnl: 0, count: 0, entries: [] };
         const p = parseFloat(e.pnl);
-        if (!isNaN(p)) {
-          byDay[e.date].pnl += p;
-          monthPnl += p;
-        }
-        if (e.result === 'BE') byDay[e.date].hasBE = true;
+        if (!isNaN(p)) byDay[e.date].pnl += p;
         byDay[e.date].count += 1;
         byDay[e.date].entries.push(e);
-        monthCount += 1;
       });
 
-      const pnlEl = document.getElementById('cal-month-pnl');
-      pnlEl.textContent = fmtUsd(monthPnl);
-      pnlEl.className = 'font-medium tabular ' + (monthPnl > 0 ? 'text-[#22C55E]' : monthPnl < 0 ? 'text-[#EF4444]' : 'text-white');
-      document.getElementById('cal-month-count').textContent = String(monthCount);
+      const titleEl = document.getElementById('cal-period-title');
+      const modeBtn = document.getElementById('cal-mode-btn');
+      const yearWrap = document.getElementById('cal-year-wrap');
+      const monthWrap = document.getElementById('cal-month-wrap');
+      const todayStr = fmtIsoDate(nowInit);
 
-      const firstDay = new Date(calYear, calMonth, 1);
-      // Monday-first index: 0 = Mon ... 6 = Sun
-      const startOffset = (firstDay.getDay() + 6) % 7;
-      const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+      if (calMode === 'year') {
+        titleEl.textContent = String(calYear);
+        modeBtn.textContent = 'Lihat per Bulan';
+        yearWrap.classList.remove('hidden');
+        monthWrap.classList.add('hidden');
 
-      // Switch container sizing between compact GitHub squares and full expanded calendar
-      const sizeBtn = document.getElementById('cal-size-btn');
-      const shell = document.getElementById('cal-shell');
-      const weekdays = document.getElementById('cal-weekdays');
-      const gridEl = document.getElementById('cal-grid');
-      if (sizeBtn) sizeBtn.textContent = calExpanded ? 'Perkecil' : 'Perbesar';
-      if (calExpanded) {
-        shell.className = 'mt-5 w-full';
-        weekdays.className = 'grid grid-cols-7 gap-1.5 text-center text-[10px] uppercase tracking-[0.12em] text-zinc-500 sm:gap-2';
-        weekdays.innerHTML = '<span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span><span>Min</span>';
-        gridEl.className = 'mt-2 grid grid-cols-7 gap-1.5 sm:gap-2';
+        // Compute year totals & max abs daily PnL
+        const yearPrefix = `${calYear}-`;
+        let yearPnl = 0, yearCount = 0, maxAbs = 1;
+        Object.entries(byDay).forEach(([ds, info]) => {
+          if (ds.startsWith(yearPrefix)) {
+            yearPnl += info.pnl;
+            yearCount += info.count;
+            if (Math.abs(info.pnl) > maxAbs) maxAbs = Math.abs(info.pnl);
+          }
+        });
+        const pnlEl = document.getElementById('cal-period-pnl');
+        pnlEl.textContent = fmtUsd(yearPnl);
+        pnlEl.className = 'font-medium tabular ' + (yearPnl > 0 ? 'text-[#22C55E]' : yearPnl < 0 ? 'text-[#EF4444]' : 'text-white');
+        document.getElementById('cal-period-count').textContent = String(yearCount);
+
+        // Build 53-week GitHub grid (Monday-first) for calYear
+        const start = new Date(calYear, 0, 1);
+        const startDayOffset = (start.getDay() + 6) % 7;
+        const gridStart = new Date(calYear, 0, 1 - startDayOffset);
+        const end = new Date(calYear, 11, 31);
+
+        const weeks = [];
+        let cursor = new Date(gridStart);
+        while (cursor <= end || weeks.length < 53) {
+          const col = [];
+          for (let r = 0; r < 7; r++) {
+            col.push(new Date(cursor));
+            cursor.setDate(cursor.getDate() + 1);
+          }
+          weeks.push(col);
+          if (cursor > end && weeks.length >= 52) break;
+        }
+
+        // Month labels row
+        let lastMonth = -1;
+        const monthCells = weeks.map((col) => {
+          const firstInYear = col.find((d) => d.getFullYear() === calYear);
+          if (firstInYear && firstInYear.getMonth() !== lastMonth && firstInYear.getDate() <= 7) {
+            lastMonth = firstInYear.getMonth();
+            return `<span class="w-[11px] shrink-0 text-[10px] text-zinc-500 overflow-visible whitespace-nowrap">${MONTH_SHORT[lastMonth]}</span>`;
+          }
+          return `<span class="w-[11px] shrink-0"></span>`;
+        }).join('');
+
+        // Day rows (7 rows: Mon..Sun)
+        const dayLabels = ['Sen', '', 'Rab', '', 'Jum', '', ''];
+        let rowsHtml = '';
+        for (let r = 0; r < 7; r++) {
+          let rowCells = `<span class="w-7 shrink-0 pr-1.5 text-right text-[9px] leading-[11px] text-zinc-600">${dayLabels[r]}</span>`;
+          for (let wIdx = 0; wIdx < weeks.length; wIdx++) {
+            const d = weeks[wIdx][r];
+            if (d.getFullYear() !== calYear) {
+              rowCells += `<span class="h-[11px] w-[11px] shrink-0"></span>`;
+              continue;
+            }
+            const ds = fmtIsoDate(d);
+            const info = byDay[ds];
+            const isSel = selectedCalDate === ds;
+            const isToday = ds === todayStr;
+            let bg = '#18181B';
+            if (info) {
+              const intensity = Math.min(1, Math.abs(info.pnl) / maxAbs);
+              if (info.pnl > 0) bg = `rgba(34,197,94,${(0.32 + intensity * 0.65).toFixed(2)})`;
+              else if (info.pnl < 0) bg = `rgba(239,68,68,${(0.32 + intensity * 0.65).toFixed(2)})`;
+              else bg = 'rgba(234,179,8,0.45)';
+            }
+            const ring = isSel ? 'outline outline-1 outline-white' : isToday ? 'outline outline-1 outline-white/35' : '';
+            rowCells += `<button type="button" onclick="selectCalDay('${ds}')" style="background:${bg};" title="${ds}${info ? ` · ${fmtUsd(info.pnl)} (${info.count} trade)` : ' · Kosong'}" class="h-[11px] w-[11px] shrink-0 rounded-[2px] border border-white/[0.04] transition hover:border-white/70 ${ring}"></button>`;
+          }
+          rowsHtml += `<div class="flex items-center gap-[3px]">${rowCells}</div>`;
+        }
+
+        document.getElementById('cal-year-grid').innerHTML = `
+          <div class="flex flex-col gap-[3px]">
+            <div class="mb-1 flex items-center gap-[3px] pl-[31px]">${monthCells}</div>
+            ${rowsHtml}
+          </div>
+        `;
       } else {
-        shell.className = 'mt-4 max-w-[260px]';
-        weekdays.className = 'grid grid-cols-7 gap-1.5 text-center text-[9px] uppercase tracking-[0.08em] text-zinc-500';
-        weekdays.innerHTML = '<span>S</span><span>S</span><span>R</span><span>K</span><span>J</span><span>S</span><span>M</span>';
-        gridEl.className = 'mt-1.5 grid grid-cols-7 gap-1.5';
-      }
+        titleEl.textContent = `${MONTH_NAMES[calMonth]} ${calYear}`;
+        modeBtn.textContent = 'Lihat Heatmap Tahun';
+        yearWrap.classList.add('hidden');
+        monthWrap.classList.remove('hidden');
 
-      let maxAbs = 1;
-      Object.values(byDay).forEach((d) => {
-        if (Math.abs(d.pnl) > maxAbs) maxAbs = Math.abs(d.pnl);
-      });
+        const prefix = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-`;
+        let monthPnl = 0, monthCount = 0, maxAbs = 1;
+        Object.entries(byDay).forEach(([ds, info]) => {
+          if (ds.startsWith(prefix)) {
+            monthPnl += info.pnl;
+            monthCount += info.count;
+            if (Math.abs(info.pnl) > maxAbs) maxAbs = Math.abs(info.pnl);
+          }
+        });
+        const pnlEl = document.getElementById('cal-period-pnl');
+        pnlEl.textContent = fmtUsd(monthPnl);
+        pnlEl.className = 'font-medium tabular ' + (monthPnl > 0 ? 'text-[#22C55E]' : monthPnl < 0 ? 'text-[#EF4444]' : 'text-white');
+        document.getElementById('cal-period-count').textContent = String(monthCount);
 
-      let cells = '';
-      for (let i = 0; i < startOffset; i++) {
-        cells += calExpanded
-          ? `<div class="aspect-square rounded-md bg-transparent sm:aspect-[5/4]"></div>`
-          : `<div class="aspect-square rounded-[4px] bg-transparent"></div>`;
-      }
+        const firstDay = new Date(calYear, calMonth, 1);
+        const startOffset = (firstDay.getDay() + 6) % 7;
+        const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
 
-      const todayStr = `${nowInit.getFullYear()}-${String(nowInit.getMonth() + 1).padStart(2, '0')}-${String(nowInit.getDate()).padStart(2, '0')}`;
+        let cells = '';
+        for (let i = 0; i < startOffset; i++) {
+          cells += `<div class="aspect-square rounded-md bg-transparent sm:aspect-[5/4]"></div>`;
+        }
+        for (let day = 1; day <= daysInMonth; day++) {
+          const ds = `${prefix}${String(day).padStart(2, '0')}`;
+          const info = byDay[ds];
+          const isSel = selectedCalDate === ds;
+          const isToday = ds === todayStr;
 
-      for (let day = 1; day <= daysInMonth; day++) {
-        const ds = `${prefix}${String(day).padStart(2, '0')}`;
-        const info = byDay[ds];
-        const isSel = selectedCalDate === ds;
-        const isToday = ds === todayStr;
-
-        let bgStyle = 'background:#161616;';
-        let numColor = 'text-zinc-600';
-        let subHtml = '';
-
-        if (info) {
-          const intensity = Math.min(1, Math.abs(info.pnl) / maxAbs);
-          if (info.pnl > 0) {
-            const alpha = (0.28 + intensity * 0.62).toFixed(2);
-            bgStyle = `background:rgba(34,197,94,${alpha});`;
-            numColor = 'text-white';
-            if (calExpanded) {
+          let bgStyle = 'background:#161616;';
+          let numColor = 'text-zinc-600';
+          let subHtml = '';
+          if (info) {
+            const intensity = Math.min(1, Math.abs(info.pnl) / maxAbs);
+            if (info.pnl > 0) {
+              bgStyle = `background:rgba(34,197,94,${(0.28 + intensity * 0.62).toFixed(2)});`;
+              numColor = 'text-white';
               subHtml = `<span class="hidden text-[10px] font-medium text-white/95 tabular sm:block">+$${Math.abs(info.pnl) >= 100 ? Math.round(Math.abs(info.pnl)) : Math.abs(info.pnl).toFixed(0)}</span>`;
-            }
-          } else if (info.pnl < 0) {
-            const alpha = (0.28 + intensity * 0.62).toFixed(2);
-            bgStyle = `background:rgba(239,68,68,${alpha});`;
-            numColor = 'text-white';
-            if (calExpanded) {
+            } else if (info.pnl < 0) {
+              bgStyle = `background:rgba(239,68,68,${(0.28 + intensity * 0.62).toFixed(2)});`;
+              numColor = 'text-white';
               subHtml = `<span class="hidden text-[10px] font-medium text-white/95 tabular sm:block">-$${Math.abs(info.pnl) >= 100 ? Math.round(Math.abs(info.pnl)) : Math.abs(info.pnl).toFixed(0)}</span>`;
-            }
-          } else {
-            bgStyle = 'background:rgba(234,179,8,0.28);';
-            numColor = 'text-zinc-100';
-            if (calExpanded) {
+            } else {
+              bgStyle = 'background:rgba(234,179,8,0.28);';
+              numColor = 'text-zinc-100';
               subHtml = `<span class="hidden text-[10px] text-zinc-200 sm:block">${info.count}x</span>`;
             }
           }
-        }
-
-        const borderCls = isSel
-          ? 'ring-1 ring-white border-white/80'
-          : isToday
-          ? 'border-white/35'
-          : 'border-white/[0.06]';
-
-        if (calExpanded) {
+          const borderCls = isSel ? 'ring-1 ring-white border-white/80' : isToday ? 'border-white/35' : 'border-white/[0.06]';
           cells += `
             <button type="button" onclick="selectCalDay('${ds}')" style="${bgStyle}" title="${ds}${info ? ` · ${fmtUsd(info.pnl)} (${info.count} trade)` : ' · Kosong'}" class="flex aspect-square flex-col items-start justify-between rounded-md border ${borderCls} p-1.5 text-left transition hover:border-white/50 sm:aspect-[5/4] sm:p-2">
               <span class="text-[10px] font-medium ${numColor} tabular">${day}</span>
               ${subHtml}
             </button>
           `;
-        } else {
-          cells += `
-            <button type="button" onclick="selectCalDay('${ds}')" style="${bgStyle}" title="${ds}${info ? ` · ${fmtUsd(info.pnl)} (${info.count} trade)` : ' · Kosong'}" class="flex aspect-square items-center justify-center rounded-[4px] border ${borderCls} transition hover:border-white/60">
-              <span class="text-[9px] ${numColor} tabular">${day}</span>
-            </button>
-          `;
         }
+        document.getElementById('cal-month-grid').innerHTML = cells;
       }
 
-      document.getElementById('cal-grid').innerHTML = cells;
-
+      // Day detail panel (shared for both year & month modes)
       const detail = document.getElementById('cal-day-detail');
       if (!selectedCalDate) {
         detail.classList.add('hidden');
