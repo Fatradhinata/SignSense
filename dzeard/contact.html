@@ -125,6 +125,7 @@
   <script>
     renderHeader('contact');
     renderFooter();
+    if (typeof initCustomSelects === 'function') initCustomSelects();
 
     const wrap = document.getElementById('contact-hero-wrap');
     const canvas = document.getElementById('contact-hero-canvas');

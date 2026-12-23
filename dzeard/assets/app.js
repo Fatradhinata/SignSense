@@ -480,3 +480,174 @@ function escapeHtml(str) {
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
 }
+
+// Reusable Custom Select Dropdown Component
+// Usage: initCustomSelects() or enhanceCustomSelect(document.getElementById('my-select'))
+function enhanceCustomSelect(selectEl) {
+  if (!selectEl || selectEl.dataset.dzEnhanced === '1') return selectEl && selectEl._dzSelect || null;
+  selectEl.dataset.dzEnhanced = '1';
+
+  const wrap = document.createElement('div');
+  wrap.className = 'dz-select-wrap';
+  selectEl.parentNode.insertBefore(wrap, selectEl);
+  wrap.appendChild(selectEl);
+
+  // Keep native select hidden for accessibility, form validation, and value source of truth
+  selectEl.classList.add('sr-only');
+  selectEl.setAttribute('tabindex', '-1');
+
+  const trigger = document.createElement('button');
+  trigger.type = 'button';
+  trigger.className = 'dz-select-trigger';
+  trigger.setAttribute('aria-haspopup', 'listbox');
+  trigger.setAttribute('aria-expanded', 'false');
+
+  const labelSpan = document.createElement('span');
+  labelSpan.className = 'truncate';
+  const chevron = document.createElement('span');
+  chevron.className = 'dz-select-chevron';
+  chevron.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="m6 9 6 6 6-6"/></svg>';
+  trigger.appendChild(labelSpan);
+  trigger.appendChild(chevron);
+
+  const menu = document.createElement('div');
+  menu.className = 'dz-select-menu';
+  menu.setAttribute('role', 'listbox');
+
+  wrap.appendChild(trigger);
+  wrap.appendChild(menu);
+
+  let isOpen = false;
+  let focusIdx = -1;
+
+  function getEnabledOptions() {
+    return Array.from(menu.querySelectorAll('.dz-select-option'));
+  }
+
+  function renderOptions() {
+    menu.innerHTML = '';
+    const opts = Array.from(selectEl.options);
+    opts.forEach((opt) => {
+      if (opt.disabled && opt.hidden) return;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'dz-select-option';
+      btn.setAttribute('role', 'option');
+      btn.dataset.value = opt.value;
+      const isSelected = opt.value === selectEl.value;
+      if (isSelected) btn.classList.add('is-selected');
+      btn.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+      if (opt.disabled) {
+        btn.disabled = true;
+        btn.style.opacity = '0.45';
+        btn.style.cursor = 'not-allowed';
+      }
+
+      const txt = document.createElement('span');
+      txt.className = 'truncate';
+      txt.textContent = opt.textContent;
+      btn.appendChild(txt);
+
+      if (isSelected && !opt.disabled) {
+        const chk = document.createElement('span');
+        chk.innerHTML = '<svg class="h-3.5 w-3.5 shrink-0 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m5 12 5 5L20 7"/></svg>';
+        btn.appendChild(chk);
+      }
+
+      if (!opt.disabled) {
+        btn.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          selectEl.value = opt.value;
+          selectEl.dispatchEvent(new Event('change', { bubbles: true }));
+          sync();
+          close();
+          trigger.focus();
+        });
+      }
+      menu.appendChild(btn);
+    });
+  }
+
+  function sync() {
+    const selOpt = selectEl.options[selectEl.selectedIndex];
+    const hasVal = selOpt && !(selOpt.disabled && selOpt.value === '');
+    labelSpan.textContent = selOpt ? selOpt.textContent : 'Pilih';
+    labelSpan.className = 'truncate ' + (hasVal ? 'text-white' : 'text-zinc-500');
+    renderOptions();
+  }
+
+  function open() {
+    if (isOpen) return;
+    // Close any other open custom selects first
+    document.querySelectorAll('.dz-select-wrap.is-open').forEach((other) => {
+      if (other !== wrap && other._dzClose) other._dzClose();
+    });
+    isOpen = true;
+    wrap.classList.add('is-open');
+    trigger.setAttribute('aria-expanded', 'true');
+    const items = getEnabledOptions();
+    focusIdx = items.findIndex((el) => el.classList.contains('is-selected'));
+  }
+
+  function close() {
+    if (!isOpen) return;
+    isOpen = false;
+    wrap.classList.remove('is-open');
+    trigger.setAttribute('aria-expanded', 'false');
+    getEnabledOptions().forEach((el) => el.classList.remove('is-focused'));
+  }
+
+  wrap._dzClose = close;
+
+  trigger.addEventListener('click', (ev) => {
+    ev.stopPropagation();
+    if (isOpen) close();
+    else open();
+  });
+
+  trigger.addEventListener('keydown', (e) => {
+    const items = getEnabledOptions().filter((el) => !el.disabled);
+    if (e.key === 'Escape') {
+      close();
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      if (!isOpen) open();
+      if (items.length) {
+        focusIdx = (focusIdx + 1) % items.length;
+        items.forEach((el, i) => el.classList.toggle('is-focused', i === focusIdx));
+        items[focusIdx].scrollIntoView({ block: 'nearest' });
+      }
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (!isOpen) open();
+      if (items.length) {
+        focusIdx = (focusIdx - 1 + items.length) % items.length;
+        items.forEach((el, i) => el.classList.toggle('is-focused', i === focusIdx));
+        items[focusIdx].scrollIntoView({ block: 'nearest' });
+      }
+    } else if (e.key === 'Enter' && isOpen && focusIdx >= 0 && items[focusIdx]) {
+      e.preventDefault();
+      items[focusIdx].click();
+    }
+  });
+
+  selectEl.addEventListener('change', sync);
+  if (!window.__dzSelectDocBound) {
+    window.__dzSelectDocBound = true;
+    document.addEventListener('click', () => {
+      document.querySelectorAll('.dz-select-wrap.is-open').forEach((w) => {
+        if (w._dzClose) w._dzClose();
+      });
+    });
+  }
+
+  const api = { sync, open, close };
+  selectEl._dzSelect = api;
+  sync();
+  return api;
+}
+
+function initCustomSelects(selector) {
+  const list = document.querySelectorAll(selector || 'select');
+  list.forEach((el) => enhanceCustomSelect(el));
+}

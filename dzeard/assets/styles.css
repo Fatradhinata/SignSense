@@ -450,3 +450,90 @@ body.is-scrolled .silk-hero-canvas {
 .tk-word {
   display: inline-block;
 }
+
+/* Reusable Custom Select Dropdown (Monochrome Dzeard) */
+.dz-select-wrap {
+  position: relative;
+  width: 100%;
+}
+.dz-select-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: #080808;
+  padding: 11px 14px;
+  font-size: 14px;
+  color: #F4F4F5;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+.dz-select-trigger:hover {
+  border-color: rgba(255, 255, 255, 0.22);
+}
+.dz-select-wrap.is-open .dz-select-trigger {
+  border-color: rgba(255, 255, 255, 0.4);
+  background: #0C0C0C;
+}
+.dz-select-chevron {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  color: #71717A;
+  transition: transform 0.22s ease, color 0.2s ease;
+}
+.dz-select-wrap.is-open .dz-select-chevron {
+  transform: rotate(180deg);
+  color: #E4E4E7;
+}
+.dz-select-menu {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 60;
+  max-height: 280px;
+  overflow-y: auto;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: #101010;
+  padding: 5px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.78);
+  opacity: 0;
+  transform: translateY(-6px) scale(0.985);
+  pointer-events: none;
+  transition: opacity 0.16s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.dz-select-wrap.is-open .dz-select-menu {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+.dz-select-option {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-radius: 8px;
+  padding: 9px 12px;
+  font-size: 13px;
+  color: #A1A1AA;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+.dz-select-option:hover,
+.dz-select-option.is-focused {
+  background: rgba(255, 255, 255, 0.06);
+  color: #FFFFFF;
+}
+.dz-select-option.is-selected {
+  background: rgba(255, 255, 255, 0.08);
+  color: #FFFFFF;
+  font-weight: 500;
+}
