@@ -21,83 +21,253 @@
   </script>
   <link rel="stylesheet" href="assets/styles.css" />
 </head>
-<body class="bg-obsidian text-zinc-100">
+<body class="bg-obsidian text-zinc-100 antialiased">
   <div id="site-header"></div>
 
-  <main class="mx-auto max-w-6xl px-5 pt-28 pb-16 md:px-6 md:pt-32 md:pb-20">
-    <div class="border-b hairline pb-10">
-      <p class="text-[12px] uppercase tracking-[0.18em] text-zinc-500">Tools Interaktif</p>
-      <h1 class="mt-2.5 text-[36px] font-medium tracking-[-0.03em] text-white md:text-[48px]">Kalkulator Lot &amp; Risiko.</h1>
-      <p class="mt-3 max-w-xl text-[15px] text-zinc-400">Hitung ukuran lot secara presisi, termasuk mode XAUUSD 2 desimal dan 3 desimal, serta proyeksi target Risk:Reward.</p>
+  <main class="mx-auto max-w-6xl px-5 pt-28 pb-16 md:px-6 md:pt-32 md:pb-24">
+    <!-- Header + Mode Switch -->
+    <div class="flex flex-col justify-between gap-6 border-b hairline pb-8 md:flex-row md:items-end">
+      <div>
+        <p class="text-[12px] uppercase tracking-[0.18em] text-zinc-500">Tools Interaktif</p>
+        <h1 class="mt-2.5 text-[34px] font-medium tracking-[-0.03em] text-white md:text-[46px]">Kalkulator Lot &amp; Risiko.</h1>
+        <p class="mt-3 max-w-xl text-[15px] text-zinc-400">Hitung ukuran lot yang dibulatkan ke bawah agar risiko tidak pernah melewati batas yang kamu tentukan.</p>
+      </div>
+
+      <div class="inline-grid grid-cols-2 rounded-xl border hairline bg-surface p-1 text-[13px]">
+        <button id="mode-basic-btn" type="button" onclick="setMode('basic')" class="rounded-lg px-5 py-2 font-medium transition">Basic</button>
+        <button id="mode-adv-btn" type="button" onclick="setMode('advanced')" class="rounded-lg px-5 py-2 font-medium transition">Advanced</button>
+      </div>
     </div>
 
-    <!-- CALCULATOR -->
-    <section class="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-12">
-      <div class="rounded-2xl border hairline bg-surface p-6 md:p-7 lg:col-span-7">
-        <label class="mb-2.5 block text-[11px] uppercase tracking-[0.14em] text-zinc-500">Instrumen &amp; Presisi Desimal</label>
-        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
-          <button onclick="setInst('xau2')" data-i="xau2" class="inst-btn rounded-xl border hairline-strong bg-white px-4 py-3 text-left text-[13px] font-medium text-black">XAUUSD · 2 Desimal <span class="block text-[11px] font-normal opacity-70">0.01 · $10/pip per lot</span></button>
-          <button onclick="setInst('xau3')" data-i="xau3" class="inst-btn rounded-xl border hairline bg-elevated px-4 py-3 text-left text-[13px] font-medium text-zinc-300">XAUUSD · 3 Desimal <span class="block text-[11px] font-normal text-zinc-500">0.001 · $1/poin per lot</span></button>
-          <button onclick="setInst('major')" data-i="major" class="inst-btn rounded-xl border hairline bg-elevated px-4 py-3 text-left text-[13px] font-medium text-zinc-300">EURUSD / GBPUSD <span class="block text-[11px] font-normal text-zinc-500">4/5 desimal · $10/pip per lot</span></button>
-          <button onclick="setInst('jpy')" data-i="jpy" class="inst-btn rounded-xl border hairline bg-elevated px-4 py-3 text-left text-[13px] font-medium text-zinc-300">USDJPY <span class="block text-[11px] font-normal text-zinc-500">Estimasi ~$6.6/pip per lot</span></button>
-        </div>
-
-        <div class="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2">
-          <div>
-            <label class="mb-2 block text-[11px] uppercase tracking-[0.14em] text-zinc-500">Modal Akun (USD)</label>
-            <div class="flex items-center rounded-xl border hairline bg-obsidian px-4 py-3 focus-within:border-white/40">
-              <span class="mr-2 text-zinc-500">$</span>
-              <input id="c-bal" type="number" value="1000" oninput="calc()" class="w-full bg-transparent text-[18px] font-medium text-white outline-none tabular" />
+    <section class="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <!-- LEFT: INPUTS -->
+      <div class="space-y-6 lg:col-span-7">
+        <!-- Instrument + Currency -->
+        <div class="rounded-2xl border hairline bg-surface p-5 md:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <label for="c-inst" class="text-[11px] uppercase tracking-[0.14em] text-zinc-500">Instrumen</label>
+            <div class="inline-flex gap-1.5 text-[12px]">
+              <button type="button" id="cur-usd" onclick="setCurrency('USD')" class="rounded-lg border px-3 py-1 transition">USD</button>
+              <button type="button" id="cur-idr" onclick="setCurrency('IDR')" class="rounded-lg border px-3 py-1 transition">IDR</button>
             </div>
           </div>
-          <div>
-            <label class="mb-2 block text-[11px] uppercase tracking-[0.14em] text-zinc-500">Risiko per Entry (%)</label>
-            <div class="flex items-center rounded-xl border hairline bg-obsidian px-4 py-3 focus-within:border-white/40">
-              <input id="c-risk" type="number" step="0.1" value="2" oninput="calc()" class="w-full bg-transparent text-[18px] font-medium text-white outline-none tabular" />
-              <span class="ml-2 text-zinc-500">%</span>
+
+          <select id="c-inst" onchange="onInstChange()" class="mt-3 w-full rounded-xl border hairline bg-obsidian px-4 py-3 text-[14px] text-white outline-none transition focus:border-white/35">
+            <option value="xau2">XAUUSD (Emas · 2 Desimal, $10/pip per lot)</option>
+            <option value="xau3">XAUUSD (Emas · 3 Desimal, $1/poin per lot)</option>
+            <option value="xag">XAGUSD (Perak · $50/pip per lot)</option>
+            <option value="major">EURUSD / GBPUSD (Major · $10/pip per lot)</option>
+            <option value="usdjpy">USDJPY (Kurs Manual)</option>
+            <option value="gbpjpy">GBPJPY (Kurs Manual)</option>
+            <option value="nas100">NAS100 (Indeks · $1/poin per lot)</option>
+            <option value="btcusd">BTCUSD (Kripto · $1/USD gerak per lot)</option>
+          </select>
+          <p id="c-inst-hint" class="mt-2.5 text-[12px] text-zinc-500"></p>
+
+          <div id="fx-rates-row" class="mt-4 hidden grid grid-cols-1 gap-4 border-t hairline pt-4 sm:grid-cols-2">
+            <div id="jpy-rate-wrap" class="hidden">
+              <label for="c-jpy" class="mb-1.5 block text-[11px] uppercase tracking-[0.14em] text-zinc-500">Kurs USDJPY Saat Ini</label>
+              <input id="c-jpy" type="number" step="0.01" value="150" oninput="calc()" class="w-full rounded-xl border hairline bg-obsidian px-3.5 py-2.5 text-[14px] text-white outline-none focus:border-white/35 tabular" />
+            </div>
+            <div id="idr-rate-wrap" class="hidden">
+              <label for="c-idr" class="mb-1.5 block text-[11px] uppercase tracking-[0.14em] text-zinc-500">Kurs USD ke IDR</label>
+              <input id="c-idr" type="number" step="50" value="16000" oninput="calc()" class="w-full rounded-xl border hairline bg-obsidian px-3.5 py-2.5 text-[14px] text-white outline-none focus:border-white/35 tabular" />
             </div>
           </div>
         </div>
 
-        <div class="mt-3 flex flex-wrap gap-2">
-          <button onclick="setRisk(0.5)" class="rounded-full border hairline px-3 py-1 text-[12px] text-zinc-400 hover:border-white/30 hover:text-white">0.5%</button>
-          <button onclick="setRisk(1)" class="rounded-full border hairline px-3 py-1 text-[12px] text-zinc-400 hover:border-white/30 hover:text-white">1%</button>
-          <button onclick="setRisk(2)" class="rounded-full border hairline px-3 py-1 text-[12px] text-zinc-400 hover:border-white/30 hover:text-white">2%</button>
-          <button onclick="setRisk(3)" class="rounded-full border hairline px-3 py-1 text-[12px] text-zinc-400 hover:border-white/30 hover:text-white">3%</button>
-          <button onclick="setRisk(5)" class="rounded-full border hairline px-3 py-1 text-[12px] text-zinc-400 hover:border-white/30 hover:text-white">5%</button>
+        <!-- Capital & Risk -->
+        <div class="rounded-2xl border hairline bg-surface p-5 md:p-6">
+          <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+            <div>
+              <label for="c-bal" class="mb-2 block text-[11px] uppercase tracking-[0.14em] text-zinc-500">Modal Akun (<span id="bal-cur-label">USD</span>)</label>
+              <input id="c-bal" type="number" step="any" value="1000" oninput="calc()" class="w-full rounded-xl border hairline bg-obsidian px-4 py-3 text-[18px] font-medium text-white outline-none focus:border-white/35 tabular" />
+            </div>
+            <div>
+              <label for="c-risk" class="mb-2 block text-[11px] uppercase tracking-[0.14em] text-zinc-500">Risiko per Entry (%)</label>
+              <input id="c-risk" type="number" step="0.1" value="2" oninput="calc()" class="w-full rounded-xl border hairline bg-obsidian px-4 py-3 text-[18px] font-medium text-white outline-none focus:border-white/35 tabular" />
+            </div>
+          </div>
+
+          <div class="mt-3.5 flex flex-wrap gap-2">
+            <button type="button" onclick="setRisk(0.5)" class="rounded-full border hairline px-3 py-1 text-[12px] text-zinc-400 transition hover:border-white/30 hover:text-white">0.5%</button>
+            <button type="button" onclick="setRisk(1)" class="rounded-full border hairline px-3 py-1 text-[12px] text-zinc-400 transition hover:border-white/30 hover:text-white">1%</button>
+            <button type="button" onclick="setRisk(2)" class="rounded-full border hairline px-3 py-1 text-[12px] text-zinc-400 transition hover:border-white/30 hover:text-white">2%</button>
+            <button type="button" onclick="setRisk(3)" class="rounded-full border hairline px-3 py-1 text-[12px] text-zinc-400 transition hover:border-white/30 hover:text-white">3%</button>
+            <button type="button" onclick="setRisk(5)" class="rounded-full border hairline px-3 py-1 text-[12px] text-zinc-400 transition hover:border-white/30 hover:text-white">5%</button>
+          </div>
         </div>
 
-        <div class="mt-6">
-          <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
-            <label class="text-[11px] uppercase tracking-[0.14em] text-zinc-500">Stop Loss (Pips / Poin)</label>
-            <span id="c-hint" class="text-[12px] text-zinc-500">XAUUSD 2 desimal: 1 pip = $0.10 gerak harga</span>
+        <!-- Stop Loss & Direction -->
+        <div class="rounded-2xl border hairline bg-surface p-5 md:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <p class="text-[11px] uppercase tracking-[0.14em] text-zinc-500">Stop Loss</p>
+            <div id="sl-mode-wrap" class="inline-flex gap-1.5 text-[12px]">
+              <button type="button" id="slm-pips" onclick="setSlMode('pips')" class="rounded-lg border px-3 py-1 transition">Jarak Pip / Poin</button>
+              <button type="button" id="slm-price" onclick="setSlMode('price')" class="rounded-lg border px-3 py-1 transition">Harga Entry &amp; SL</button>
+            </div>
           </div>
-          <input id="c-sl" type="number" value="200" oninput="calc()" class="w-full rounded-xl border hairline bg-obsidian px-4 py-3 text-[18px] font-medium text-white outline-none focus:border-white/40 tabular" />
+
+          <!-- Pips Mode -->
+          <div id="sl-pips-box" class="mt-4">
+            <label for="c-sl" class="mb-1.5 block text-[12px] text-zinc-400">Jarak SL (<span id="sl-unit-label">pip</span>)</label>
+            <input id="c-sl" type="number" step="any" value="200" oninput="calc()" class="w-full rounded-xl border hairline bg-obsidian px-4 py-3 text-[18px] font-medium text-white outline-none focus:border-white/35 tabular" />
+          </div>
+
+          <!-- Price Mode -->
+          <div id="sl-price-box" class="mt-4 hidden space-y-4">
+            <div id="dir-row" class="hidden grid grid-cols-2 gap-2">
+              <button type="button" id="dir-buy" onclick="setDir('buy')" class="rounded-xl border py-2.5 text-[13px] font-medium transition">Buy</button>
+              <button type="button" id="dir-sell" onclick="setDir('sell')" class="rounded-xl border py-2.5 text-[13px] font-medium transition">Sell</button>
+            </div>
+
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <label for="c-entry" class="mb-1.5 block text-[12px] text-zinc-400">Harga Entry</label>
+                <input id="c-entry" type="number" step="any" placeholder="Contoh: 2650.00" oninput="calc()" class="w-full rounded-xl border hairline bg-obsidian px-3.5 py-2.5 text-[15px] text-white outline-none focus:border-white/35 tabular" />
+              </div>
+              <div>
+                <label for="c-sl-price" class="mb-1.5 block text-[12px] text-zinc-400">Harga Stop Loss</label>
+                <input id="c-sl-price" type="number" step="any" placeholder="Contoh: 2630.00" oninput="calc()" class="w-full rounded-xl border hairline bg-obsidian px-3.5 py-2.5 text-[15px] text-white outline-none focus:border-white/35 tabular" />
+              </div>
+            </div>
+
+            <div id="tp-price-wrap" class="hidden">
+              <label for="c-tp-price" class="mb-1.5 block text-[12px] text-zinc-400">Harga Take Profit (opsional)</label>
+              <input id="c-tp-price" type="number" step="any" placeholder="Contoh: 2690.00" oninput="calc()" class="w-full rounded-xl border hairline bg-obsidian px-3.5 py-2.5 text-[15px] text-white outline-none focus:border-white/35 tabular" />
+            </div>
+
+            <p id="price-validation" class="text-[12px] text-[#EF4444]"></p>
+          </div>
+        </div>
+
+        <!-- ADVANCED PANELS -->
+        <div id="adv-panels" class="hidden space-y-6">
+          <!-- Costs, Broker Spec, Leverage -->
+          <div class="rounded-2xl border hairline bg-surface p-5 md:p-6">
+            <p class="text-[11px] uppercase tracking-[0.14em] text-zinc-500">Biaya, Leverage &amp; Spesifikasi Broker</p>
+            <div class="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3">
+              <div>
+                <label for="c-spread" class="mb-1.5 block text-[11px] text-zinc-400">Spread (pip/poin)</label>
+                <input id="c-spread" type="number" step="0.1" value="2" oninput="calc()" class="w-full rounded-xl border hairline bg-obsidian px-3.5 py-2.5 text-[14px] text-white outline-none focus:border-white/35 tabular" />
+              </div>
+              <div>
+                <label for="c-comm" class="mb-1.5 block text-[11px] text-zinc-400">Komisi / Lot ($)</label>
+                <input id="c-comm" type="number" step="0.5" value="0" oninput="calc()" class="w-full rounded-xl border hairline bg-obsidian px-3.5 py-2.5 text-[14px] text-white outline-none focus:border-white/35 tabular" />
+              </div>
+              <div>
+                <label for="c-lev" class="mb-1.5 block text-[11px] text-zinc-400">Leverage (1:X)</label>
+                <input id="c-lev" type="number" step="10" value="100" oninput="calc()" class="w-full rounded-xl border hairline bg-obsidian px-3.5 py-2.5 text-[14px] text-white outline-none focus:border-white/35 tabular" />
+              </div>
+              <div>
+                <label for="c-step" class="mb-1.5 block text-[11px] text-zinc-400">Step Lot Broker</label>
+                <select id="c-step" onchange="calc()" class="w-full rounded-xl border hairline bg-obsidian px-3 py-2.5 text-[14px] text-white outline-none focus:border-white/35">
+                  <option value="0.01">0.01 (Standar)</option>
+                  <option value="0.1">0.10 (Mini)</option>
+                  <option value="1">1.00 (Cent / Micro)</option>
+                </select>
+              </div>
+              <div>
+                <label for="c-pipval" class="mb-1.5 block text-[11px] text-zinc-400">Nilai/Pip/Lot ($)</label>
+                <input id="c-pipval" type="number" step="any" oninput="calc()" class="w-full rounded-xl border hairline bg-obsidian px-3.5 py-2.5 text-[14px] text-white outline-none focus:border-white/35 tabular" />
+              </div>
+              <div>
+                <label for="c-contract" class="mb-1.5 block text-[11px] text-zinc-400">Contract Size</label>
+                <input id="c-contract" type="number" step="any" oninput="calc()" class="w-full rounded-xl border hairline bg-obsidian px-3.5 py-2.5 text-[14px] text-white outline-none focus:border-white/35 tabular" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Partial TP + Expectancy + Portfolio Heat -->
+          <div class="rounded-2xl border hairline bg-surface p-5 md:p-6">
+            <p class="text-[11px] uppercase tracking-[0.14em] text-zinc-500">Partial TP, Expectancy &amp; Portfolio Heat</p>
+            <div class="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
+              <div>
+                <label for="c-tp1r" class="mb-1.5 block text-[11px] text-zinc-400">TP1 (R)</label>
+                <input id="c-tp1r" type="number" step="0.1" value="1" oninput="calc()" class="w-full rounded-xl border hairline bg-obsidian px-3 py-2 text-[14px] text-white outline-none focus:border-white/35 tabular" />
+              </div>
+              <div>
+                <label for="c-tp1p" class="mb-1.5 block text-[11px] text-zinc-400">Tutup TP1 (%)</label>
+                <input id="c-tp1p" type="number" step="5" value="50" oninput="calc()" class="w-full rounded-xl border hairline bg-obsidian px-3 py-2 text-[14px] text-white outline-none focus:border-white/35 tabular" />
+              </div>
+              <div>
+                <label for="c-tp2r" class="mb-1.5 block text-[11px] text-zinc-400">TP2 (R)</label>
+                <input id="c-tp2r" type="number" step="0.1" value="3" oninput="calc()" class="w-full rounded-xl border hairline bg-obsidian px-3 py-2 text-[14px] text-white outline-none focus:border-white/35 tabular" />
+              </div>
+              <div>
+                <label for="c-wr" class="mb-1.5 block text-[11px] text-zinc-400">Win Rate (%)</label>
+                <input id="c-wr" type="number" step="1" value="45" oninput="calc()" class="w-full rounded-xl border hairline bg-obsidian px-3 py-2 text-[14px] text-white outline-none focus:border-white/35 tabular" />
+              </div>
+            </div>
+
+            <div class="mt-4 grid grid-cols-1 gap-4 border-t hairline pt-4 sm:grid-cols-2">
+              <div>
+                <label for="c-open-risk" class="mb-1.5 block text-[11px] text-zinc-400">Risiko Posisi Terbuka Lain (%)</label>
+                <input id="c-open-risk" type="number" step="0.1" value="0" oninput="calc()" class="w-full rounded-xl border hairline bg-obsidian px-3.5 py-2 text-[14px] text-white outline-none focus:border-white/35 tabular" />
+              </div>
+              <div>
+                <label for="c-max-heat" class="mb-1.5 block text-[11px] text-zinc-400">Batas Maksimal Portfolio Heat (%)</label>
+                <input id="c-max-heat" type="number" step="0.5" value="5" oninput="calc()" class="w-full rounded-xl border hairline bg-obsidian px-3.5 py-2 text-[14px] text-white outline-none focus:border-white/35 tabular" />
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
-      <div class="flex flex-col justify-between rounded-2xl border hairline-strong bg-elevated p-6 md:p-7 lg:col-span-5">
-        <div>
-          <p class="text-[11px] uppercase tracking-[0.16em] text-zinc-500">Ukuran Posisi Disarankan</p>
-          <div class="mt-3 flex items-baseline gap-2.5">
-            <span id="o-lot" class="text-[58px] font-medium leading-none tracking-[-0.04em] text-white tabular">0.01</span>
-            <span class="text-[16px] text-zinc-500">lot</span>
-          </div>
-          <p id="o-warn" class="mt-3 text-[13px] text-zinc-400">Sesuai contract size standar 100 oz / 100.000 unit.</p>
-        </div>
+      <!-- RIGHT: RESULTS -->
+      <div class="lg:col-span-5">
+        <div class="sticky top-24 space-y-5">
+          <div class="rounded-2xl border hairline-strong bg-elevated p-6 md:p-7">
+            <p class="text-[11px] uppercase tracking-[0.16em] text-zinc-500">Ukuran Posisi Disarankan</p>
+            <div class="mt-3 flex items-baseline gap-2.5">
+              <span id="o-lot" class="text-[54px] font-medium leading-none tracking-[-0.04em] text-white tabular md:text-[60px]">0.01</span>
+              <span class="text-[16px] text-zinc-500">lot</span>
+            </div>
 
-        <div class="mt-8 space-y-3 border-t hairline pt-5 text-[14px]">
-          <div class="flex justify-between"><span class="text-zinc-500">Batas Rugi (1R)</span><span id="o-risk" class="font-medium text-white tabular">$20.00</span></div>
-          <div class="flex justify-between"><span class="text-zinc-500">Nilai per Pip (lot ini)</span><span id="o-pip" class="font-medium text-white tabular">$0.10</span></div>
-          <div class="flex justify-between"><span class="text-zinc-500">Ketahanan Loss Beruntun</span><span id="o-streak" class="font-medium text-white tabular">50x</span></div>
-        </div>
+            <p id="o-sentence" class="mt-3.5 text-[14px] leading-relaxed text-zinc-300"></p>
+            <p id="o-warn" class="mt-2.5 text-[12px] leading-relaxed text-[#EAB308]"></p>
 
-        <div class="mt-6 rounded-xl border hairline bg-obsidian p-4">
-          <p class="mb-3 text-[11px] uppercase tracking-[0.14em] text-zinc-500">Proyeksi Target Profit (Risk : Reward)</p>
-          <div class="grid grid-cols-3 gap-2 text-center">
-            <div class="rounded-lg border hairline bg-surface py-2.5"><span class="block text-[11px] text-zinc-500">1:1</span><span id="rr-1" class="text-[14px] font-medium text-white tabular">$20</span></div>
-            <div class="rounded-lg border hairline bg-surface py-2.5"><span class="block text-[11px] text-zinc-500">1:2</span><span id="rr-2" class="text-[14px] font-medium text-white tabular">$40</span></div>
-            <div class="rounded-lg border hairline bg-surface py-2.5"><span class="block text-[11px] text-zinc-500">1:3</span><span id="rr-3" class="text-[14px] font-medium text-white tabular">$60</span></div>
+            <div class="mt-6 space-y-2.5 border-t hairline pt-5 text-[13px]">
+              <div class="flex justify-between"><span class="text-zinc-500">Risiko Aktual (dibulatkan ke bawah)</span><span id="o-risk" class="font-medium text-white tabular">-</span></div>
+              <div class="flex justify-between"><span class="text-zinc-500">Jarak Stop Loss</span><span id="o-sl-dist" class="font-medium text-white tabular">-</span></div>
+              <div class="flex justify-between"><span class="text-zinc-500">Nilai per <span id="o-pip-unit">pip</span> (lot ini)</span><span id="o-pip" class="font-medium text-white tabular">-</span></div>
+              <div class="flex justify-between"><span class="text-zinc-500">Target 1:2 (kotor)</span><span id="o-t2" class="font-medium text-[#22C55E] tabular">-</span></div>
+            </div>
+
+            <!-- Advanced Results -->
+            <div id="adv-results" class="mt-5 hidden space-y-2.5 border-t hairline pt-5 text-[13px]">
+              <div class="flex justify-between"><span class="text-zinc-500">Biaya Spread + Komisi</span><span id="o-cost" class="font-medium text-zinc-200 tabular">-</span></div>
+              <div class="flex justify-between"><span class="text-zinc-500">R:R Bersih (setelah biaya)</span><span id="o-net-rr" class="font-medium text-white tabular">-</span></div>
+              <div class="flex justify-between"><span class="text-zinc-500">Margin Terpakai / Free Margin</span><span id="o-margin" class="font-medium text-white tabular">-</span></div>
+              <div class="flex justify-between"><span class="text-zinc-500">Partial TP (R rata-rata)</span><span id="o-partial" class="font-medium text-white tabular">-</span></div>
+              <div class="flex justify-between"><span class="text-zinc-500">Expectancy / 20 Trade</span><span id="o-exp" class="font-medium text-white tabular">-</span></div>
+              <div class="flex justify-between"><span class="text-zinc-500">Total Portfolio Heat</span><span id="o-heat" class="font-medium text-white tabular">-</span></div>
+
+              <div class="mt-4 border-t hairline pt-4">
+                <p class="text-[11px] uppercase tracking-[0.14em] text-zinc-500">Simulasi Loss Beruntun (Modal Mengecil)</p>
+                <div class="mt-2.5 grid grid-cols-3 gap-2 text-center">
+                  <div class="rounded-lg border hairline bg-obsidian py-2.5">
+                    <span class="block text-[11px] text-zinc-500">5x Loss</span>
+                    <span id="st-5" class="text-[13px] font-medium text-zinc-200 tabular">-</span>
+                  </div>
+                  <div class="rounded-lg border hairline bg-obsidian py-2.5">
+                    <span class="block text-[11px] text-zinc-500">10x Loss</span>
+                    <span id="st-10" class="text-[13px] font-medium text-zinc-200 tabular">-</span>
+                  </div>
+                  <div class="rounded-lg border hairline bg-obsidian py-2.5">
+                    <span class="block text-[11px] text-zinc-500">15x Loss</span>
+                    <span id="st-15" class="text-[13px] font-medium text-zinc-200 tabular">-</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-6 flex flex-wrap gap-2.5">
+              <button type="button" onclick="copyPlan()" class="flex-1 rounded-full bg-white px-5 py-2.5 text-[13px] font-medium text-black transition hover:bg-zinc-200">Salin Rencana Trade</button>
+              <button type="button" onclick="resetCalc()" class="rounded-full border hairline-strong px-4 py-2.5 text-[12px] text-zinc-400 transition hover:border-white/35 hover:text-white">Reset</button>
+            </div>
+
+            <p class="mt-4 text-[11px] text-zinc-500">Cek spesifikasi kontrak di brokermu. Semua angka bawaan hanya preset awal.</p>
           </div>
         </div>
       </div>
@@ -112,28 +282,131 @@
     renderHeader('tools');
     renderFooter();
 
-    const INST = {
-      xau2: { pip: 10, sl: 200, hint: 'XAUUSD 2 desimal: 1 pip = $0.10 gerak harga ($10/pip per lot)' },
-      xau3: { pip: 1, sl: 2000, hint: 'XAUUSD 3 desimal: 1 poin = $0.01 gerak harga ($1/poin per lot)' },
-      major: { pip: 10, sl: 20, hint: 'Pair Major: 1 pip = 0.0001 ($10/pip per lot standar)' },
-      jpy: { pip: 6.6, sl: 25, hint: 'USDJPY estimasi pada kurs ~150 ($6.6/pip per lot standar)' },
-    };
-    let curInst = 'xau2';
+    const CALC_KEY = 'dzeard_lot_calc_v1';
 
-    function setInst(k) {
-      curInst = k;
-      document.querySelectorAll('.inst-btn').forEach((b) => {
-        const sub = b.querySelector('span');
-        if (b.dataset.i === k) {
-          b.className = 'inst-btn rounded-xl border hairline-strong bg-white px-4 py-3 text-left text-[13px] font-medium text-black';
-          sub.className = 'block text-[11px] font-normal opacity-70';
-        } else {
-          b.className = 'inst-btn rounded-xl border hairline bg-elevated px-4 py-3 text-left text-[13px] font-medium text-zinc-300';
-          sub.className = 'block text-[11px] font-normal text-zinc-500';
-        }
-      });
-      document.getElementById('c-sl').value = INST[k].sl;
-      document.getElementById('c-hint').textContent = INST[k].hint;
+    const PRESETS = {
+      xau2:   { label: 'XAUUSD (2 Des)', unit: 'pip',  pipSize: 0.1,    pipVal: 10,   contract: 100,    defaultPrice: 2650,   defaultSlPips: 200,  isJpy: false, hint: 'XAUUSD 2 desimal: 1 pip = $0.10 gerak harga ($10/pip per lot standar 100 oz).' },
+      xau3:   { label: 'XAUUSD (3 Des)', unit: 'poin', pipSize: 0.01,   pipVal: 1,    contract: 100,    defaultPrice: 2650,   defaultSlPips: 2000, isJpy: false, hint: 'XAUUSD 3 desimal: 1 poin = $0.01 gerak harga ($1/poin per lot standar 100 oz).' },
+      xag:    { label: 'XAGUSD',         unit: 'pip',  pipSize: 0.01,   pipVal: 50,   contract: 5000,   defaultPrice: 30,     defaultSlPips: 40,   isJpy: false, hint: 'XAGUSD: 1 pip = $0.01 gerak harga (~$50/pip per lot 5.000 oz).' },
+      major:  { label: 'EURUSD / GBPUSD',unit: 'pip',  pipSize: 0.0001, pipVal: 10,   contract: 100000, defaultPrice: 1.08,   defaultSlPips: 20,   isJpy: false, hint: 'Pair Major: 1 pip = 0.0001 ($10/pip per lot standar 100.000 unit).' },
+      usdjpy: { label: 'USDJPY',         unit: 'pip',  pipSize: 0.01,   pipVal: 6.67, contract: 100000, defaultPrice: 150,    defaultSlPips: 25,   isJpy: true,  hint: 'USDJPY: 1 pip = 0.01. Nilai/pip dihitung dari kurs USDJPY yang kamu isi.' },
+      gbpjpy: { label: 'GBPJPY',         unit: 'pip',  pipSize: 0.01,   pipVal: 6.67, contract: 100000, defaultPrice: 192,    defaultSlPips: 30,   isJpy: true,  hint: 'GBPJPY: 1 pip = 0.01. Nilai/pip dihitung dari kurs USDJPY yang kamu isi.' },
+      nas100: { label: 'NAS100',         unit: 'poin', pipSize: 1,      pipVal: 1,    contract: 1,      defaultPrice: 21000,  defaultSlPips: 50,   isJpy: false, hint: 'NAS100: preset 1 poin = $1 per lot. Sesuaikan dengan brokermu.' },
+      btcusd: { label: 'BTCUSD',         unit: 'USD',  pipSize: 1,      pipVal: 1,    contract: 1,      defaultPrice: 95000,  defaultSlPips: 800,  isJpy: false, hint: 'BTCUSD: preset $1 gerak harga = $1 per 1 lot (1 BTC).' },
+    };
+
+    let state = {
+      mode: 'basic',
+      currency: 'USD',
+      slMode: 'pips',
+      dir: 'buy',
+      inst: 'xau2',
+    };
+
+    function loadCalcState() {
+      try {
+        const raw = localStorage.getItem(CALC_KEY);
+        if (!raw) return;
+        const s = JSON.parse(raw);
+        if (s.mode) state.mode = s.mode;
+        if (s.currency) state.currency = s.currency;
+        if (s.slMode) state.slMode = s.slMode;
+        if (s.dir) state.dir = s.dir;
+        if (s.inst && PRESETS[s.inst]) state.inst = s.inst;
+        const ids = ['c-bal', 'c-risk', 'c-sl', 'c-jpy', 'c-idr', 'c-entry', 'c-sl-price', 'c-tp-price', 'c-spread', 'c-comm', 'c-lev', 'c-step', 'c-pipval', 'c-contract', 'c-tp1r', 'c-tp1p', 'c-tp2r', 'c-wr', 'c-open-risk', 'c-max-heat'];
+        ids.forEach((id) => {
+          if (s.fields && s.fields[id] !== undefined) {
+            const el = document.getElementById(id);
+            if (el) el.value = s.fields[id];
+          }
+        });
+      } catch (e) {}
+    }
+
+    function saveCalcState() {
+      try {
+        const fields = {};
+        const ids = ['c-bal', 'c-risk', 'c-sl', 'c-jpy', 'c-idr', 'c-entry', 'c-sl-price', 'c-tp-price', 'c-spread', 'c-comm', 'c-lev', 'c-step', 'c-pipval', 'c-contract', 'c-tp1r', 'c-tp1p', 'c-tp2r', 'c-wr', 'c-open-risk', 'c-max-heat'];
+        ids.forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) fields[id] = el.value;
+        });
+        localStorage.setItem(CALC_KEY, JSON.stringify({ ...state, fields }));
+      } catch (e) {}
+    }
+
+    function fmtMoney(usdVal) {
+      const idrRate = Math.max(1, parseFloat(document.getElementById('c-idr').value) || 16000);
+      if (state.currency === 'IDR') {
+        return 'Rp ' + Math.round(usdVal * idrRate).toLocaleString('id-ID');
+      }
+      return '$' + usdVal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function applyToggleUI() {
+      const isAdv = state.mode === 'advanced';
+      document.getElementById('mode-basic-btn').className = 'rounded-lg px-5 py-2 font-medium transition ' + (!isAdv ? 'bg-white text-black' : 'text-zinc-400 hover:text-white');
+      document.getElementById('mode-adv-btn').className = 'rounded-lg px-5 py-2 font-medium transition ' + (isAdv ? 'bg-white text-black' : 'text-zinc-400 hover:text-white');
+
+      document.getElementById('adv-panels').classList.toggle('hidden', !isAdv);
+      document.getElementById('adv-results').classList.toggle('hidden', !isAdv);
+      document.getElementById('dir-row').classList.toggle('hidden', !isAdv);
+      document.getElementById('tp-price-wrap').classList.toggle('hidden', !isAdv);
+
+      const isUSD = state.currency === 'USD';
+      document.getElementById('cur-usd').className = 'rounded-lg border px-3 py-1 transition ' + (isUSD ? 'border-white bg-white font-medium text-black' : 'hairline text-zinc-400 hover:text-white');
+      document.getElementById('cur-idr').className = 'rounded-lg border px-3 py-1 transition ' + (!isUSD ? 'border-white bg-white font-medium text-black' : 'hairline text-zinc-400 hover:text-white');
+      document.getElementById('bal-cur-label').textContent = state.currency;
+
+      const isPips = state.slMode === 'pips';
+      document.getElementById('slm-pips').className = 'rounded-lg border px-3 py-1 transition ' + (isPips ? 'border-white bg-white font-medium text-black' : 'hairline text-zinc-400 hover:text-white');
+      document.getElementById('slm-price').className = 'rounded-lg border px-3 py-1 transition ' + (!isPips ? 'border-white bg-white font-medium text-black' : 'hairline text-zinc-400 hover:text-white');
+      document.getElementById('sl-pips-box').classList.toggle('hidden', !isPips);
+      document.getElementById('sl-price-box').classList.toggle('hidden', isPips);
+
+      const isBuy = state.dir === 'buy';
+      document.getElementById('dir-buy').className = 'rounded-xl border py-2.5 text-[13px] font-medium transition ' + (isBuy ? 'border-[#22C55E]/60 bg-[#22C55E]/[0.08] text-[#22C55E]' : 'hairline text-zinc-400 hover:text-white');
+      document.getElementById('dir-sell').className = 'rounded-xl border py-2.5 text-[13px] font-medium transition ' + (!isBuy ? 'border-[#EF4444]/60 bg-[#EF4444]/[0.08] text-[#EF4444]' : 'hairline text-zinc-400 hover:text-white');
+
+      const p = PRESETS[state.inst];
+      document.getElementById('c-inst').value = state.inst;
+      document.getElementById('c-inst-hint').textContent = p.hint;
+      document.getElementById('sl-unit-label').textContent = p.unit;
+      document.getElementById('o-pip-unit').textContent = p.unit;
+
+      const showJpy = p.isJpy;
+      const showIdr = state.currency === 'IDR';
+      document.getElementById('jpy-rate-wrap').classList.toggle('hidden', !showJpy);
+      document.getElementById('idr-rate-wrap').classList.toggle('hidden', !showIdr);
+      document.getElementById('fx-rates-row').classList.toggle('hidden', !(showJpy || showIdr));
+    }
+
+    function setMode(m) {
+      state.mode = m;
+      applyToggleUI();
+      calc();
+    }
+
+    function setCurrency(c) {
+      if (state.currency === c) return;
+      const balEl = document.getElementById('c-bal');
+      const curBal = parseFloat(balEl.value) || 0;
+      const idrRate = Math.max(1, parseFloat(document.getElementById('c-idr').value) || 16000);
+      balEl.value = c === 'IDR' ? Math.round(curBal * idrRate) : Math.round((curBal / idrRate) * 100) / 100;
+      state.currency = c;
+      applyToggleUI();
+      calc();
+    }
+
+    function setSlMode(m) {
+      state.slMode = m;
+      applyToggleUI();
+      calc();
+    }
+
+    function setDir(d) {
+      state.dir = d;
+      applyToggleUI();
       calc();
     }
 
@@ -142,23 +415,200 @@
       calc();
     }
 
-    function calc() {
-      const bal = Math.max(0, parseFloat(document.getElementById('c-bal').value) || 0);
-      const risk = Math.max(0, parseFloat(document.getElementById('c-risk').value) || 0);
-      const sl = Math.max(1, parseFloat(document.getElementById('c-sl').value) || 1);
-      const riskUsd = bal * (risk / 100);
-      const lot = riskUsd / (sl * INST[curInst].pip);
-      document.getElementById('o-lot').textContent = lot.toFixed(2);
-      document.getElementById('o-risk').textContent = '$' + riskUsd.toFixed(2);
-      document.getElementById('o-pip').textContent = '$' + (lot * INST[curInst].pip).toFixed(2);
-      document.getElementById('o-streak').textContent = (risk > 0 ? Math.floor(100 / risk) : 0) + 'x';
-      document.getElementById('rr-1').textContent = '$' + riskUsd.toFixed(0);
-      document.getElementById('rr-2').textContent = '$' + (riskUsd * 2).toFixed(0);
-      document.getElementById('rr-3').textContent = '$' + (riskUsd * 3).toFixed(0);
-      document.getElementById('o-warn').textContent = lot < 0.01
-        ? 'Lot di bawah minimum 0.01. Pertimbangkan memperbesar modal, mengurangi SL, atau pakai akun cent.'
-        : 'Sesuai contract size standar 100 oz / 100.000 unit.';
+    function onInstChange() {
+      state.inst = document.getElementById('c-inst').value;
+      const p = PRESETS[state.inst];
+      document.getElementById('c-sl').value = p.defaultSlPips;
+      document.getElementById('c-pipval').value = p.pipVal;
+      document.getElementById('c-contract').value = p.contract;
+      applyToggleUI();
+      calc();
     }
+
+    let lastPlanText = '';
+
+    function calc() {
+      const p = PRESETS[state.inst];
+      const idrRate = Math.max(1, parseFloat(document.getElementById('c-idr').value) || 16000);
+      const jpyRate = Math.max(1, parseFloat(document.getElementById('c-jpy').value) || 150);
+
+      const rawBal = Math.max(0, parseFloat(document.getElementById('c-bal').value) || 0);
+      const balUsd = state.currency === 'IDR' ? rawBal / idrRate : rawBal;
+      const riskPct = Math.max(0, parseFloat(document.getElementById('c-risk').value) || 0);
+      const targetRiskUsd = balUsd * (riskPct / 100);
+
+      const pipValEl = document.getElementById('c-pipval');
+      const contractEl = document.getElementById('c-contract');
+      const customPipVal = parseFloat(pipValEl.value);
+      const customContract = parseFloat(contractEl.value);
+
+      const pipVal = p.isJpy ? (1000 / jpyRate) : (customPipVal > 0 ? customPipVal : p.pipVal);
+      const contract = customContract > 0 ? customContract : p.contract;
+      const stepLot = parseFloat(document.getElementById('c-step').value) || 0.01;
+      const minLot = stepLot;
+
+      // SL distance & validation
+      let slDist = 0;
+      let tpDist = 0;
+      let validationMsg = '';
+
+      if (state.slMode === 'pips') {
+        slDist = Math.max(0.01, parseFloat(document.getElementById('c-sl').value) || 0);
+      } else {
+        const entry = parseFloat(document.getElementById('c-entry').value);
+        const slPrice = parseFloat(document.getElementById('c-sl-price').value);
+        const tpPrice = parseFloat(document.getElementById('c-tp-price').value);
+        if (!isNaN(entry) && !isNaN(slPrice)) {
+          slDist = Math.abs(entry - slPrice) / p.pipSize;
+          if (state.mode === 'advanced') {
+            if (state.dir === 'buy' && slPrice >= entry) validationMsg = 'Untuk Buy, Stop Loss harus di bawah harga Entry.';
+            if (state.dir === 'sell' && slPrice <= entry) validationMsg = 'Untuk Sell, Stop Loss harus di atas harga Entry.';
+            if (!isNaN(tpPrice)) {
+              if (state.dir === 'buy' && tpPrice <= entry) validationMsg = 'Untuk Buy, Take Profit harus di atas harga Entry.';
+              if (state.dir === 'sell' && tpPrice >= entry) validationMsg = 'Untuk Sell, Take Profit harus di bawah harga Entry.';
+              tpDist = Math.abs(tpPrice - entry) / p.pipSize;
+            }
+          }
+        }
+      }
+      document.getElementById('price-validation').textContent = validationMsg;
+
+      // Costs (Advanced)
+      const spread = state.mode === 'advanced' ? Math.max(0, parseFloat(document.getElementById('c-spread').value) || 0) : 0;
+      const commPerLot = state.mode === 'advanced' ? Math.max(0, parseFloat(document.getElementById('c-comm').value) || 0) : 0;
+
+      // Exact raw lot (including commission per lot in risk denominator when in Advanced)
+      const riskPerLot = (slDist * pipVal) + commPerLot;
+      const rawLot = riskPerLot > 0 ? targetRiskUsd / riskPerLot : 0;
+      // Floor down to broker step lot so risk NEVER exceeds target
+      const lot = Math.floor((rawLot / stepLot) + 1e-9) * stepLot;
+      const lotDecimals = stepLot >= 1 ? 0 : stepLot >= 0.1 ? 1 : 2;
+
+      const actualRiskUsd = lot * riskPerLot;
+      const totalCostUsd = lot * (spread * pipVal + commPerLot);
+      const pipValueForLot = lot * pipVal;
+      const actualRiskPct = balUsd > 0 ? (actualRiskUsd / balUsd) * 100 : 0;
+
+      document.getElementById('o-lot').textContent = lot.toFixed(lotDecimals);
+      document.getElementById('o-risk').textContent = `${fmtMoney(actualRiskUsd)} (${actualRiskPct.toFixed(2)}%)`;
+      document.getElementById('o-sl-dist').textContent = slDist > 0 ? `${slDist.toFixed(slDist % 1 === 0 ? 0 : 1)} ${p.unit}` : '-';
+      document.getElementById('o-pip').textContent = fmtMoney(pipValueForLot);
+      document.getElementById('o-t2').textContent = fmtMoney(actualRiskUsd * 2);
+
+      document.getElementById('o-sentence').textContent = slDist > 0 && lot >= minLot
+        ? `Kalau SL kena, kamu rugi ${fmtMoney(actualRiskUsd)} (${actualRiskPct.toFixed(2)}% dari modal).`
+        : 'Masukkan jarak atau harga SL yang valid untuk menghitung ukuran lot.';
+
+      const warnings = [];
+      if (slDist > 0 && rawLot < minLot) {
+        warnings.push(`Lot di bawah minimum broker (${minLot}). Pertimbangkan memperbesar modal, mempersempit SL, atau pakai akun cent.`);
+      }
+      if (riskPct > 3) {
+        warnings.push('Risiko di atas 3% per entry tergolong agresif. Banyak trader disiplin membatasi di 0.5% - 2%.');
+      } else if (riskPct > 2) {
+        warnings.push('Risiko di atas 2% per entry. Pastikan sudah sesuai dengan batas drawdown harianmu.');
+      }
+
+      // Advanced metrics
+      if (state.mode === 'advanced') {
+        const lev = Math.max(1, parseFloat(document.getElementById('c-lev').value) || 100);
+        const refPrice = (!isNaN(parseFloat(document.getElementById('c-entry').value)) && parseFloat(document.getElementById('c-entry').value) > 0)
+          ? parseFloat(document.getElementById('c-entry').value)
+          : p.defaultPrice;
+        // Rough notional in USD: for USD-base pairs (USDJPY) notional = lot * contract
+        const notionalUsd = state.inst === 'usdjpy' ? lot * contract : lot * contract * refPrice;
+        const usedMarginUsd = notionalUsd / lev;
+        const freeMarginUsd = balUsd - usedMarginUsd;
+        if (usedMarginUsd > balUsd && lot >= minLot) {
+          warnings.push('Margin terpakai melebihi modal akun. Kurangi lot atau cek leverage brokermu.');
+        }
+
+        // Net R:R after costs
+        const effTpDist = tpDist > 0 ? tpDist : slDist * 2;
+        const grossProfit = lot * effTpDist * pipVal;
+        const netProfit = Math.max(0, grossProfit - totalCostUsd);
+        const netLoss = actualRiskUsd + (lot * spread * pipVal);
+        const netRR = netLoss > 0 ? netProfit / netLoss : 0;
+
+        // Partial TP
+        const tp1R = Math.max(0, parseFloat(document.getElementById('c-tp1r').value) || 1);
+        const tp1Pct = Math.min(100, Math.max(0, parseFloat(document.getElementById('c-tp1p').value) || 50)) / 100;
+        const tp2R = Math.max(0, parseFloat(document.getElementById('c-tp2r').value) || 3);
+        const blendedR = (tp1Pct * tp1R) + ((1 - tp1Pct) * tp2R);
+
+        // Expectancy
+        const wr = Math.min(100, Math.max(0, parseFloat(document.getElementById('c-wr').value) || 45)) / 100;
+        const expR = (wr * blendedR) - ((1 - wr) * 1);
+        const exp20Usd = expR * actualRiskUsd * 20;
+
+        // Portfolio Heat
+        const openRisk = Math.max(0, parseFloat(document.getElementById('c-open-risk').value) || 0);
+        const maxHeat = Math.max(0.5, parseFloat(document.getElementById('c-max-heat').value) || 5);
+        const totalHeat = openRisk + actualRiskPct;
+        const heatEl = document.getElementById('o-heat');
+        heatEl.textContent = `${totalHeat.toFixed(2)}% / ${maxHeat}%`;
+        heatEl.className = 'font-medium tabular ' + (totalHeat > maxHeat ? 'text-[#EF4444]' : totalHeat >= maxHeat * 0.8 ? 'text-[#EAB308]' : 'text-[#22C55E]');
+        if (totalHeat > maxHeat) warnings.push(`Portfolio heat (${totalHeat.toFixed(2)}%) melewati batas maksimal ${maxHeat}%.`);
+
+        // True compounding losing streak
+        const r = Math.min(0.99, Math.max(0, riskPct / 100));
+        const rem5 = balUsd * Math.pow(1 - r, 5);
+        const rem10 = balUsd * Math.pow(1 - r, 10);
+        const rem15 = balUsd * Math.pow(1 - r, 15);
+        const dd5 = (1 - Math.pow(1 - r, 5)) * 100;
+        const dd10 = (1 - Math.pow(1 - r, 10)) * 100;
+        const dd15 = (1 - Math.pow(1 - r, 15)) * 100;
+
+        document.getElementById('o-cost').textContent = fmtMoney(totalCostUsd);
+        document.getElementById('o-net-rr').textContent = `1 : ${netRR.toFixed(2)}`;
+        document.getElementById('o-margin').textContent = `${fmtMoney(usedMarginUsd)} / ${fmtMoney(freeMarginUsd)}`;
+        document.getElementById('o-partial').textContent = `${blendedR.toFixed(2)}R (${fmtMoney(blendedR * actualRiskUsd)})`;
+        const expEl = document.getElementById('o-exp');
+        expEl.textContent = `${expR >= 0 ? '+' : ''}${expR.toFixed(2)}R (${exp20Usd >= 0 ? '+' : ''}${fmtMoney(exp20Usd)})`;
+        expEl.className = 'font-medium tabular ' + (expR > 0 ? 'text-[#22C55E]' : expR < 0 ? 'text-[#EF4444]' : 'text-white');
+
+        document.getElementById('st-5').textContent = `${fmtMoney(rem5)} (-${dd5.toFixed(1)}%)`;
+        document.getElementById('st-10').textContent = `${fmtMoney(rem10)} (-${dd10.toFixed(1)}%)`;
+        document.getElementById('st-15').textContent = `${fmtMoney(rem15)} (-${dd15.toFixed(1)}%)`;
+      }
+
+      document.getElementById('o-warn').textContent = warnings.join(' ');
+
+      lastPlanText = [
+        `DZEARD Rencana Trade (${state.mode === 'advanced' ? 'Advanced' : 'Basic'})`,
+        `Instrumen: ${p.label}`,
+        `Modal: ${fmtMoney(balUsd)}`,
+        `Risiko: ${fmtMoney(actualRiskUsd)} (${actualRiskPct.toFixed(2)}%)`,
+        `Stop Loss: ${slDist.toFixed(slDist % 1 === 0 ? 0 : 1)} ${p.unit}`,
+        `Ukuran Lot (dibulatkan ke bawah): ${lot.toFixed(lotDecimals)} lot`,
+        `Target 1:2: ${fmtMoney(actualRiskUsd * 2)}`,
+      ].join('\n');
+
+      saveCalcState();
+    }
+
+    function copyPlan() {
+      if (!lastPlanText) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(lastPlanText).then(() => {
+          showToast('Rencana trade disalin.');
+        }).catch(() => showToast('Gagal menyalin, coba manual.'));
+      } else {
+        showToast('Fitur salin tidak didukung browser ini.');
+      }
+    }
+
+    function resetCalc() {
+      localStorage.removeItem(CALC_KEY);
+      window.location.reload();
+    }
+
+    // Boot
+    loadCalcState();
+    const initP = PRESETS[state.inst];
+    if (!document.getElementById('c-pipval').value) document.getElementById('c-pipval').value = initP.pipVal;
+    if (!document.getElementById('c-contract').value) document.getElementById('c-contract').value = initP.contract;
+    applyToggleUI();
     calc();
   </script>
 </body>
