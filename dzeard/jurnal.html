@@ -73,13 +73,16 @@
             <span class="h-2.5 w-2.5 rounded-[2px] bg-[#22C55E]"></span>
             <span>Profit</span>
           </div>
+          <button id="cal-size-btn" type="button" onclick="toggleCalSize()" class="rounded-lg border hairline-strong px-3 py-1 text-[11px] text-zinc-300 transition hover:border-white/35 hover:text-white">Perbesar</button>
         </div>
       </div>
 
-      <div class="mt-5 grid grid-cols-7 gap-1.5 text-center text-[10px] uppercase tracking-[0.12em] text-zinc-500 sm:gap-2">
-        <span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span><span>Min</span>
+      <div id="cal-shell" class="mt-4">
+        <div id="cal-weekdays" class="grid grid-cols-7 gap-1 text-center text-[10px] uppercase tracking-[0.1em] text-zinc-500">
+          <span>S</span><span>S</span><span>R</span><span>K</span><span>J</span><span>S</span><span>M</span>
+        </div>
+        <div id="cal-grid" class="mt-1.5 grid grid-cols-7 gap-1"></div>
       </div>
-      <div id="cal-grid" class="mt-2 grid grid-cols-7 gap-1.5 sm:gap-2"></div>
       <div id="cal-day-detail" class="mt-4 hidden border-t hairline pt-4 text-[13px]"></div>
     </section>
 
@@ -134,6 +137,14 @@
     let calYear = nowInit.getFullYear();
     let calMonth = nowInit.getMonth(); // 0-11
     let selectedCalDate = '';
+    const CAL_SIZE_KEY = 'dzeard_cal_expanded_v1';
+    let calExpanded = localStorage.getItem(CAL_SIZE_KEY) === '1';
+
+    function toggleCalSize() {
+      calExpanded = !calExpanded;
+      localStorage.setItem(CAL_SIZE_KEY, calExpanded ? '1' : '0');
+      renderCalendar();
+    }
 
     const MONTH_NAMES = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 
@@ -184,6 +195,24 @@
       const startOffset = (firstDay.getDay() + 6) % 7;
       const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
 
+      // Switch container sizing between compact GitHub squares and full expanded calendar
+      const sizeBtn = document.getElementById('cal-size-btn');
+      const shell = document.getElementById('cal-shell');
+      const weekdays = document.getElementById('cal-weekdays');
+      const gridEl = document.getElementById('cal-grid');
+      if (sizeBtn) sizeBtn.textContent = calExpanded ? 'Perkecil' : 'Perbesar';
+      if (calExpanded) {
+        shell.className = 'mt-5 w-full';
+        weekdays.className = 'grid grid-cols-7 gap-1.5 text-center text-[10px] uppercase tracking-[0.12em] text-zinc-500 sm:gap-2';
+        weekdays.innerHTML = '<span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span><span>Min</span>';
+        gridEl.className = 'mt-2 grid grid-cols-7 gap-1.5 sm:gap-2';
+      } else {
+        shell.className = 'mt-4 max-w-[260px]';
+        weekdays.className = 'grid grid-cols-7 gap-1.5 text-center text-[9px] uppercase tracking-[0.08em] text-zinc-500';
+        weekdays.innerHTML = '<span>S</span><span>S</span><span>R</span><span>K</span><span>J</span><span>S</span><span>M</span>';
+        gridEl.className = 'mt-1.5 grid grid-cols-7 gap-1.5';
+      }
+
       let maxAbs = 1;
       Object.values(byDay).forEach((d) => {
         if (Math.abs(d.pnl) > maxAbs) maxAbs = Math.abs(d.pnl);
@@ -191,7 +220,9 @@
 
       let cells = '';
       for (let i = 0; i < startOffset; i++) {
-        cells += `<div class="aspect-square rounded-md bg-transparent sm:aspect-[5/4]"></div>`;
+        cells += calExpanded
+          ? `<div class="aspect-square rounded-md bg-transparent sm:aspect-[5/4]"></div>`
+          : `<div class="aspect-square rounded-[4px] bg-transparent"></div>`;
       }
 
       const todayStr = `${nowInit.getFullYear()}-${String(nowInit.getMonth() + 1).padStart(2, '0')}-${String(nowInit.getDate()).padStart(2, '0')}`;
@@ -202,26 +233,32 @@
         const isSel = selectedCalDate === ds;
         const isToday = ds === todayStr;
 
-        let bgStyle = 'background:#141414;';
+        let bgStyle = 'background:#161616;';
         let numColor = 'text-zinc-600';
         let subHtml = '';
 
         if (info) {
           const intensity = Math.min(1, Math.abs(info.pnl) / maxAbs);
           if (info.pnl > 0) {
-            const alpha = (0.22 + intensity * 0.62).toFixed(2);
+            const alpha = (0.28 + intensity * 0.62).toFixed(2);
             bgStyle = `background:rgba(34,197,94,${alpha});`;
             numColor = 'text-white';
-            subHtml = `<span class="hidden text-[10px] font-medium text-white/95 tabular sm:block">+$${Math.abs(info.pnl) >= 100 ? Math.round(Math.abs(info.pnl)) : Math.abs(info.pnl).toFixed(0)}</span>`;
+            if (calExpanded) {
+              subHtml = `<span class="hidden text-[10px] font-medium text-white/95 tabular sm:block">+$${Math.abs(info.pnl) >= 100 ? Math.round(Math.abs(info.pnl)) : Math.abs(info.pnl).toFixed(0)}</span>`;
+            }
           } else if (info.pnl < 0) {
-            const alpha = (0.22 + intensity * 0.62).toFixed(2);
+            const alpha = (0.28 + intensity * 0.62).toFixed(2);
             bgStyle = `background:rgba(239,68,68,${alpha});`;
             numColor = 'text-white';
-            subHtml = `<span class="hidden text-[10px] font-medium text-white/95 tabular sm:block">-$${Math.abs(info.pnl) >= 100 ? Math.round(Math.abs(info.pnl)) : Math.abs(info.pnl).toFixed(0)}</span>`;
+            if (calExpanded) {
+              subHtml = `<span class="hidden text-[10px] font-medium text-white/95 tabular sm:block">-$${Math.abs(info.pnl) >= 100 ? Math.round(Math.abs(info.pnl)) : Math.abs(info.pnl).toFixed(0)}</span>`;
+            }
           } else {
-            bgStyle = 'background:rgba(234,179,8,0.25);';
+            bgStyle = 'background:rgba(234,179,8,0.28);';
             numColor = 'text-zinc-100';
-            subHtml = `<span class="hidden text-[10px] text-zinc-200 sm:block">${info.count}x</span>`;
+            if (calExpanded) {
+              subHtml = `<span class="hidden text-[10px] text-zinc-200 sm:block">${info.count}x</span>`;
+            }
           }
         }
 
@@ -231,12 +268,20 @@
           ? 'border-white/35'
           : 'border-white/[0.06]';
 
-        cells += `
-          <button type="button" onclick="selectCalDay('${ds}')" style="${bgStyle}" title="${ds}${info ? ` · ${fmtUsd(info.pnl)} (${info.count} trade)` : ' · Kosong'}" class="flex aspect-square flex-col items-start justify-between rounded-md border ${borderCls} p-1.5 text-left transition hover:border-white/50 sm:aspect-[5/4] sm:p-2">
-            <span class="text-[10px] font-medium ${numColor} tabular">${day}</span>
-            ${subHtml}
-          </button>
-        `;
+        if (calExpanded) {
+          cells += `
+            <button type="button" onclick="selectCalDay('${ds}')" style="${bgStyle}" title="${ds}${info ? ` · ${fmtUsd(info.pnl)} (${info.count} trade)` : ' · Kosong'}" class="flex aspect-square flex-col items-start justify-between rounded-md border ${borderCls} p-1.5 text-left transition hover:border-white/50 sm:aspect-[5/4] sm:p-2">
+              <span class="text-[10px] font-medium ${numColor} tabular">${day}</span>
+              ${subHtml}
+            </button>
+          `;
+        } else {
+          cells += `
+            <button type="button" onclick="selectCalDay('${ds}')" style="${bgStyle}" title="${ds}${info ? ` · ${fmtUsd(info.pnl)} (${info.count} trade)` : ' · Kosong'}" class="flex aspect-square items-center justify-center rounded-[4px] border ${borderCls} transition hover:border-white/60">
+              <span class="text-[9px] ${numColor} tabular">${day}</span>
+            </button>
+          `;
+        }
       }
 
       document.getElementById('cal-grid').innerHTML = cells;
