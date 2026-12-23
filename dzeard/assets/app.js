@@ -6,6 +6,7 @@ function renderHeader(activePage) {
   const navItems = [
     { href: 'materi.html', label: 'Materi', key: 'materi' },
     { href: 'tools.html', label: 'Tools', key: 'tools' },
+    { href: 'jurnal.html', label: 'Jurnal', key: 'jurnal' },
     { href: 'news.html', label: 'News', key: 'news' },
     { href: 'chart.html', label: 'Chart', key: 'chart' },
     { href: 'contact.html', label: 'Contact', key: 'contact' },
@@ -184,6 +185,7 @@ function renderFooter() {
           <div class="grid grid-cols-2 gap-x-10 gap-y-2.5 text-[12px] text-zinc-400 sm:grid-cols-3">
             <a href="materi.html" class="transition hover:text-white">Materi</a>
             <a href="tools.html" class="transition hover:text-white">Tools</a>
+            <a href="jurnal.html" class="transition hover:text-white">Jurnal</a>
             <a href="news.html" class="transition hover:text-white">News</a>
             <a href="chart.html" class="transition hover:text-white">Chart</a>
             <a href="blog.html" class="transition hover:text-white">Artikel</a>
