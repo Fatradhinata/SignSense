@@ -6,7 +6,6 @@ function renderHeader(activePage) {
   const navItems = [
     { href: 'materi.html', label: 'Materi', key: 'materi' },
     { href: 'tools.html', label: 'Tools', key: 'tools' },
-    { href: 'jurnal.html', label: 'Jurnal', key: 'jurnal' },
     { href: 'news.html', label: 'News', key: 'news' },
     { href: 'chart.html', label: 'Chart', key: 'chart' },
     { href: 'contact.html', label: 'Contact', key: 'contact' },
