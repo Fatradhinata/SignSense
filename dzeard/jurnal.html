@@ -194,12 +194,17 @@
         const confluStr = Array.isArray(e.conflu) && e.conflu.length ? e.conflu.join(', ') : '-';
         const hasImgs = e.imgBefore || e.imgAfter;
 
-        const timeStr = e.timeEntry ? `${e.timeEntry}${e.timeClose ? ` - ${e.timeClose}` : ''}` : (e.timeClose ? `- ${e.timeClose}` : '');
+        const diffDate = e.dateClose && e.dateClose !== e.date;
+        const entryStamp = `${e.date || '-'}${e.timeEntry ? ` ${e.timeEntry}` : ''}`;
+        const closeStamp = diffDate
+          ? `${e.dateClose}${e.timeClose ? ` ${e.timeClose}` : ''}`
+          : (e.timeClose || '');
+        const fullStamp = closeStamp ? `${entryStamp} - ${closeStamp}` : entryStamp;
         return `
           <a href="jurnal-entry.html?id=${encodeURIComponent(e.id)}" class="group flex flex-col rounded-2xl border ${isDraft ? 'border-dashed border-white/20 bg-[#0C0C0C]' : 'hairline bg-surface'} p-5 transition hover:border-white/35">
             <div class="flex items-start justify-between gap-3 border-b hairline pb-3.5">
               <div>
-                <p class="text-[11px] uppercase tracking-[0.14em] text-zinc-500">Entry ${String(all.indexOf(e) + 1).padStart(2, '0')} · ${escapeHtml(e.date || '-')}${timeStr ? ` · ${escapeHtml(timeStr)}` : ''}</p>
+                <p class="text-[11px] uppercase tracking-[0.14em] text-zinc-500">Entry ${String(all.indexOf(e) + 1).padStart(2, '0')} · ${escapeHtml(fullStamp)}</p>
                 <h3 class="mt-1 text-[20px] font-medium tracking-[-0.02em] text-white">${escapeHtml(e.pair)}</h3>
               </div>
               <span class="text-[11px] uppercase tracking-[0.14em] font-medium ${resColor}">${escapeHtml(topLabel)}</span>
@@ -269,7 +274,7 @@
         const ws = wb.addWorksheet('Jurnal Trading', { views: [{ state: 'frozen', ySplit: 7 }] });
 
         // Title Banner
-        ws.mergeCells('A1:O1');
+        ws.mergeCells('A1:P1');
         const titleCell = ws.getCell('A1');
         titleCell.value = 'DZEARD  |  JURNAL TRADING';
         titleCell.font = { name: 'Calibri', size: 16, bold: true, color: { argb: 'FFFFFFFF' } };
@@ -277,7 +282,7 @@
         titleCell.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
         ws.getRow(1).height = 38;
 
-        ws.mergeCells('A2:O2');
+        ws.mergeCells('A2:P2');
         const subCell = ws.getCell('A2');
         subCell.value = `Diekspor pada ${new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' })}  |  Total ${list.length} Entry`;
         subCell.font = { name: 'Calibri', size: 10, color: { argb: 'FFA1A1AA' } };
@@ -295,10 +300,10 @@
         const latestEq = list.find((e) => e.equity !== '' && !isNaN(parseFloat(e.equity)));
 
         const kpis = [
-          { range: 'A4:C4', valRange: 'A5:C5', label: 'TOTAL ENTRY', val: list.length, color: 'FF09090B' },
-          { range: 'D4:G4', valRange: 'D5:G5', label: 'WIN RATE', val: `${wr}%`, color: 'FF09090B' },
-          { range: 'H4:K4', valRange: 'H5:K5', label: 'TOTAL PNL ($)', val: totalPnl, fmt: '$#,##0.00;-$#,##0.00;"$0.00"', color: totalPnl > 0 ? 'FF15803D' : totalPnl < 0 ? 'FFB91C1C' : 'FF09090B' },
-          { range: 'L4:O4', valRange: 'L5:O5', label: 'EQUITY TERAKHIR ($)', val: latestEq ? parseFloat(latestEq.equity) : '-', fmt: latestEq ? '$#,##0.00' : undefined, color: 'FF09090B' },
+          { range: 'A4:D4', valRange: 'A5:D5', label: 'TOTAL ENTRY', val: list.length, color: 'FF09090B' },
+          { range: 'E4:H4', valRange: 'E5:H5', label: 'WIN RATE', val: `${wr}%`, color: 'FF09090B' },
+          { range: 'I4:L4', valRange: 'I5:L5', label: 'TOTAL PNL ($)', val: totalPnl, fmt: '$#,##0.00;-$#,##0.00;"$0.00"', color: totalPnl > 0 ? 'FF15803D' : totalPnl < 0 ? 'FFB91C1C' : 'FF09090B' },
+          { range: 'M4:P4', valRange: 'M5:P5', label: 'EQUITY TERAKHIR ($)', val: latestEq ? parseFloat(latestEq.equity) : '-', fmt: latestEq ? '$#,##0.00' : undefined, color: 'FF09090B' },
         ];
         kpis.forEach((k) => {
           ws.mergeCells(k.range);
@@ -323,8 +328,8 @@
         ws.getRow(6).height = 10;
 
         // Table Header
-        const headers = ['No', 'Tanggal', 'Jam Entry', 'Jam Closing', 'Pair', 'TF', 'Model', 'Order', 'Confluence', 'R:R', 'Status', 'W / L / BE', 'PnL ($)', 'Equity ($)', 'Note'];
-        const widths = [6, 13, 11, 12, 12, 18, 15, 9, 26, 10, 12, 12, 14, 15, 36];
+        const headers = ['No', 'Tgl Entry', 'Jam Entry', 'Tgl Closing', 'Jam Closing', 'Pair', 'TF', 'Model', 'Order', 'Confluence', 'R:R', 'Status', 'W / L / BE', 'PnL ($)', 'Equity ($)', 'Note'];
+        const widths = [6, 13, 11, 13, 12, 12, 18, 15, 9, 26, 10, 12, 12, 14, 15, 36];
         const headerRow = ws.getRow(7);
         headerRow.height = 26;
         headers.forEach((h, i) => {
@@ -332,7 +337,7 @@
           cell.value = h;
           cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FFFFFFFF' } };
           cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF18181B' } };
-          cell.alignment = { vertical: 'middle', horizontal: i === 14 || i === 8 ? 'left' : 'center' };
+          cell.alignment = { vertical: 'middle', horizontal: i === 15 || i === 9 ? 'left' : 'center' };
           cell.border = { top: { style: 'thin', color: { argb: 'FF18181B' } }, bottom: { style: 'medium', color: { argb: 'FF09090B' } }, left: { style: 'thin', color: { argb: 'FF27272A' } }, right: { style: 'thin', color: { argb: 'FF27272A' } } };
           ws.getColumn(i + 1).width = widths[i];
         });
@@ -347,6 +352,7 @@
             idx + 1,
             e.date || '-',
             e.timeEntry || '-',
+            e.dateClose || '-',
             e.timeClose || '-',
             e.pair || '-',
             Array.isArray(e.tfs) && e.tfs.length ? e.tfs.join(' > ') : '-',
@@ -365,22 +371,22 @@
             const cell = r.getCell(ci + 1);
             cell.value = v;
             cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: bg } };
-            cell.alignment = { vertical: 'middle', horizontal: ci === 14 || ci === 8 ? 'left' : 'center', wrapText: ci === 14 || ci === 8 };
+            cell.alignment = { vertical: 'middle', horizontal: ci === 15 || ci === 9 ? 'left' : 'center', wrapText: ci === 15 || ci === 9 };
             cell.border = { top: { style: 'thin', color: { argb: 'FFE4E4E7' } }, bottom: { style: 'thin', color: { argb: 'FFE4E4E7' } }, left: { style: 'thin', color: { argb: 'FFE4E4E7' } }, right: { style: 'thin', color: { argb: 'FFE4E4E7' } } };
             let txtColor = 'FF18181B';
             let isBold = false;
-            if (ci === 7) { // Order
+            if (ci === 8) { // Order
               txtColor = v === 'BUY' ? 'FF15803D' : 'FFB91C1C';
               isBold = true;
-            } else if (ci === 11) { // W/L/BE
+            } else if (ci === 12) { // W/L/BE
               if (v === 'WIN') { txtColor = 'FF15803D'; isBold = true; }
               else if (v === 'LOSS') { txtColor = 'FFB91C1C'; isBold = true; }
               else if (v === 'BE' || v === 'DRAFT') { txtColor = 'FFA16207'; isBold = true; }
-            } else if (ci === 12 && pnlVal !== null) {
+            } else if (ci === 13 && pnlVal !== null) {
               cell.numFmt = '$#,##0.00;-$#,##0.00;"$0.00"';
               txtColor = pnlVal > 0 ? 'FF15803D' : pnlVal < 0 ? 'FFB91C1C' : 'FF18181B';
               isBold = true;
-            } else if (ci === 13 && eqVal !== null) {
+            } else if (ci === 14 && eqVal !== null) {
               cell.numFmt = '$#,##0.00';
             }
             cell.font = { name: 'Calibri', size: 10, bold: isBold, color: { argb: txtColor } };

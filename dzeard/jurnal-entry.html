@@ -44,21 +44,29 @@
     <form id="entry-form" class="mt-7 space-y-5 text-[14px]">
       <input type="hidden" id="e-id" />
 
-      <!-- 1. Tanggal, Jam Entry & Jam Closing -->
-      <div class="grid grid-cols-1 gap-2 sm:grid-cols-12 sm:items-center sm:gap-4">
-        <label for="e-date" class="text-[12px] text-zinc-500 sm:col-span-3">1. Tanggal &amp; Jam</label>
-        <div class="grid grid-cols-1 gap-2.5 sm:col-span-9 sm:grid-cols-3">
-          <div>
-            <span class="mb-1 block text-[11px] text-zinc-500">Tanggal</span>
-            <input id="e-date" type="date" required class="w-full rounded-xl border hairline bg-surface px-3.5 py-2.5 text-white outline-none transition focus:border-white/35" />
+      <!-- 1. Entry & Closing Date/Time -->
+      <div class="grid grid-cols-1 gap-2 sm:grid-cols-12 sm:items-start sm:gap-4">
+        <span class="text-[12px] text-zinc-500 sm:col-span-3 sm:pt-6">1. Waktu Trade</span>
+        <div class="space-y-3 sm:col-span-9">
+          <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            <div>
+              <label for="e-date" class="mb-1 block text-[11px] text-zinc-500">Tanggal Entry</label>
+              <input id="e-date" type="date" required class="w-full rounded-xl border hairline bg-surface px-3.5 py-2.5 text-white outline-none transition focus:border-white/35" />
+            </div>
+            <div>
+              <label for="e-time-entry" class="mb-1 block text-[11px] text-zinc-500">Jam Entry</label>
+              <input id="e-time-entry" type="time" class="w-full rounded-xl border hairline bg-surface px-3.5 py-2.5 text-white outline-none transition focus:border-white/35 tabular" />
+            </div>
           </div>
-          <div>
-            <span class="mb-1 block text-[11px] text-zinc-500">Jam Entry</span>
-            <input id="e-time-entry" type="time" class="w-full rounded-xl border hairline bg-surface px-3.5 py-2.5 text-white outline-none transition focus:border-white/35 tabular" />
-          </div>
-          <div>
-            <span class="mb-1 block text-[11px] text-zinc-500">Jam Closing</span>
-            <input id="e-time-close" type="time" class="w-full rounded-xl border hairline bg-surface px-3.5 py-2.5 text-white outline-none transition focus:border-white/35 tabular" />
+          <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            <div>
+              <label for="e-date-close" class="mb-1 block text-[11px] text-zinc-500">Tanggal Closing (opsional)</label>
+              <input id="e-date-close" type="date" class="w-full rounded-xl border hairline bg-surface px-3.5 py-2.5 text-white outline-none transition focus:border-white/35" />
+            </div>
+            <div>
+              <label for="e-time-close" class="mb-1 block text-[11px] text-zinc-500">Jam Closing (opsional)</label>
+              <input id="e-time-close" type="time" class="w-full rounded-xl border hairline bg-surface px-3.5 py-2.5 text-white outline-none transition focus:border-white/35 tabular" />
+            </div>
           </div>
         </div>
       </div>
@@ -253,6 +261,7 @@
         id: document.getElementById('e-id').value,
         date: document.getElementById('e-date').value,
         timeEntry: document.getElementById('e-time-entry').value,
+        dateClose: document.getElementById('e-date-close').value,
         timeClose: document.getElementById('e-time-close').value,
         pair: document.getElementById('e-pair').value,
         tfs: [...editorTfs],
@@ -420,6 +429,7 @@
       document.getElementById('ed-eyebrow').textContent = isEdit ? 'Edit Entry' : isAutoDraft ? 'Melanjutkan Draf' : 'Entry Baru';
       document.getElementById('e-date').value = data.date || new Date().toISOString().slice(0, 10);
       document.getElementById('e-time-entry').value = data.timeEntry || '';
+      document.getElementById('e-date-close').value = data.dateClose || '';
       document.getElementById('e-time-close').value = data.timeClose || '';
       document.getElementById('e-pair').value = data.pair || 'XAUUSD';
       document.getElementById('e-model').value = data.model || 'SMR';
@@ -479,7 +489,7 @@
     isHydrating = false;
 
     // Attach auto-draft listeners to form inputs
-    ['e-date', 'e-time-entry', 'e-time-close', 'e-pair', 'e-model', 'e-rr', 'e-status', 'e-result', 'e-pnl', 'e-equity', 'e-note'].forEach((id) => {
+    ['e-date', 'e-time-entry', 'e-date-close', 'e-time-close', 'e-pair', 'e-model', 'e-rr', 'e-status', 'e-result', 'e-pnl', 'e-equity', 'e-note'].forEach((id) => {
       const el = document.getElementById(id);
       if (!el) return;
       el.addEventListener('input', scheduleAutoDraft);
