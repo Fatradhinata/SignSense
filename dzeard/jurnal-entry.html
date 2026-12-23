@@ -225,6 +225,7 @@
     let editorImgBefore = '';
     let editorImgAfter = '';
     let draftTimer = null;
+    let isHydrating = true;
 
     function loadEntries() {
       try {
@@ -276,7 +277,7 @@
     }
 
     function scheduleAutoDraft() {
-      if (editingId) return; // Auto-draft only applies to new entry scratchpad
+      if (editingId || isHydrating) return; // Only save draft after an actual user edit
       clearTimeout(draftTimer);
       setDraftStatusText('Menyimpan draf...', 'text-zinc-500');
       draftTimer = setTimeout(() => {
@@ -327,11 +328,11 @@
       scheduleAutoDraft();
     }
 
-    function setOrder(ord) {
+    function setOrder(ord, silent) {
       editorOrder = ord;
       document.getElementById('ord-buy').className = 'rounded-xl border py-2.5 font-medium transition ' + (ord === 'BUY' ? 'border-[#22C55E]/60 bg-[#22C55E]/[0.08] text-[#22C55E]' : 'hairline text-zinc-400 hover:text-white');
       document.getElementById('ord-sell').className = 'rounded-xl border py-2.5 font-medium transition ' + (ord === 'SELL' ? 'border-[#EF4444]/60 bg-[#EF4444]/[0.08] text-[#EF4444]' : 'hairline text-zinc-400 hover:text-white');
-      scheduleAutoDraft();
+      if (!silent) scheduleAutoDraft();
     }
 
     function onPairChange() {
@@ -437,7 +438,7 @@
 
       document.getElementById('ed-heading').textContent = document.getElementById('e-pair').value;
       document.title = `${document.getElementById('e-pair').value} - Jurnal DZEARD`;
-      setOrder(editorOrder);
+      setOrder(editorOrder, true);
       renderTfChecks();
       renderConfluChecks();
       renderImgPreview('before', editorImgBefore);
@@ -473,6 +474,9 @@
       const el = document.getElementById(id);
       if (el && el._dzSelect) el._dzSelect.sync();
     });
+
+    // Hydration finished: from here on, any user change triggers auto-draft
+    isHydrating = false;
 
     // Attach auto-draft listeners to form inputs
     ['e-date', 'e-time-entry', 'e-time-close', 'e-pair', 'e-model', 'e-rr', 'e-status', 'e-result', 'e-pnl', 'e-equity', 'e-note'].forEach((id) => {
